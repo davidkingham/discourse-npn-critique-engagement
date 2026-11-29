@@ -81,6 +81,48 @@ plugins:
     default: true
     client: true
 
+  # An award is a reaction underneath, so it used to arrive as "X reacted to
+  # your post" — indistinguishable from a like. With this on, the critic gets
+  # a notification that names the award instead, and the generic reaction
+  # notification is skipped for awards so they are told once.
+  npn_critique_award_notifications_enabled:
+    default: true
+
+  # Photographers thank a critic by replying, not by pressing a button, so
+  # the post-menu award button rarely gets used by the person whose award
+  # means the most. This asks them in the reply composer instead: while the
+  # topic's author is replying to a critique, a strip above the editor
+  # offers the awards in one tap. Shown to the topic's author only.
+  npn_critique_award_prompt_enabled:
+    default: true
+    client: true
+
+  # A reworked image is the proof a critique landed, and the one moment the
+  # photographer knows exactly who to thank. When they open their own topic
+  # after reworking it, a banner above the posts asks which critique helped
+  # and lets them give the photographer-only award to that critic in one
+  # tap. Asked until they answer or dismiss it for that topic.
+  npn_critique_rework_prompt_enabled:
+    default: true
+    client: true
+
+  # The post-menu award button waits to be noticed. This asks instead: a
+  # quiet "Helpful critique?" row directly under a critique, with the awards
+  # one tap away, shown to every signed-in reader except the critique's own
+  # author. Only critiques long enough to be worth asking about get one —
+  # a question under every "nice shot" would be wallpaper.
+  npn_critique_award_row_enabled:
+    default: true
+    client: true
+
+  # Characters of the critic's own words (quotes stripped) a reply needs
+  # before the row appears under it. Matches npn_critique_medium_reply_length
+  # by default, the scorer's line between a short reply and a real critique.
+  npn_critique_award_row_min_length:
+    default: 300
+    min: 1
+    client: true
+
   # The awards the button offers, in display order, as `emoji:Label` pairs.
   # Deliberately separate from npn_critique_award_reactions: that setting is
   # what *counts* and still carries the legacy emoji names, which should
@@ -88,8 +130,14 @@ plugins:
   # reaction is skipped rather than offered, because the server would reject
   # it. Each emoji can also carry a one-line explanation — see
   # npn_critique_engagement.awards.descriptions in client.en.yml.
+  #
+  # Kept short on purpose. Every extra award is a decision between a reader
+  # and a thank-you, and "Thoughtful response" versus "Valuable critique" was
+  # a distinction nobody could draw in the second they were willing to spend
+  # on it. Thoughtful response is no longer offered; the ones already given
+  # still count, still show, and still earn their badge.
   npn_critique_award_menu:
-    default: "award-thoughtful:Thoughtful response|award-processing-tip:Valuable processing tip|award-critique:Valuable critique|award-helped-my-work:Helped my work"
+    default: "award-critique:Valuable critique|award-processing-tip:Valuable processing tip|award-helped-my-work:Helped my work"
     type: list
     list_type: simple
     client: true

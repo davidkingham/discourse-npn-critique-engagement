@@ -149,4 +149,65 @@ describe DiscourseNpnCritiqueEngagement::ReachMetrics do
     expect(current[:distinct_replied_to]).to eq(1)
     expect(last[:distinct_replied_to]).to eq(1)
   end
+
+  describe "awards given" do
+    before { skip "discourse-reactions is not installed" if !defined?(DiscourseReactions) }
+
+    def award(post, giver, value: "award-critique", created_at: when_posted)
+      reaction =
+        DiscourseReactions::Reaction.find_or_create_by!(
+          post_id: post.id,
+          reaction_type: DiscourseReactions::Reaction.reaction_types["emoji"],
+          reaction_value: value,
+        )
+      DiscourseReactions::ReactionUser.create!(
+        reaction_id: reaction.id,
+        user_id: giver.id,
+        post_id: post.id,
+        created_at: created_at,
+      )
+    end
+
+    it "counts awards and the distinct members who gave them" do
+      poster = Fabricate(:user)
+      critic = Fabricate(:user)
+      reader = Fabricate(:user)
+      topic = topic_in(critique, poster, when_posted)
+      first = critique_on(topic, critic, created_at: when_posted)
+      second = critique_on(topic, Fabricate(:user), created_at: when_posted)
+
+      award(first, poster, value: "award-helped-my-work")
+      award(first, reader)
+      award(second, reader)
+
+      expect(this_week[:awards_given]).to eq(3)
+      expect(this_week[:award_givers]).to eq(2)
+    end
+
+    it "ignores plain likes, self-awards and awards outside the critique category" do
+      poster = Fabricate(:user)
+      critic = Fabricate(:user)
+      topic = topic_in(critique, poster, when_posted)
+      post = critique_on(topic, critic, created_at: when_posted)
+      elsewhere =
+        critique_on(topic_in(discussions, poster, when_posted), critic, created_at: when_posted)
+
+      award(post, poster, value: "heart")
+      award(post, critic)
+      award(elsewhere, poster)
+
+      expect(this_week[:awards_given]).to eq(0)
+      expect(this_week[:award_givers]).to eq(0)
+    end
+
+    it "buckets an award by the week it was given, not the week of the critique" do
+      poster = Fabricate(:user)
+      topic = topic_in(critique, poster, 9.days.ago)
+      post = critique_on(topic, Fabricate(:user), created_at: 9.days.ago)
+
+      award(post, poster, created_at: when_posted)
+
+      expect(this_week[:awards_given]).to eq(1)
+    end
+  end
 end

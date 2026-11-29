@@ -54,6 +54,7 @@ after_initialize do
   require_relative "lib/discourse_npn_critique_engagement/badges"
   require_relative "lib/discourse_npn_critique_engagement/recognition"
   require_relative "lib/discourse_npn_critique_engagement/awarded_critiques"
+  require_relative "lib/discourse_npn_critique_engagement/award_notifier"
   require_relative "lib/discourse_npn_critique_engagement/genre_tags"
   require_relative "lib/discourse_npn_critique_engagement/pick_week"
   require_relative "lib/discourse_npn_critique_engagement/editors_pick"
@@ -178,6 +179,12 @@ after_initialize do
     DiscourseNpnCritiqueEngagement::OutreachClaim.complete_from_pm(topic, user)
   end
 
+  # An award is a reaction underneath; tell the critic about it as an award.
+  # discourse-reactions fires this after every toggle, add or remove.
+  on(:post_reaction_toggled) do |post, user, _previous_reaction_value|
+    DiscourseNpnCritiqueEngagement::AwardNotifier.sync(post, user)
+  end
+
   # The recognition cache derives from these settings, so changing them must
   # invalidate it (score runs handle the rest). npn_critique_chips_enabled and
   # npn_critique_given_chip_enabled are deliberately absent: the serializers
@@ -193,6 +200,19 @@ after_initialize do
       DiscourseNpnCritiqueEngagement::Recognition.rebuild!
     end
   end
+
+  # "Which critique helped you get there?" — true only for the photographer
+  # on their own reworked critique topic, and only until they have answered
+  # by giving the award that is theirs alone. The client renders the prompt.
+  add_to_serializer(
+    :topic_view,
+    :npn_critique_rework_prompt,
+    include_condition: -> do
+      SiteSetting.npn_critique_engagement_enabled &&
+        SiteSetting.npn_critique_rework_prompt_enabled && scope.user.present? &&
+        DiscourseNpnCritiqueEngagement::Reworks.ask_who_helped?(object.topic, scope.user)
+    end,
+  ) { true }
 
   # Composer nudge data: only present when the member is past grace and below
   # the healthy give-and-take ratio in the rolling window. The client decides
@@ -257,6 +277,14 @@ after_initialize do
     # the feed can outrank a member's homepage preference.
     ApplicationController.prepend(DiscourseNpnCritiqueEngagement::CurrentHomepageOverride)
     ApplicationHelper.prepend(DiscourseNpnCritiqueEngagement::CurrentHomepageOverride)
+    # Awards get their own notification (AwardNotifier), so the reactions
+    # plugin's generic one stands down for them. Skipped cleanly when
+    # discourse-reactions is not installed.
+    if defined?(DiscourseReactions::ReactionNotification)
+      DiscourseReactions::ReactionNotification.prepend(
+        DiscourseNpnCritiqueEngagement::ReactionNotificationExtension,
+      )
+    end
   end
 
   # Take over "/" for the composed homepage. Logged-in members only unless

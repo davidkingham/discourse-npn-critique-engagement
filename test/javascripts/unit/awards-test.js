@@ -3,6 +3,9 @@ import {
   awardCount,
   awardMenu,
   awardReactionIds,
+  awardReplacesReaction,
+  canChangeAward,
+  critiqueLength,
   currentAwardId,
   isTopicOwner,
   reactionCount,
@@ -130,5 +133,44 @@ module("Unit | NPN Critique Engagement | awards", function () {
       "trophy"
     );
     assert.strictEqual(currentAwardId({}, ids), null);
+  });
+
+  test("an award replaces an ordinary reaction, never another award", function (assert) {
+    const ids = awardReactionIds(settings());
+
+    assert.true(
+      awardReplacesReaction({ current_user_reaction: { id: "heart" } }, ids)
+    );
+    assert.false(
+      awardReplacesReaction({ current_user_reaction: { id: "trophy" } }, ids)
+    );
+    assert.false(awardReplacesReaction({}, ids));
+  });
+
+  test("an award can change only while the reaction is unlocked and the topic open", function (assert) {
+    const open = { topic: {}, likeAction: { canToggle: true } };
+
+    assert.true(canChangeAward(open));
+    assert.false(canChangeAward({ ...open, topic: { archived: true } }));
+    assert.false(
+      canChangeAward({
+        ...open,
+        current_user_reaction: { id: "heart", can_undo: false },
+      })
+    );
+    assert.false(canChangeAward({ topic: {} }));
+    assert.false(canChangeAward(null));
+  });
+
+  test("a critique's length counts the critic's words, not what they quoted", function (assert) {
+    assert.strictEqual(critiqueLength("<p>Lovely   light.</p>"), 13);
+    assert.strictEqual(
+      critiqueLength(
+        '<aside class="quote"><blockquote><p>A long quoted passage.</p></blockquote></aside><p>Agreed.</p>'
+      ),
+      7
+    );
+    assert.strictEqual(critiqueLength(""), 0);
+    assert.strictEqual(critiqueLength(undefined), 0);
   });
 });

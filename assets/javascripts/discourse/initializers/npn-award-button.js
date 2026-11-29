@@ -1,6 +1,6 @@
 import { withPluginApi } from "discourse/lib/plugin-api";
 import NpnAwardButton from "../components/npn-award-button";
-import { awardMenu } from "../lib/awards";
+import { awardMenu, inCritiqueCategory, showsAwardRow } from "../lib/awards";
 
 // Registers the "Award" post-menu button next to the reactions button.
 //
@@ -23,8 +23,7 @@ export default {
       return;
     }
 
-    const categoryId = parseInt(siteSettings.npn_critique_category, 10);
-    if (!categoryId) {
+    if (!parseInt(siteSettings.npn_critique_category, 10)) {
       return;
     }
 
@@ -36,17 +35,6 @@ export default {
     }
 
     const site = container.lookup("service:site");
-
-    const inCritiqueCategory = (topic) => {
-      if (!topic) {
-        return false;
-      }
-      if (topic.category_id === categoryId) {
-        return true;
-      }
-      const category = site.categories.find((c) => c.id === topic.category_id);
-      return category?.parent_category_id === categoryId;
-    };
 
     withPluginApi((api) => {
       const currentUser = api.getCurrentUser();
@@ -60,7 +48,18 @@ export default {
           // Replies only. The first post is the photo being critiqued, and
           // the scorer never counts an award on it — offering the button
           // there would advertise an honor that goes nowhere.
-          if (post?.post_number <= 1 || !inCritiqueCategory(post?.topic)) {
+          if (
+            post?.post_number <= 1 ||
+            !inCritiqueCategory(post?.topic, siteSettings, site)
+          ) {
+            return;
+          }
+
+          // Where the "Helpful critique?" row is already asking, directly
+          // above this menu, a second way to give the same award an inch
+          // below it is clutter. The button keeps the replies the row
+          // skips: short ones, and the photographer's own.
+          if (showsAwardRow(post, { siteSettings, site, currentUser })) {
             return;
           }
 

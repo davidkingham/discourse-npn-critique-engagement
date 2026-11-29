@@ -59,6 +59,48 @@ motivation, public recognition.
     can say a critique changed how they work, so offering that award to a
     passer-by would turn a first-hand report into a second opinion. The
     modal tells the photographer why the award is theirs alone.
+- **Award prompt** (`npn_critique_award_prompt_enabled`) — photographers
+  thank a critic by replying, not by pressing a button, so the post-menu
+  button is rarely used by the one person whose award means the most. When
+  the topic's author replies to a critique of their own photo, a strip above
+  the editor asks whether that critique helped and offers the awards in one
+  tap — no modal, and the composer stays open. It shows the award they have
+  already given, warns before an award replaces a like, and can be dismissed.
+  Nobody else sees it; everyone keeps the post-menu button.
+- **Award row** (`npn_critique_award_row_enabled`) — the button waits to be
+  noticed; this asks. A quiet "Helpful critique? Give it an award:" row sits
+  directly under a critique, with the awards one tap away, for every
+  signed-in reader except the critique's author. Only substantive critiques
+  get one (`npn_critique_award_row_min_length` characters once quotes are
+  stripped, 300 by default), never the photographer's own replies in their
+  thread, so the question does not turn into wallpaper. The photographer
+  sees it too, with the award only they can give.
+  Where the row shows, the post-menu button steps aside, so a critique never
+  offers the same award twice an inch apart.
+- **Rework prompt** (`npn_critique_rework_prompt_enabled`) — a reworked
+  image is the proof a critique landed, and the one moment the photographer
+  knows exactly who to thank. When they open their own topic after reworking
+  it (a revision shared through discourse-npn-revised-critique, or an image
+  posted in the thread after someone replied), a banner above the posts asks
+  whose critique helped and lists every critic; one tap gives that critic
+  the photographer-only award. Several critics can be thanked. It stops
+  asking once an award is given or the photographer says "Not now".
+- **Award notifications** (`npn_critique_award_notifications_enabled`) — an
+  award is a reaction underneath, so it used to arrive as "X reacted to your
+  post", indistinguishable from a like. The critic now gets a notification
+  with a rosette that names the award ("Valuable critique award on …"), and
+  the generic reaction notification is skipped for awards so they are told
+  once. Swapping an award rewords the notification; taking it back removes
+  it.
+- **A short award menu** — `npn_critique_award_menu` offers Valuable
+  critique, Valuable processing tip and (photographer only) Helped my work.
+  Thoughtful response is no longer offered, because choosing between it and
+  Valuable critique was the hesitation between a reader and a thank-you;
+  the ones already given still count, show and earn their badge.
+- **Awards in the Reach table** — the admin report's weekly Reach series
+  carries awards given and the number of distinct members who gave them, so
+  it is visible within a couple of weeks whether a change to how awards are
+  asked for actually moved anything.
 - **Staff surface** — tier + score on the user card (staff only), an admin
   report with trend arrows and tier filtering, a category health dashboard,
   and the moderator tools under `/moderate` (see below).

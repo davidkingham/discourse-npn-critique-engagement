@@ -3,7 +3,6 @@ import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import { ajax } from "discourse/lib/ajax";
 import { extractError } from "discourse/lib/ajax-error";
 import DButton from "discourse/ui-kit/d-button";
 import DModal from "discourse/ui-kit/d-modal";
@@ -15,9 +14,12 @@ import { i18n } from "discourse-i18n";
 import {
   awardMenu,
   awardReactionIds,
+  awardReplacesReaction,
+  canChangeAward,
   currentAwardId,
   isTopicOwner,
   reactionCount,
+  toggleAward,
 } from "../lib/awards";
 
 // The "Give an award" modal behind the post-menu award button.
@@ -82,21 +84,11 @@ export default class NpnAwardModal extends Component {
   // place of whatever that member already left. Say so up front rather than
   // let someone's like disappear without explanation.
   get replacesReaction() {
-    const current = this.post.current_user_reaction;
-    return !!current && !this.awardIds.includes(current.id);
+    return awardReplacesReaction(this.post, this.awardIds);
   }
 
   get canAct() {
-    if (this.post.topic?.archived) {
-      return false;
-    }
-    // Past the undo window a reaction is locked, so it can be neither
-    // removed nor swapped for an award.
-    const current = this.post.current_user_reaction;
-    if (current && !current.can_undo) {
-      return false;
-    }
-    return !!this.post.likeAction?.canToggle;
+    return canChangeAward(this.post);
   }
 
   get disabled() {
@@ -113,35 +105,13 @@ export default class NpnAwardModal extends Component {
     this.flash = null;
 
     try {
-      const result = await ajax(
-        `/discourse-reactions/posts/${this.post.id}/custom-reactions/${award.id}/toggle.json`,
-        { type: "PUT" }
-      );
-      this.applyResult(result);
+      await toggleAward(this.post, award.id, this.appEvents);
       this.args.closeModal();
     } catch (error) {
       this.flash = extractError(error);
     } finally {
       this.saving = false;
     }
-  }
-
-  // The toggle endpoint returns the post freshly serialized. Copying the
-  // four reaction fields back is what keeps the reactions button, the
-  // reaction list under the post, and the award button in sync without a
-  // reload — discourse-reactions marks all four as tracked post properties.
-  applyResult(result) {
-    const post = this.post;
-    post.reactions = result.reactions ?? [];
-    post.current_user_reaction = result.current_user_reaction ?? null;
-    post.current_user_used_main_reaction =
-      !!result.current_user_used_main_reaction;
-    post.reaction_users_count = result.reaction_users_count ?? 0;
-
-    this.appEvents.trigger("discourse-reactions:reaction-toggled", {
-      post: result,
-      reaction: result.current_user_reaction,
-    });
   }
 
   <template>

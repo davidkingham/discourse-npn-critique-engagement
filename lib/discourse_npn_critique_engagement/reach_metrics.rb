@@ -17,6 +17,10 @@ module DiscourseNpnCritiqueEngagement
   #   non_critique_*          topic and reply volume outside the critique tree,
   #                           to see whether the discussion lane and the weekly
   #                           prompt move discussions
+  #   awards_given            award reactions given to critiques that week, and
+  #   award_givers            how many distinct members gave them — the pair
+  #                           that says whether awards are catching on or are
+  #                           still the habit of the same four people
   #
   # Everything is computed live from posts and topics, so there is no table to
   # migrate and no backfill to run — the history is simply always there.
@@ -57,6 +61,11 @@ module DiscourseNpnCritiqueEngagement
         by_week[week][:non_critique_replies] = replies
       end
 
+      awards_given(cats, since).each do |week, awards, givers|
+        by_week[week][:awards_given] = awards
+        by_week[week][:award_givers] = givers
+      end
+
       by_week.values.sort_by { |row| row[:week] }.reverse
     end
 
@@ -70,6 +79,8 @@ module DiscourseNpnCritiqueEngagement
         critiques_to_non_core: 0,
         non_critique_topics: 0,
         non_critique_replies: 0,
+        awards_given: 0,
+        award_givers: 0,
       }
     end
 
@@ -171,6 +182,40 @@ module DiscourseNpnCritiqueEngagement
       replies = reply_rows.to_h { |week, count| [week.to_date, count.to_i] }
 
       (topics.keys | replies.keys).map { |week| [week, topics[week] || 0, replies[week] || 0] }
+    end
+
+    # Awards given to critiques, keyed by the week the award was given (not
+    # the week the critique was written — a critique can be honored late),
+    # with the number of distinct members who gave them. Self-awards and
+    # awards on the photographer's own replies are left out, as the scorer
+    # leaves them out.
+    def awards_given(cats, since)
+      return [] if !AwardedCritiques.available?
+
+      binds = {
+        cats: cats,
+        since: since,
+        award_reactions: SiteSetting.npn_critique_award_reactions.to_s.split("|"),
+      }
+      rows = DB.query_array(<<~SQL, binds)
+        SELECT date_trunc('week', ru.created_at), COUNT(*), COUNT(DISTINCT ru.user_id)
+        FROM discourse_reactions_reaction_users ru
+        JOIN discourse_reactions_reactions rr ON rr.id = ru.reaction_id
+        JOIN posts p ON p.id = rr.post_id
+        JOIN topics t ON t.id = p.topic_id
+        WHERE rr.reaction_value IN (:award_reactions)
+          AND t.category_id IN (:cats)
+          AND t.deleted_at IS NULL
+          AND p.deleted_at IS NULL
+          AND p.post_number > 1
+          AND p.post_type = 1
+          AND p.user_id > 0
+          AND p.user_id <> t.user_id
+          AND ru.user_id <> p.user_id
+          AND ru.created_at >= :since
+        GROUP BY 1
+      SQL
+      rows.map { |week, awards, givers| [week.to_date, awards.to_i, givers.to_i] }
     end
 
     # The active core: the top decile of scored members by how much critique

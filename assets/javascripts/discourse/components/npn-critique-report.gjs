@@ -122,6 +122,8 @@ export default class NpnCritiqueReport extends Component {
       beyondCore: percent(row.critiques_to_non_core, row.critiques_given),
       nonCritiqueTopics: row.non_critique_topics,
       nonCritiqueReplies: row.non_critique_replies,
+      awardsGiven: row.awards_given ?? 0,
+      awardGivers: row.award_givers ?? 0,
     }));
   }
 
@@ -278,6 +280,14 @@ export default class NpnCritiqueReport extends Component {
                 >
                   {{i18n "npn_critique_engagement.admin.reach.discussions"}}
                 </th>
+                <th
+                  class="d-table__cell"
+                  title={{i18n
+                    "npn_critique_engagement.admin.reach.awards_help"
+                  }}
+                >
+                  {{i18n "npn_critique_engagement.admin.reach.awards"}}
+                </th>
               </tr>
             </thead>
             <tbody class="d-table__body">
@@ -291,6 +301,11 @@ export default class NpnCritiqueReport extends Component {
                     {{row.nonCritiqueTopics}}
                     /
                     {{row.nonCritiqueReplies}}
+                  </td>
+                  <td class="d-table__cell npn-admin-report__reach-awards">
+                    {{row.awardsGiven}}
+                    /
+                    {{row.awardGivers}}
                   </td>
                 </tr>
               {{/each}}

@@ -17,6 +17,10 @@ en:
       # The descriptions are keyed by the award's emoji name, so an award an
       # admin adds to npn_critique_award_menu simply shows its label alone
       # rather than a missing-translation string.
+      notifications:
+        award: "<span>%{username}</span> gave your critique an award"
+        award_title: "A member gave your critique an award"
+        award_description: "%{award} award on %{topic}"
       awards:
         button:
           label: "Award"
@@ -30,6 +34,20 @@ en:
           give: "Give this award: %{award}"
           remove: "Remove this award: %{award}"
           owner_only: "Only you can give this one, because only you can say it."
+        prompt:
+          ask: "Did %{name}'s critique help? Say so with an award:"
+          given: "You gave %{name} an award. Tap it again to take it back."
+          replaces_reaction: "An award will replace the reaction you already left on this critique."
+          dismiss: "Hide award prompt"
+        rework:
+          ask: "You reworked this image. Whose critique helped you get there?"
+          hint: "Tap a name to give them the %{award} award. Only you can give it."
+          give: "Give %{name} the %{award} award"
+          remove: "Take back %{name}'s %{award} award"
+          dismiss: "Not now"
+        row:
+          ask: "Helpful critique? Give it an award:"
+          given: "You gave this critique an award. Tap it again to take it back."
         descriptions:
           award-thoughtful: "For a reply that clearly took real time and care to write."
           award-processing-tip: "For a specific editing or processing suggestion you can act on."
@@ -249,6 +267,8 @@ en:
           beyond_core_help: "Of the critiques given that week, the share that went to someone outside the most-active tenth of members."
           discussions: "Discussions (topics / replies)"
           discussions_help: "Topic and reply volume outside the critique category, to see whether discussions are moving."
+          awards: "Awards (given / givers)"
+          awards_help: "Awards given to critiques that week, and how many different members gave them. Awards from four people are a habit; awards from forty are a culture."
         outreach:
           nav_label: "Outreach"
           nav_description: "Priority-outreach members with a shared contact log."

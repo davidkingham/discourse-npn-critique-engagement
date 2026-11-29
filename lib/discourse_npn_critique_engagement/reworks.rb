@@ -53,5 +53,81 @@ module DiscourseNpnCritiqueEngagement
         [row.topic_id, { reworked_at: row.reworked_at, post_number: row.post_number }]
       end
     end
+
+    # The topic custom field discourse-npn-revised-critique keeps its
+    # revision count in. Read by name so this plugin works without it.
+    REVISION_COUNT_FIELD = "npn_revision_count"
+
+    # Whether the photographer should be asked which critique helped them:
+    # they are looking at their own critique topic, they have reworked the
+    # image after hearing from someone else, and they have not yet given the
+    # award only they can give to anyone in the thread. Once they have, the
+    # question has been answered and is never asked again.
+    def ask_who_helped?(topic, user)
+      return false if topic.nil? || user.nil? || topic.user_id != user.id
+      return false if topic.archived || topic.closed
+      return false if owner_awards.empty? || !AwardedCritiques.available?
+      return false if !FairRanking.category_ids.include?(topic.category_id)
+
+      reworked?(topic) && !thanked?(topic, user)
+    end
+
+    # A rework is either a revision shared through the revised-critique flow
+    # (which edits the first post, so it leaves no reply to find) or an image
+    # the photographer posted in their own thread after someone else replied.
+    def reworked?(topic)
+      return false if !critiqued?(topic)
+      return true if topic.custom_fields[REVISION_COUNT_FIELD].to_i > 0
+
+      DB.query_single(<<~SQL, topic_id: topic.id, user_id: topic.user_id).present?
+        SELECT 1
+        FROM posts p
+        WHERE p.topic_id = :topic_id
+          AND p.user_id = :user_id
+          AND p.post_number > 1
+          AND p.deleted_at IS NULL
+          AND p.post_type = 1
+          AND p.image_upload_id IS NOT NULL
+          AND EXISTS (
+            SELECT 1
+            FROM posts r
+            WHERE r.topic_id = p.topic_id
+              AND r.post_number > 1
+              AND r.deleted_at IS NULL
+              AND r.post_type = 1
+              AND r.user_id > 0
+              AND r.user_id <> :user_id
+              AND r.created_at < p.created_at
+          )
+        LIMIT 1
+      SQL
+    end
+
+    def thanked?(topic, user)
+      DB.query_single(<<~SQL, topic_id: topic.id, user_id: user.id, awards: owner_awards).present?
+        SELECT 1
+        FROM discourse_reactions_reaction_users ru
+        JOIN discourse_reactions_reactions rr ON rr.id = ru.reaction_id
+        JOIN posts p ON p.id = rr.post_id
+        WHERE p.topic_id = :topic_id
+          AND ru.user_id = :user_id
+          AND rr.reaction_value IN (:awards)
+        LIMIT 1
+      SQL
+    end
+
+    private
+
+    def critiqued?(topic)
+      topic
+        .posts
+        .where("post_number > 1 AND post_type = ? AND user_id > 0", Post.types[:regular])
+        .where.not(user_id: topic.user_id)
+        .exists?
+    end
+
+    def owner_awards
+      SiteSetting.npn_critique_owner_only_awards.to_s.split("|")
+    end
   end
 end
