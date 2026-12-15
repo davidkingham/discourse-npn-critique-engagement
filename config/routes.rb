@@ -19,6 +19,16 @@ DiscourseNpnCritiqueEngagement::Engine.routes.draw do
   post "/moderate/editors-picks/no-pick" => "editors_picks#no_pick"
   delete "/moderate/editors-picks/no-pick" => "editors_picks#undo_no_pick"
   get "/moderate/outreach" => "editors_picks#page_shell"
+
+  # Year-end Editors' Picks: category shortlists, then the admin overview
+  # where the winners are placed and the announcement is built.
+  get "/moderate/year-end" => "year_end#show"
+  get "/moderate/year-end/overview" => "year_end#overview"
+  get "/moderate/year-end/winners" => "year_end#winners"
+  put "/moderate/year-end/entry" => "year_end#entry"
+  put "/moderate/year-end/order" => "year_end#order"
+  put "/moderate/year-end/submit" => "year_end#submit"
+  put "/moderate/year-end/place" => "year_end#place"
   get "/moderate/report" => "editors_picks#page_shell"
 
   # The tools briefly shipped under /critique-engagement — keep early

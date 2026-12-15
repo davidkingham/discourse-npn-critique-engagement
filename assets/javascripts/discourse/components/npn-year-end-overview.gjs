@@ -1,0 +1,258 @@
+import Component from "@glimmer/component";
+import { tracked } from "@glimmer/tracking";
+import { fn, hash } from "@ember/helper";
+import { on } from "@ember/modifier";
+import { action } from "@ember/object";
+import { LinkTo } from "@ember/routing";
+import { service } from "@ember/service";
+import { ajax } from "discourse/lib/ajax";
+import { popupAjaxError } from "discourse/lib/ajax-error";
+import DButton from "discourse/ui-kit/d-button";
+import dIcon from "discourse/ui-kit/helpers/d-icon";
+import { i18n } from "discourse-i18n";
+
+const PLACES = [1, 2, 3];
+
+function placeLabel(place) {
+  return i18n(`npn_critique_engagement.year_end.places.${place}`);
+}
+
+function eq(a, b) {
+  return a === b;
+}
+
+function stringValue(value) {
+  return value ? String(value) : "";
+}
+
+export default class NpnYearEndOverview extends Component {
+  @service composer;
+
+  // Place changes applied locally, keyed to the model they were made on.
+  @tracked placesOverride = null;
+  @tracked building = false;
+
+  get places() {
+    if (this.placesOverride?.model === this.args.model) {
+      return this.placesOverride.places;
+    }
+    return {};
+  }
+
+  get categories() {
+    const labels = Object.fromEntries(
+      this.args.model.categories.map((cat) => [cat.key, cat.label])
+    );
+    const placeFor = (category, topicId, fallback) => {
+      const key = `${category}:${topicId}`;
+      return key in this.places ? this.places[key] : fallback;
+    };
+
+    return this.args.model.categories.map((cat) => ({
+      ...cat,
+      entries: cat.entries.map((entry) => {
+        const also = entry.also_in.map((other) => ({
+          ...other,
+          label: labels[other.category] ?? other.category,
+          place: placeFor(other.category, other.topic_id, other.place),
+        }));
+        return {
+          ...entry,
+          place: placeFor(cat.key, entry.topic_id, entry.place),
+          also_in: also,
+          placedElsewhere: also.some((other) => other.place),
+        };
+      }),
+    }));
+  }
+
+  get placedCount() {
+    return this.categories.reduce(
+      (sum, cat) => sum + cat.entries.filter((entry) => entry.place).length,
+      0
+    );
+  }
+
+  @action
+  async setPlace(category, entry, event) {
+    const value = event.target.value;
+    const place = value ? parseInt(value, 10) : null;
+    try {
+      await ajax("/moderate/year-end/place", {
+        type: "PUT",
+        data: {
+          year: this.args.model.year,
+          category,
+          topic_id: entry.topic_id,
+          place: place ?? "",
+        },
+      });
+
+      const places = { ...this.places };
+      // One entry per place in a category: clear whoever held it before.
+      if (place) {
+        const cat = this.categories.find((c) => c.key === category);
+        cat.entries.forEach((other) => {
+          if (other.topic_id !== entry.topic_id && other.place === place) {
+            places[`${category}:${other.topic_id}`] = null;
+          }
+        });
+      }
+      places[`${category}:${entry.topic_id}`] = place;
+      this.placesOverride = { model: this.args.model, places };
+    } catch (error) {
+      popupAjaxError(error);
+    }
+  }
+
+  @action
+  async buildTopic() {
+    this.building = true;
+    try {
+      const result = await ajax("/moderate/year-end/winners.json", {
+        data: { year: this.args.model.year },
+      });
+      this.composer.openNewTopic({ title: result.title, body: result.raw });
+    } catch (error) {
+      popupAjaxError(error);
+    } finally {
+      this.building = false;
+    }
+  }
+
+  <template>
+    <section class="npn-year-end npn-year-end-overview">
+      <header class="npn-year-end__header">
+        <h1 class="npn-year-end__title">
+          {{dIcon "trophy"}}
+          {{i18n
+            "npn_critique_engagement.year_end.overview_heading"
+            year=@model.year
+          }}
+        </h1>
+        <p class="npn-year-end__description">
+          {{i18n "npn_critique_engagement.year_end.overview_description"}}
+        </p>
+        <div class="npn-year-end__year">
+          <LinkTo
+            @route="critique-year-end"
+            @query={{hash year=@model.year category=null}}
+          >
+            {{dIcon "chevron-left"}}
+            {{i18n "npn_critique_engagement.year_end.back_to_lists"}}
+          </LinkTo>
+          <DButton
+            @action={{this.buildTopic}}
+            @icon="trophy"
+            @label="npn_critique_engagement.year_end.build_topic"
+            @disabled={{if this.building true (eq this.placedCount 0)}}
+            class="btn-primary"
+          />
+        </div>
+      </header>
+
+      {{#each this.categories as |cat|}}
+        <section class="npn-year-end-overview__category">
+          <h2>
+            {{cat.label}}
+            {{#if cat.submitted}}
+              <span class="npn-year-end__done">
+                {{dIcon "check"}}
+                {{i18n
+                  "npn_critique_engagement.year_end.done_by"
+                  username=cat.submitted.username
+                }}
+              </span>
+            {{else}}
+              <span class="npn-year-end__not-done">
+                {{i18n "npn_critique_engagement.year_end.not_done"}}
+              </span>
+            {{/if}}
+          </h2>
+
+          {{#if cat.entries.length}}
+            <ol class="npn-year-end__top-list">
+              {{#each cat.entries as |entry|}}
+                <li
+                  class="npn-year-end__top-row
+                    {{if entry.placedElsewhere '--conflict'}}"
+                >
+                  <span class="npn-year-end__rank">{{entry.rank}}</span>
+                  <a href={{entry.url}} class="npn-year-end__top-thumb">
+                    {{#if entry.image_url}}
+                      <img src={{entry.image_url}} alt="" loading="lazy" />
+                    {{/if}}
+                  </a>
+                  <div class="npn-year-end__top-body">
+                    <a href={{entry.url}} class="npn-year-end__topic">
+                      {{entry.title}}
+                    </a>
+                    <span class="npn-year-end__by">@{{entry.username}}</span>
+                    {{#if entry.activity}}
+                      <span class="npn-year-end__activity">
+                        {{i18n
+                          "npn_critique_engagement.year_end.activity"
+                          picks=entry.activity.picks
+                          critiques=entry.activity.critiques
+                        }}
+                      </span>
+                    {{/if}}
+                    {{#if entry.note}}
+                      <p class="npn-year-end__note-text">{{entry.note}}</p>
+                    {{/if}}
+                    {{#each entry.also_in as |other|}}
+                      <span
+                        class="npn-year-end__also {{if other.place '--placed'}}"
+                      >
+                        {{dIcon "triangle-exclamation"}}
+                        {{#if other.place}}
+                          {{i18n
+                            "npn_critique_engagement.year_end.also_placed"
+                            category=other.label
+                            place=(placeLabel other.place)
+                          }}
+                        {{else}}
+                          {{i18n
+                            "npn_critique_engagement.year_end.also_listed"
+                            category=other.label
+                            rank=other.rank
+                          }}
+                        {{/if}}
+                      </span>
+                    {{/each}}
+                  </div>
+                  <select
+                    class="npn-year-end__place"
+                    aria-label={{i18n
+                      "npn_critique_engagement.year_end.place_label"
+                    }}
+                    {{on "change" (fn this.setPlace cat.key entry)}}
+                  >
+                    <option value="" selected={{unless entry.place true}}>
+                      {{i18n "npn_critique_engagement.year_end.no_place"}}
+                    </option>
+                    {{#each PLACES as |place|}}
+                      <option
+                        value={{place}}
+                        selected={{eq
+                          (stringValue entry.place)
+                          (stringValue place)
+                        }}
+                      >
+                        {{placeLabel place}}
+                      </option>
+                    {{/each}}
+                  </select>
+                </li>
+              {{/each}}
+            </ol>
+          {{else}}
+            <p class="npn-year-end__empty">
+              {{i18n "npn_critique_engagement.year_end.top_empty"}}
+            </p>
+          {{/if}}
+        </section>
+      {{/each}}
+    </section>
+  </template>
+}
