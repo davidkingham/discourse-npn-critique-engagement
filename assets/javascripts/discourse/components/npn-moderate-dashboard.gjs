@@ -75,6 +75,10 @@ export default class NpnModerateDashboard extends Component {
           {{i18n "npn_critique_engagement.moderate.report_link"}}
           {{dIcon "chevron-right"}}
         </LinkTo>
+        <LinkTo @route="critique-year-end" class="npn-moderate__report-link">
+          {{i18n "npn_critique_engagement.moderate.year_end_link"}}
+          {{dIcon "chevron-right"}}
+        </LinkTo>
       </header>
 
       <div class="npn-moderate__panels">

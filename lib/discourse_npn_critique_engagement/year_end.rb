@@ -1,0 +1,303 @@
+# frozen_string_literal: true
+
+module DiscourseNpnCritiqueEngagement
+  # The year-end Editors' Picks: each award category's weekly picks for the
+  # year, the shortlists its moderators build from them, and the winners
+  # topic built from the final places.
+  #
+  # A "year" is the pick year, not the calendar year: by default the 2026
+  # year runs Dec 15, 2025 through Dec 14, 2026, so the winners can be chosen
+  # in the second half of December. Picks count by when the image was posted,
+  # the same rule the old filter links used.
+  module YearEnd
+    extend self
+
+    ZONE = PickWeek::ZONE
+    PLACES = { 1 => "First Place", 2 => "Second Place", 3 => "Third Place" }.freeze
+
+    Category =
+      Struct.new(:key, :label, :include_tags, :exclude_tags, :group_name, keyword_init: true) do
+        # The tag that says what the category is about. A pick whose moderator
+        # declared a different genre was made for another category's slot,
+        # so it stays out of this one's list.
+        def base_tag
+          include_tags.first
+        end
+
+        def matches?(tag_names)
+          include_tags.all? { |tag| tag_names.include?(tag) } &&
+            exclude_tags.none? { |tag| tag_names.include?(tag) }
+        end
+
+        def as_json(*)
+          { key: key, label: label }
+        end
+      end
+
+    # Parsed from npn_year_end_categories. Each entry is
+    # key:Label:tags:Group, where tags is a comma list and a leading minus
+    # excludes a tag ("landscape,-intimate" is Grand Landscape). The group is
+    # who may edit the list; leave it blank to let any moderator edit.
+    def categories
+      SiteSetting
+        .npn_year_end_categories
+        .to_s
+        .split("|")
+        .filter_map do |entry|
+          key, label, tags, group_name = entry.split(":", 4).map { |part| part.to_s.strip }
+          next if key.blank? || tags.blank?
+
+          tag_list = tags.split(",").map(&:strip).reject(&:blank?)
+          Category.new(
+            key: key,
+            label: label.presence || key,
+            include_tags: tag_list.reject { |tag| tag.start_with?("-") },
+            exclude_tags: tag_list.select { |tag| tag.start_with?("-") }.map { |tag| tag[1..] },
+            group_name: group_name.presence,
+          )
+        end
+        .select { |category| category.include_tags.any? }
+    end
+
+    def category(key)
+      categories.find { |category| category.key == key }
+    end
+
+    # The pick year the shortlists are probably about: through the winter
+    # it's still last year's awards being worked on.
+    def default_year
+      (Time.find_zone!(ZONE).today - 75.days).year
+    end
+
+    def window(year)
+      month, day = window_start_month_day
+      zone = Time.find_zone!(ZONE)
+      start = zone.local(year - 1, month, day)
+      start...zone.local(year, month, day)
+    end
+
+    def can_edit?(user, category)
+      return false if user.nil? || !user.staff?
+      return true if user.admin?
+      return true if category.group_name.blank?
+
+      group = Group.find_by(name: category.group_name)
+      # A group that doesn't exist, or that nobody is in yet, can't be the
+      # thing that locks the category's own moderators out.
+      return true if group.nil? || !GroupUser.exists?(group_id: group.id)
+
+      GroupUser.exists?(group_id: group.id, user_id: user.id)
+    end
+
+    # Every weekly pick that belongs on a category's list for the year.
+    def picks(year, category)
+      picks_by_category(year, [category])[category.key] || []
+    end
+
+    # {category key => [topics]} for the given categories, newest first.
+    def picks_by_category(year, cats = categories)
+      topics = year_topics(year)
+      declared = declared_genres(topics.map(&:id))
+      non_genre = GenreTags.non_genre_tags
+
+      cats.to_h do |cat|
+        [
+          cat.key,
+          topics.select do |topic|
+            tag_names = topic.tags.map(&:name)
+            next false if !cat.matches?(tag_names)
+
+            genre = declared[topic.id]
+            genre.blank? || non_genre.include?(cat.base_tag) || genre == cat.base_tag
+          end,
+        ]
+      end
+    end
+
+    # Image topics posted in the year that carry the pick tag, by members
+    # who are still eligible.
+    def year_topics(year)
+      scope =
+        Topic
+          .where(category_id: critique_category_ids, archetype: Archetype.default, deleted_at: nil)
+          .where(created_at: window(year))
+          .where("topics.user_id > 0")
+          .where(
+            "EXISTS (SELECT 1 FROM topic_tags tt JOIN tags ON tags.id = tt.tag_id
+             WHERE tt.topic_id = topics.id AND tags.name = ?)",
+            GenreTags.pick_tag,
+          )
+
+      if (group_ids = eligible_group_ids).present?
+        scope =
+          scope.where(
+            "EXISTS (SELECT 1 FROM group_users gu
+             WHERE gu.user_id = topics.user_id AND gu.group_id IN (?))",
+            group_ids,
+          )
+      end
+
+      scope.includes(:tags, :user, :image_upload).order(created_at: :desc).to_a
+    end
+
+    # {topic_id => genre} from the pick notes, for picks made through the
+    # review queue (which asks the moderator which category the pick fills).
+    def declared_genres(topic_ids)
+      return {} if topic_ids.blank?
+
+      notes =
+        Post.where(
+          topic_id: topic_ids,
+          action_code: EditorsPick::ACTION_CODE,
+          deleted_at: nil,
+        ).pluck(:id, :topic_id)
+      genres =
+        PostCustomField
+          .where(post_id: notes.map(&:first), name: EditorsPick::GENRE_FIELD)
+          .pluck(:post_id, :value)
+          .to_h
+      notes.each_with_object({}) do |(post_id, topic_id), map|
+        map[topic_id] = genres[post_id] if genres[post_id].present?
+      end
+    end
+
+    # {topic_id => username} of the moderator who made each pick, where the
+    # pick note records it.
+    def pickers(topic_ids)
+      return {} if topic_ids.blank?
+
+      Post
+        .where(topic_id: topic_ids, action_code: EditorsPick::ACTION_CODE, deleted_at: nil)
+        .joins(:user)
+        .pluck(:topic_id, "users.username")
+        .to_h
+    end
+
+    # {user_id => {picks:, critiques:}} — how many weekly picks each member
+    # had in the year, and how many other members' images they critiqued
+    # (distinct topics, replies of at least the minimum critique length).
+    # Activity matters alongside the image when choosing winners.
+    def activity(year, user_ids)
+      return {} if user_ids.blank?
+
+      range = window(year)
+      params = {
+        user_ids: user_ids,
+        category_ids: critique_category_ids,
+        window_start: range.begin,
+        window_end: range.end,
+        min_length: SiteSetting.npn_critique_min_reply_length,
+        pick_tag: GenreTags.pick_tag,
+      }
+
+      critiques = DB.query(<<~SQL, params).to_h { |row| [row.user_id, row.topics] }
+          SELECT p.user_id, COUNT(DISTINCT p.topic_id) AS topics
+          FROM posts p
+          JOIN topics t ON t.id = p.topic_id
+          WHERE p.user_id IN (:user_ids)
+            AND t.category_id IN (:category_ids)
+            AND t.archetype = 'regular'
+            AND t.deleted_at IS NULL
+            AND t.user_id <> p.user_id
+            AND p.deleted_at IS NULL
+            AND p.post_type = 1
+            AND p.post_number > 1
+            AND LENGTH(p.raw) >= :min_length
+            AND p.created_at >= :window_start
+            AND p.created_at < :window_end
+          GROUP BY p.user_id
+        SQL
+
+      picks = DB.query(<<~SQL, params).to_h { |row| [row.user_id, row.picks] }
+          SELECT t.user_id, COUNT(DISTINCT t.id) AS picks
+          FROM topics t
+          JOIN topic_tags tt ON tt.topic_id = t.id
+          JOIN tags ON tags.id = tt.tag_id
+          WHERE t.user_id IN (:user_ids)
+            AND t.category_id IN (:category_ids)
+            AND t.deleted_at IS NULL
+            AND tags.name = :pick_tag
+            AND t.created_at >= :window_start
+            AND t.created_at < :window_end
+          GROUP BY t.user_id
+        SQL
+
+      user_ids.to_h { |id| [id, { picks: picks[id].to_i, critiques: critiques[id].to_i }] }
+    end
+
+    # The winners topic, in the shape of the 2025 announcement: a table of
+    # contents, an intro to write, then First/Second/Third per category.
+    def winners_markdown(year)
+      entries =
+        YearEndEntry
+          .where(year: year)
+          .where.not(place: nil)
+          .includes(topic: %i[user image_upload])
+          .group_by(&:category)
+
+      sections =
+        categories.filter_map do |cat|
+          placed = (entries[cat.key] || []).sort_by(&:place)
+          next if placed.empty?
+
+          lines = ["# #{cat.label}"]
+          placed.each do |entry|
+            topic = entry.topic
+            next if topic.nil?
+
+            lines << ""
+            lines << "### #{PLACES[entry.place]}"
+            lines << ""
+            lines << image_markdown(topic) if image_markdown(topic)
+            lines << "“#{topic.title}” by @#{topic.user&.username}"
+            lines << "[Comment on this photo](#{topic.url})"
+          end
+          lines.join("\n")
+        end
+
+      intro = I18n.t("npn_critique_engagement.year_end.winners_intro", year: year)
+      ["<div data-theme-toc=\"true\"> </div>", intro, *sections].join("\n\n---\n\n")
+    end
+
+    def winners_title(year)
+      I18n.t("npn_critique_engagement.year_end.winners_title", year: year)
+    end
+
+    def critique_category_ids
+      if (category_id = SiteSetting.npn_critique_category.presence&.to_i)
+        Category.where("id = :id OR parent_category_id = :id", id: category_id).pluck(:id)
+      else
+        []
+      end
+    end
+
+    private
+
+    def image_markdown(topic)
+      upload = topic.image_upload
+      if upload
+        size = upload.width && upload.height ? "|#{upload.width}x#{upload.height}" : ""
+        "![#{topic.title}#{size}](#{upload.short_url})"
+      elsif topic.image_url.present?
+        "![#{topic.title}](#{topic.image_url})"
+      end
+    end
+
+    def window_start_month_day
+      month, day = SiteSetting.npn_year_end_window_start.to_s.split("-").map(&:to_i)
+      Date.new(2000, month, day)
+      [month, day]
+    rescue StandardError
+      [12, 15]
+    end
+
+    def eligible_group_ids
+      names = SiteSetting.npn_year_end_eligible_groups.to_s.split("|").reject(&:blank?)
+      return [] if names.empty?
+
+      # group_list settings store ids; accept names too for hand-typed values.
+      ids = names.select { |value| value.match?(/\A\d+\z/) }.map(&:to_i)
+      ids + Group.where(name: names).pluck(:id)
+    end
+  end
+end

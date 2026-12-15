@@ -1,0 +1,291 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+describe DiscourseNpnCritiqueEngagement::YearEndController do
+  fab!(:admin)
+  fab!(:moderator)
+  fab!(:other_moderator, :moderator)
+  fab!(:member, :user)
+  fab!(:photographer, :user)
+  fab!(:other_photographer, :user)
+  fab!(:category)
+  fab!(:pick_tag) { Fabricate(:tag, name: "editors-pick") }
+  fab!(:landscape_tag) { Fabricate(:tag, name: "landscape") }
+  fab!(:intimate_tag) { Fabricate(:tag, name: "intimate") }
+  fab!(:birds_tag) { Fabricate(:tag, name: "birds") }
+  fab!(:bw_tag) { Fabricate(:tag, name: "black-and-white") }
+  fab!(:landscape_group) { Fabricate(:group, name: "Landscape_Moderators") }
+
+  let(:year) { 2026 }
+  let(:in_year) { Time.zone.parse("2026-06-15 18:00") }
+
+  before do
+    SiteSetting.npn_critique_engagement_enabled = true
+    SiteSetting.npn_critique_category = category.id.to_s
+    SiteSetting.npn_year_end_categories =
+      "grand-landscape:Grand Landscape:landscape,-intimate:Landscape_Moderators|" \
+        "intimate-landscape:Intimate Landscape:landscape,intimate:Landscape_Moderators|" \
+        "avian:Avian:birds:|black-and-white:Black and White:black-and-white:"
+    landscape_group.add(moderator)
+  end
+
+  def pick_topic(user, tags, created_at: in_year, genre: nil, picker: moderator)
+    topic = Fabricate(:topic, category: category, user: user, tags: [pick_tag, *tags])
+    Fabricate(:post, topic: topic, user: user)
+    topic.update_columns(created_at: created_at)
+    if genre
+      note =
+        topic.add_moderator_post(
+          picker,
+          nil,
+          post_type: Post.types[:small_action],
+          action_code: DiscourseNpnCritiqueEngagement::EditorsPick::ACTION_CODE,
+        )
+      note.custom_fields[DiscourseNpnCritiqueEngagement::EditorsPick::GENRE_FIELD] = genre
+      note.save_custom_fields
+    end
+    topic
+  end
+
+  def listed_topic_ids
+    response.parsed_body["category"]["picks"].map { |pick| pick["topic_id"] }
+  end
+
+  it "is staff-only" do
+    sign_in(member)
+    get "/moderate/year-end.json", params: { year: year }
+    expect(response.status).to eq(403)
+  end
+
+  describe "listing a category's picks" do
+    before { sign_in(moderator) }
+
+    it "keeps to the pick year and splits landscape by the intimate tag" do
+      grand = pick_topic(photographer, [landscape_tag])
+      intimate = pick_topic(photographer, [landscape_tag, intimate_tag])
+      pick_topic(photographer, [landscape_tag], created_at: Time.zone.parse("2025-12-10 18:00"))
+      pick_topic(photographer, [landscape_tag], created_at: Time.zone.parse("2026-12-20 18:00"))
+      unpicked = Fabricate(:topic, category: category, user: photographer, tags: [landscape_tag])
+      unpicked.update_columns(created_at: in_year)
+
+      get "/moderate/year-end.json", params: { year: year, category: "grand-landscape" }
+      expect(response.status).to eq(200)
+      expect(listed_topic_ids).to contain_exactly(grand.id)
+
+      get "/moderate/year-end.json", params: { year: year, category: "intimate-landscape" }
+      expect(listed_topic_ids).to contain_exactly(intimate.id)
+    end
+
+    it "leaves out a pick the moderator made for another genre" do
+      for_birds = pick_topic(photographer, [landscape_tag, birds_tag], genre: "birds")
+      undeclared = pick_topic(photographer, [landscape_tag, birds_tag])
+
+      get "/moderate/year-end.json", params: { year: year, category: "grand-landscape" }
+      expect(listed_topic_ids).to contain_exactly(undeclared.id)
+
+      get "/moderate/year-end.json", params: { year: year, category: "avian" }
+      expect(listed_topic_ids).to contain_exactly(for_birds.id, undeclared.id)
+    end
+
+    it "keeps attribute categories like black and white across genres" do
+      bw_bird = pick_topic(photographer, [birds_tag, bw_tag], genre: "birds")
+
+      get "/moderate/year-end.json", params: { year: year, category: "black-and-white" }
+      expect(listed_topic_ids).to contain_exactly(bw_bird.id)
+    end
+
+    it "only lists eligible members when eligible groups are set" do
+      active = Fabricate(:group)
+      active.add(photographer)
+      SiteSetting.npn_year_end_eligible_groups = active.id.to_s
+      kept = pick_topic(photographer, [birds_tag])
+      pick_topic(other_photographer, [birds_tag])
+
+      get "/moderate/year-end.json", params: { year: year, category: "avian" }
+      expect(listed_topic_ids).to contain_exactly(kept.id)
+    end
+  end
+
+  describe "building the shortlist" do
+    let!(:first) { pick_topic(photographer, [landscape_tag]) }
+    let!(:second) { pick_topic(other_photographer, [landscape_tag]) }
+
+    it "stars, ranks, reorders, and unranks" do
+      sign_in(moderator)
+
+      put "/moderate/year-end/entry.json",
+          params: {
+            year: year,
+            category: "grand-landscape",
+            topic_id: first.id,
+            state: "possible",
+          }
+      expect(response.status).to eq(200)
+
+      put "/moderate/year-end/order.json",
+          params: {
+            year: year,
+            category: "grand-landscape",
+            topic_ids: [second.id, first.id],
+          }
+      expect(response.status).to eq(200)
+      ranks =
+        DiscourseNpnCritiqueEngagement::YearEndEntry
+          .for_category(year, "grand-landscape")
+          .pluck(:topic_id, :rank)
+          .to_h
+      expect(ranks).to eq(second.id => 1, first.id => 2)
+
+      put "/moderate/year-end/order.json",
+          params: {
+            year: year,
+            category: "grand-landscape",
+            topic_ids: [first.id],
+          }
+      ranks =
+        DiscourseNpnCritiqueEngagement::YearEndEntry
+          .for_category(year, "grand-landscape")
+          .pluck(:topic_id, :rank)
+          .to_h
+      expect(ranks).to eq(first.id => 1, second.id => nil)
+    end
+
+    it "caps the top list" do
+      sign_in(moderator)
+      SiteSetting.npn_year_end_top_count = 1
+
+      put "/moderate/year-end/order.json",
+          params: {
+            year: year,
+            category: "grand-landscape",
+            topic_ids: [first.id, second.id],
+          }
+      expect(response.status).to eq(422)
+    end
+
+    it "refuses topics that aren't the category's picks" do
+      sign_in(moderator)
+      bird = pick_topic(photographer, [birds_tag])
+
+      put "/moderate/year-end/order.json",
+          params: {
+            year: year,
+            category: "grand-landscape",
+            topic_ids: [bird.id],
+          }
+      expect(response.status).to eq(400)
+    end
+
+    it "lets only the category's group edit, once the group has members" do
+      sign_in(other_moderator)
+
+      put "/moderate/year-end/order.json",
+          params: {
+            year: year,
+            category: "grand-landscape",
+            topic_ids: [first.id],
+          }
+      expect(response.status).to eq(403)
+
+      bird = pick_topic(photographer, [birds_tag])
+      put "/moderate/year-end/order.json",
+          params: {
+            year: year,
+            category: "avian",
+            topic_ids: [bird.id],
+          }
+      expect(response.status).to eq(200)
+    end
+
+    it "marks a list done and reopens it" do
+      sign_in(moderator)
+
+      put "/moderate/year-end/submit.json", params: { year: year, category: "grand-landscape" }
+      expect(response.parsed_body["submitted"]["username"]).to eq(moderator.username)
+
+      put "/moderate/year-end/submit.json",
+          params: {
+            year: year,
+            category: "grand-landscape",
+            done: false,
+          }
+      expect(response.parsed_body["submitted"]).to be_nil
+    end
+  end
+
+  describe "overview, places, and the winners topic" do
+    let!(:grand) { pick_topic(photographer, [landscape_tag]) }
+    let!(:bird) { pick_topic(photographer, [birds_tag]) }
+    let!(:bird_two) { pick_topic(other_photographer, [birds_tag]) }
+
+    before do
+      [["grand-landscape", grand], ["avian", bird]].each do |cat, topic|
+        DiscourseNpnCritiqueEngagement::YearEndEntry.create!(
+          year: year,
+          category: cat,
+          topic: topic,
+          user: moderator,
+          rank: 1,
+        )
+      end
+      DiscourseNpnCritiqueEngagement::YearEndEntry.create!(
+        year: year,
+        category: "avian",
+        topic: bird_two,
+        user: moderator,
+        rank: 2,
+      )
+    end
+
+    it "is admin-only" do
+      sign_in(moderator)
+      get "/moderate/year-end/overview.json", params: { year: year }
+      expect(response.status).to eq(403)
+    end
+
+    it "flags photographers on more than one list" do
+      sign_in(admin)
+      get "/moderate/year-end/overview.json", params: { year: year }
+
+      expect(response.status).to eq(200)
+      avian = response.parsed_body["categories"].find { |cat| cat["key"] == "avian" }
+      flagged = avian["entries"].find { |entry| entry["topic_id"] == bird.id }
+      expect(flagged["also_in"].map { |other| other["category"] }).to eq(["grand-landscape"])
+      expect(flagged["activity"]["picks"]).to eq(2)
+    end
+
+    it "keeps one entry per place and builds the winners topic" do
+      sign_in(admin)
+
+      put "/moderate/year-end/place.json",
+          params: {
+            year: year,
+            category: "avian",
+            topic_id: bird.id,
+            place: 1,
+          }
+      put "/moderate/year-end/place.json",
+          params: {
+            year: year,
+            category: "avian",
+            topic_id: bird_two.id,
+            place: 1,
+          }
+
+      places =
+        DiscourseNpnCritiqueEngagement::YearEndEntry
+          .for_category(year, "avian")
+          .pluck(:topic_id, :place)
+          .to_h
+      expect(places).to eq(bird.id => nil, bird_two.id => 1)
+
+      get "/moderate/year-end/winners.json", params: { year: year }
+      raw = response.parsed_body["raw"]
+      expect(raw).to include("# Avian")
+      expect(raw).to include("### First Place")
+      expect(raw).to include("by @#{other_photographer.username}")
+      expect(raw).not_to include("# Grand Landscape")
+    end
+  end
+end

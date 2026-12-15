@@ -9,4 +9,8 @@ export default function () {
   this.route("critique-editors-picks", { path: "/moderate/editors-picks" });
   this.route("critique-outreach", { path: "/moderate/outreach" });
   this.route("critique-report", { path: "/moderate/report" });
+  this.route("critique-year-end", { path: "/moderate/year-end" });
+  this.route("critique-year-end-overview", {
+    path: "/moderate/year-end/overview",
+  });
 }
