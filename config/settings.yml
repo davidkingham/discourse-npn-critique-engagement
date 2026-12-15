@@ -294,7 +294,7 @@ plugins:
   # tag. Group is who may edit the category's shortlist (blank = any
   # moderator; admins can always edit).
   npn_year_end_categories:
-    default: "abstract:Abstract Nature:abstract:Abstract_Moderators|avian:Avian:birds:Avian_Moderators|flora:Flora:plant-life:Flora_Moderators|grand-landscape:Grand Landscape:landscape,-intimate:Landscape_Moderators|intimate-landscape:Intimate Landscape:landscape,intimate:Landscape_Moderators|macro:Macro/Close-up:macro-close-up:Macro_Moderators|nightscape:Nightscape & Astro:astro:Nightscape_Moderators|wildlife:Wildlife:wildlife:Wildlife_Moderators|everything-else:Everything Else:non-nature:Non_Nature_Moderators|weekly-challenge:Weekly Challenge:weekly-challenge:Weekly_Challenge_Moderators|black-and-white:Black and White:black-and-white:"
+    default: "abstract:Abstract Nature:abstract:Abstract_Moderators|birds:Birds:birds:Avian_Moderators|plant-life:Plant Life:plant-life:Flora_Moderators|grand-landscape:Grand Landscape:landscape,-intimate:Landscape_Moderators|intimate-landscape:Intimate Landscape:landscape,intimate:Landscape_Moderators|macro:Macro/Close-up:macro-close-up:Macro_Moderators|nightscape:Nightscape & Astro:astro:Nightscape_Moderators|wildlife:Wildlife:wildlife:Wildlife_Moderators|non-nature:Non-Nature:non-nature:Non_Nature_Moderators|weekly-challenge:Weekly Challenge:weekly-challenge:Weekly_Challenge_Moderators|black-and-white:Black and White:black-and-white:"
     type: list
     list_type: simple
 
@@ -314,6 +314,12 @@ plugins:
     default: 5
     min: 1
     max: 20
+
+  # Award category keys that don't count toward "one award per member".
+  npn_year_end_one_award_exempt:
+    default: "black-and-white"
+    type: list
+    list_type: compact
 
   # --- Fair feed ranking --------------------------------------------------
   # The weights behind `order:fair` and the homepage feed. Four independent

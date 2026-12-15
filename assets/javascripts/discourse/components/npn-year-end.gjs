@@ -259,10 +259,7 @@ export default class NpnYearEnd extends Component {
               {{#if this.category.submitted}}
                 <span class="npn-year-end__done">
                   {{dIcon "check"}}
-                  {{i18n
-                    "npn_critique_engagement.year_end.done_by"
-                    username=this.category.submitted.username
-                  }}
+                  {{i18n "npn_critique_engagement.year_end.done_mine"}}
                 </span>
                 <DButton
                   @action={{fn this.markDone false}}

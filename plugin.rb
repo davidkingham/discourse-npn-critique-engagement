@@ -72,6 +72,7 @@ after_initialize do
   require_relative "app/models/discourse_npn_critique_engagement/pending_pick"
   require_relative "app/models/discourse_npn_critique_engagement/year_end_entry"
   require_relative "app/models/discourse_npn_critique_engagement/year_end_status"
+  require_relative "app/models/discourse_npn_critique_engagement/year_end_place"
   require_relative "app/serializers/discourse_npn_critique_engagement/leaderboard_entry_serializer"
   require_relative "app/serializers/discourse_npn_critique_engagement/impact_row_serializer"
   require_relative "app/serializers/discourse_npn_critique_engagement/snapshot_row_serializer"

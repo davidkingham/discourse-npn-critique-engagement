@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module DiscourseNpnCritiqueEngagement
-  # A category's moderators marking their year-end list as done, so the
-  # overview can tell a finished list from one nobody has gotten to.
+  # A moderator marking their year-end list for a category as done, so the
+  # overview can tell a finished list from one still in progress.
   class YearEndStatus < ActiveRecord::Base
     self.table_name = "npn_critique_year_end_statuses"
 
@@ -26,5 +26,5 @@ end
 #
 # Indexes
 #
-#  index_npn_critique_year_end_statuses_on_year_and_category  (year,category) UNIQUE
+#  idx_npn_year_end_statuses_on_user_list  (year,category,user_id) UNIQUE
 #

@@ -101,6 +101,8 @@ export default class NpnYearEndOverview extends Component {
       places[`${category}:${entry.topic_id}`] = place;
       this.placesOverride = { model: this.args.model, places };
     } catch (error) {
+      // Put the menu back to the place the server still has.
+      event.target.value = entry.place ? String(entry.place) : "";
       popupAjaxError(error);
     }
   }
@@ -153,22 +155,26 @@ export default class NpnYearEndOverview extends Component {
 
       {{#each this.categories as |cat|}}
         <section class="npn-year-end-overview__category">
-          <h2>
-            {{cat.label}}
-            {{#if cat.submitted}}
-              <span class="npn-year-end__done">
-                {{dIcon "check"}}
-                {{i18n
-                  "npn_critique_engagement.year_end.done_by"
-                  username=cat.submitted.username
-                }}
-              </span>
+          <h2>{{cat.label}}</h2>
+          <p class="npn-year-end-overview__mods">
+            {{#if cat.moderators.length}}
+              {{#each cat.moderators as |mod|}}
+                <span
+                  class="npn-year-end-overview__mod
+                    {{if mod.submitted_at '--done'}}"
+                >
+                  @{{mod.username}}
+                  {{#if mod.submitted_at}}
+                    {{dIcon "check"}}
+                  {{else}}
+                    ({{i18n "npn_critique_engagement.year_end.in_progress"}})
+                  {{/if}}
+                </span>
+              {{/each}}
             {{else}}
-              <span class="npn-year-end__not-done">
-                {{i18n "npn_critique_engagement.year_end.not_done"}}
-              </span>
+              {{i18n "npn_critique_engagement.year_end.no_lists"}}
             {{/if}}
-          </h2>
+          </p>
 
           {{#if cat.entries.length}}
             <ol class="npn-year-end__top-list">
@@ -177,7 +183,13 @@ export default class NpnYearEndOverview extends Component {
                   class="npn-year-end__top-row
                     {{if entry.placedElsewhere '--conflict'}}"
                 >
-                  <span class="npn-year-end__rank">{{entry.rank}}</span>
+                  <span
+                    class="npn-year-end__rank"
+                    title={{i18n
+                      "npn_critique_engagement.year_end.votes_title"
+                      count=entry.votes.length
+                    }}
+                  >{{entry.votes.length}}</span>
                   <a href={{entry.url}} class="npn-year-end__top-thumb">
                     {{#if entry.image_url}}
                       <img src={{entry.image_url}} alt="" loading="lazy" />
@@ -197,9 +209,13 @@ export default class NpnYearEndOverview extends Component {
                         }}
                       </span>
                     {{/if}}
-                    {{#if entry.note}}
-                      <p class="npn-year-end__note-text">{{entry.note}}</p>
-                    {{/if}}
+                    {{#each entry.votes as |vote|}}
+                      <span class="npn-year-end-overview__vote">
+                        @{{vote.username}}
+                        #{{vote.rank}}{{#if vote.note}}:
+                          <em>{{vote.note}}</em>{{/if}}
+                      </span>
+                    {{/each}}
                     {{#each entry.also_in as |other|}}
                       <span
                         class="npn-year-end__also {{if other.place '--placed'}}"
@@ -215,7 +231,6 @@ export default class NpnYearEndOverview extends Component {
                           {{i18n
                             "npn_critique_engagement.year_end.also_listed"
                             category=other.label
-                            rank=other.rank
                           }}
                         {{/if}}
                       </span>
