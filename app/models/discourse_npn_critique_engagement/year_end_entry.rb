@@ -40,6 +40,6 @@ end
 #
 # Indexes
 #
-#  idx_on_year_category_rank                            (year,category,rank)
-#  index_npn_critique_year_end_entries_on_year_category_topic_id  (year,category,topic_id) UNIQUE
+#  idx_on_year_category_rank_09e7c4573d      (year,category,rank)
+#  idx_on_year_category_topic_id_f7fe6690f0  (year,category,topic_id) UNIQUE
 #

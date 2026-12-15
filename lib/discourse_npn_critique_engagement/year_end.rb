@@ -15,7 +15,7 @@ module DiscourseNpnCritiqueEngagement
     ZONE = PickWeek::ZONE
     PLACES = { 1 => "First Place", 2 => "Second Place", 3 => "Third Place" }.freeze
 
-    Category =
+    AwardCategory =
       Struct.new(:key, :label, :include_tags, :exclude_tags, :group_name, keyword_init: true) do
         # The tag that says what the category is about. A pick whose moderator
         # declared a different genre was made for another category's slot,
@@ -48,7 +48,7 @@ module DiscourseNpnCritiqueEngagement
           next if key.blank? || tags.blank?
 
           tag_list = tags.split(",").map(&:strip).reject(&:blank?)
-          Category.new(
+          AwardCategory.new(
             key: key,
             label: label.presence || key,
             include_tags: tag_list.reject { |tag| tag.start_with?("-") },
@@ -265,7 +265,7 @@ module DiscourseNpnCritiqueEngagement
 
     def critique_category_ids
       if (category_id = SiteSetting.npn_critique_category.presence&.to_i)
-        Category.where("id = :id OR parent_category_id = :id", id: category_id).pluck(:id)
+        ::Category.where("id = :id OR parent_category_id = :id", id: category_id).pluck(:id)
       else
         []
       end
