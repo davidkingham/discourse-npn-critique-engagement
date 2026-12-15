@@ -32,7 +32,6 @@ end
 #  id         :bigint           not null, primary key
 #  category   :string           not null
 #  note       :string(500)
-#  place      :integer
 #  rank       :integer
 #  year       :integer          not null
 #  created_at :datetime         not null

@@ -29,5 +29,6 @@ end
 #
 # Indexes
 #
-#  idx_on_year_category_place_...  (year,category,place) UNIQUE
+#  idx_on_year_category_place_69ef950f07     (year,category,place) UNIQUE
+#  idx_on_year_category_topic_id_e091cc11ee  (year,category,topic_id) UNIQUE
 #
