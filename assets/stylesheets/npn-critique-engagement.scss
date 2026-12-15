@@ -1999,3 +1999,23 @@
     gap: 0.75em;
   }
 }
+
+.npn-year-end-overview {
+  &__mods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75em;
+    margin-block-start: 0;
+    color: var(--primary-medium);
+    font-size: var(--font-down-1);
+  }
+
+  &__mod.--done {
+    color: var(--success);
+  }
+
+  &__vote {
+    font-size: var(--font-down-1);
+    color: var(--primary-high);
+  }
+}

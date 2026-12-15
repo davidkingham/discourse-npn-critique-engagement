@@ -229,11 +229,7 @@ module DiscourseNpnCritiqueEngagement
     # contents, an intro to write, then First/Second/Third per category.
     def winners_markdown(year)
       entries =
-        YearEndEntry
-          .where(year: year)
-          .where.not(place: nil)
-          .includes(topic: %i[user image_upload])
-          .group_by(&:category)
+        YearEndPlace.where(year: year).includes(topic: %i[user image_upload]).group_by(&:category)
 
       sections =
         categories.filter_map do |cat|

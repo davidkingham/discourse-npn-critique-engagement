@@ -198,11 +198,47 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       expect(response.status).to eq(200)
     end
 
+    it "keeps each moderator's list separate" do
+      landscape_group.add(other_moderator)
+
+      sign_in(moderator)
+      put "/moderate/year-end/order.json",
+          params: {
+            year: year,
+            category: "grand-landscape",
+            topic_ids: [first.id, second.id],
+          }
+
+      sign_in(other_moderator)
+      put "/moderate/year-end/order.json",
+          params: {
+            year: year,
+            category: "grand-landscape",
+            topic_ids: [second.id],
+          }
+      expect(response.status).to eq(200)
+
+      lists =
+        DiscourseNpnCritiqueEngagement::YearEndEntry
+          .for_category(year, "grand-landscape")
+          .order(:user_id, :rank)
+          .pluck(:user_id, :topic_id, :rank)
+      expect(lists).to contain_exactly(
+        [moderator.id, first.id, 1],
+        [moderator.id, second.id, 2],
+        [other_moderator.id, second.id, 1],
+      )
+
+      get "/moderate/year-end.json", params: { year: year, category: "grand-landscape" }
+      mine = response.parsed_body["category"]["picks"].select { |pick| pick["rank"] }
+      expect(mine.map { |pick| pick["topic_id"] }).to eq([second.id])
+    end
+
     it "marks a list done and reopens it" do
       sign_in(moderator)
 
       put "/moderate/year-end/submit.json", params: { year: year, category: "grand-landscape" }
-      expect(response.parsed_body["submitted"]["username"]).to eq(moderator.username)
+      expect(response.parsed_body["submitted"]["submitted_at"]).to be_present
 
       put "/moderate/year-end/submit.json",
           params: {
@@ -244,6 +280,32 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       expect(response.status).to eq(403)
     end
 
+    it "combines the moderators' lists, most chosen first" do
+      DiscourseNpnCritiqueEngagement::YearEndEntry.create!(
+        year: year,
+        category: "avian",
+        topic: bird_two,
+        user: other_moderator,
+        rank: 1,
+        note: "Lovely light",
+      )
+      sign_in(admin)
+
+      get "/moderate/year-end/overview.json", params: { year: year }
+
+      avian = response.parsed_body["categories"].find { |cat| cat["key"] == "avian" }
+      expect(avian["entries"].map { |entry| entry["topic_id"] }).to eq([bird_two.id, bird.id])
+      votes = avian["entries"].first["votes"]
+      expect(votes.map { |vote| [vote["username"], vote["rank"]] }).to contain_exactly(
+        [other_moderator.username, 1],
+        [moderator.username, 2],
+      )
+      expect(avian["moderators"].map { |mod| mod["username"] }).to contain_exactly(
+        moderator.username,
+        other_moderator.username,
+      )
+    end
+
     it "flags photographers on more than one list" do
       sign_in(admin)
       get "/moderate/year-end/overview.json", params: { year: year }
@@ -274,11 +336,11 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
           }
 
       places =
-        DiscourseNpnCritiqueEngagement::YearEndEntry
-          .for_category(year, "avian")
+        DiscourseNpnCritiqueEngagement::YearEndPlace
+          .where(year: year, category: "avian")
           .pluck(:topic_id, :place)
           .to_h
-      expect(places).to eq(bird.id => nil, bird_two.id => 1)
+      expect(places).to eq(bird_two.id => 1)
 
       get "/moderate/year-end/winners.json", params: { year: year }
       raw = response.parsed_body["raw"]

@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
 module DiscourseNpnCritiqueEngagement
-  # One editors' pick on a category's year-end shortlist. A row with no rank
-  # is a "possible" a moderator starred while going through the year; a rank
-  # puts it in the category's ranked top list. The category's moderators
-  # share one list, and user_id remembers who last touched the row. place
-  # (1-3) is the final award, set by an admin on the overview.
+  # One editors' pick on one moderator's year-end shortlist for a category.
+  # A row with no rank is a "possible" they starred while going through the
+  # year; a rank puts it in their ranked top list. Each moderator keeps their
+  # own list; the admin overview combines them.
   class YearEndEntry < ActiveRecord::Base
     self.table_name = "npn_critique_year_end_entries"
+    # Final places moved to YearEndPlace; the old column is unused.
+    self.ignored_columns = ["place"]
 
     NOTE_MAX_LENGTH = 500
 
@@ -16,9 +17,10 @@ module DiscourseNpnCritiqueEngagement
 
     validates :year, :category, presence: true
     validates :note, length: { maximum: NOTE_MAX_LENGTH }
-    validates :place, inclusion: { in: [1, 2, 3] }, allow_nil: true
 
     scope :for_category, ->(year, category) { where(year: year, category: category) }
+    scope :for_list,
+          ->(year, category, user) { where(year: year, category: category, user_id: user.id) }
     scope :ranked, -> { where.not(rank: nil).order(:rank) }
   end
 end
@@ -40,6 +42,6 @@ end
 #
 # Indexes
 #
-#  idx_on_year_category_rank_09e7c4573d      (year,category,rank)
-#  idx_on_year_category_topic_id_f7fe6690f0  (year,category,topic_id) UNIQUE
+#  idx_npn_year_end_entries_on_user_list  (year,category,user_id,topic_id) UNIQUE
+#  idx_on_year_category_rank_09e7c4573d   (year,category,rank)
 #
