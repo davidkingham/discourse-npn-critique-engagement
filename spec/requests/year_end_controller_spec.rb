@@ -317,6 +317,39 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       expect(flagged["activity"]["picks"]).to eq(2)
     end
 
+    it "lets a member win in only one category, except black and white" do
+      sign_in(admin)
+
+      put "/moderate/year-end/place.json",
+          params: {
+            year: year,
+            category: "grand-landscape",
+            topic_id: grand.id,
+            place: 2,
+          }
+      expect(response.status).to eq(200)
+
+      put "/moderate/year-end/place.json",
+          params: {
+            year: year,
+            category: "avian",
+            topic_id: bird.id,
+            place: 1,
+          }
+      expect(response.status).to eq(422)
+      expect(response.parsed_body["errors"].first).to include("Grand Landscape")
+
+      bw = pick_topic(photographer, [birds_tag, bw_tag])
+      put "/moderate/year-end/place.json",
+          params: {
+            year: year,
+            category: "black-and-white",
+            topic_id: bw.id,
+            place: 1,
+          }
+      expect(response.status).to eq(200)
+    end
+
     it "keeps one entry per place and builds the winners topic" do
       sign_in(admin)
 

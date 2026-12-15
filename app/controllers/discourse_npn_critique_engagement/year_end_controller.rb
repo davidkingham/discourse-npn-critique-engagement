@@ -154,6 +154,19 @@ module DiscourseNpnCritiqueEngagement
       place = params[:place].presence&.to_i
       raise Discourse::InvalidParameters.new(:place) if place && !YearEnd::PLACES.key?(place)
 
+      if place && (conflict = YearEnd.award_conflict(year, cat, topic_id))
+        return(
+          render_json_error(
+            I18n.t(
+              "npn_critique_engagement.year_end.one_award",
+              username: conflict[:username],
+              category: conflict[:label],
+            ),
+            status: 422,
+          )
+        )
+      end
+
       YearEndPlace.transaction do
         scope = YearEndPlace.where(year: year, category: cat.key)
         scope.where(topic_id: topic_id).destroy_all
@@ -317,6 +330,7 @@ module DiscourseNpnCritiqueEngagement
             {
               key: cat.key,
               label: cat.label,
+              one_award_exempt: YearEnd.one_award_exempt?(cat.key),
               moderators: moderators_json(listers[cat.key], statuses[cat.key]),
               entries:
                 rows[cat.key]
@@ -343,7 +357,8 @@ module DiscourseNpnCritiqueEngagement
         activity: activity[topic.user_id],
         also_in:
           appearances[topic.user_id].reject do |other|
-            other[:category] == cat.key && other[:topic_id] == topic.id
+            (other[:category] == cat.key && other[:topic_id] == topic.id) ||
+              YearEnd.one_award_exempt?(other[:category]) || YearEnd.one_award_exempt?(cat.key)
           end,
       )
     end

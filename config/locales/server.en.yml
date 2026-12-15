@@ -26,7 +26,8 @@ en:
     npn_year_end_categories: "Year-end Editors' Picks award categories, one per entry as key:Label:tags:Group. Tags are comma separated; put a minus in front of a tag to exclude it (landscape,-intimate). Group is who can edit that category's shortlist; leave it blank to let any moderator edit. Admins can always edit."
     npn_year_end_window_start: "Month and day (MM-DD) the Editors' Picks year starts, in the previous calendar year. 12-15 makes the 2026 year Dec 15, 2025 to Dec 14, 2026."
     npn_year_end_eligible_groups: "Only members of these groups can be chosen for year-end Editors' Picks (for example, active members). Leave empty to allow everyone."
-    npn_year_end_top_count: "How many picks each category ranks on its year-end shortlist."
+    npn_year_end_top_count: "How many picks each moderator ranks on their year-end shortlist for a category."
+    npn_year_end_one_award_exempt: "Year-end award category keys that don't count toward the one-award-per-member rule (for example black-and-white). A member can place in these and in one other category."
     npn_critique_accumulate_genres: "Genres judged on an accumulate-and-judge cadence instead of weekly: the pick board shows entries since the genre's last pick rather than a weekly open slot. For genres too quiet to fill a slot every week."
     npn_critique_accumulate_min_entries: "How many entries make an accumulate genre's pool worth judging. At this count the pick board flags the genre ready."
     npn_fair_feed_enabled: "Replace the homepage with the composed feed: editors' picks, work waiting for a first critique, new-member intros, reserved conversation slots, and photographers you haven't met."
@@ -141,6 +142,7 @@ en:
       not_picked: "This topic isn't an editors' pick."
     year_end:
       too_many: "The top list holds %{count} picks. Take one out first."
+      one_award: "@%{username} already has an award in %{category}. Members can only win in one category, so clear that one first."
       winners_title: "%{year} Yearly Editors' Picks"
       winners_intro: |-
         Hey NPN Community,

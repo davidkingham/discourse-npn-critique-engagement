@@ -255,6 +255,39 @@ module DiscourseNpnCritiqueEngagement
       ["<div data-theme-toc=\"true\"> </div>", intro, *sections].join("\n\n---\n\n")
     end
 
+    # Members can win in only one category. Categories listed in
+    # npn_year_end_one_award_exempt don't count toward that, either way:
+    # placing there is always allowed, and a place there doesn't block one
+    # elsewhere. Returns the other award ({username:, label:}) when giving
+    # this topic a place in this category would break the rule.
+    def award_conflict(year, category, topic_id)
+      return nil if one_award_exempt?(category.key)
+
+      user_id = Topic.where(id: topic_id).pick(:user_id)
+      return nil if user_id.nil?
+
+      other =
+        YearEndPlace
+          .joins(:topic)
+          .where(year: year, topics: { user_id: user_id })
+          .where.not(category: [category.key, *one_award_exempt_keys])
+          .first
+      return nil if other.nil?
+
+      {
+        username: User.where(id: user_id).pick(:username),
+        label: self.category(other.category)&.label || other.category,
+      }
+    end
+
+    def one_award_exempt?(key)
+      one_award_exempt_keys.include?(key)
+    end
+
+    def one_award_exempt_keys
+      SiteSetting.npn_year_end_one_award_exempt.to_s.split("|").map(&:strip).reject(&:blank?)
+    end
+
     def winners_title(year)
       I18n.t("npn_critique_engagement.year_end.winners_title", year: year)
     end

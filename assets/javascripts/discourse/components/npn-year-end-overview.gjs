@@ -101,6 +101,8 @@ export default class NpnYearEndOverview extends Component {
       places[`${category}:${entry.topic_id}`] = place;
       this.placesOverride = { model: this.args.model, places };
     } catch (error) {
+      // Put the menu back to the place the server still has.
+      event.target.value = entry.place ? String(entry.place) : "";
       popupAjaxError(error);
     }
   }
