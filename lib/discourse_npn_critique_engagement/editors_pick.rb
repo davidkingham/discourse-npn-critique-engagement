@@ -106,6 +106,8 @@ module DiscourseNpnCritiqueEngagement
              WHERE tcf.topic_id = topics.id AND tcf.name = 'npn_weekly_challenge_slug')",
           )
 
+      scope = exclude_showcase(scope)
+
       SiteSetting
         .npn_critique_coverage_excluded_title_prefixes
         .to_s
@@ -113,6 +115,33 @@ module DiscourseNpnCritiqueEngagement
         .each { |prefix| scope = scope.where("topics.title NOT ILIKE ?", "#{prefix}%") }
 
       scope
+    end
+
+    # Challenge ids whose entries are a member's set of favorites (the
+    # Year-End Showcase), not a new photograph: discourse-npn-submissions'
+    # npn_submissions_image_set_challenge_ids. These have never been eligible
+    # for Editors' Picks.
+    def showcase_challenge_ids
+      return [] unless SiteSetting.respond_to?(:npn_submissions_image_set_challenge_ids)
+
+      SiteSetting
+        .npn_submissions_image_set_challenge_ids
+        .to_s
+        .split("|")
+        .map(&:strip)
+        .select { |value| value.match?(/\A\d+\z/) }
+    end
+
+    def exclude_showcase(scope)
+      ids = showcase_challenge_ids
+      return scope if ids.empty?
+
+      scope.where(
+        "NOT EXISTS (SELECT 1 FROM topic_custom_fields tcf
+         WHERE tcf.topic_id = topics.id AND tcf.name = 'npn_wordpress_challenge_id'
+           AND tcf.value IN (?))",
+        ids,
+      )
     end
 
     # {genre => Time} — when each genre's slot was last filled, over all
