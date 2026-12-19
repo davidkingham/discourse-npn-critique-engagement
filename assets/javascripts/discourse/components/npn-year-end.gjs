@@ -391,6 +391,16 @@ export default class NpnYearEnd extends Component {
                     {{#if pick.rank}}
                       <span class="npn-year-end__badge">#{{pick.rank}}</span>
                     {{/if}}
+                    {{#if pick.starred}}
+                      <span class="npn-year-end__star-flag">
+                        {{dIcon "star"}}
+                      </span>
+                    {{/if}}
+                    {{#if pick.revised}}
+                      <span class="npn-year-end__revised">
+                        {{i18n "npn_critique_engagement.year_end.revised"}}
+                      </span>
+                    {{/if}}
                   </a>
                   <div class="npn-year-end__body">
                     <a class="npn-year-end__topic" href={{pick.url}}>
@@ -436,8 +446,8 @@ export default class NpnYearEnd extends Component {
                           @disabled={{this.saving}}
                           class={{if
                             pick.starred
-                            "btn-default btn-small --on"
-                            "btn-default btn-small"
+                            "npn-year-end__star btn-small --on"
+                            "npn-year-end__star btn-default btn-small"
                           }}
                         />
                         {{#unless pick.rank}}
