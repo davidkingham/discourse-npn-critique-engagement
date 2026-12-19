@@ -1848,11 +1848,13 @@
     text-align: center;
   }
 
+  // Whole image, letterboxed in an even box, so nothing is cropped.
   &__top-thumb img {
     display: block;
     inline-size: 6em;
     block-size: 4.5em;
-    object-fit: cover;
+    object-fit: contain;
+    background: var(--primary-very-low);
     border-radius: var(--d-border-radius);
   }
 
@@ -1920,12 +1922,14 @@
     overflow: hidden;
 
     &.--starred {
-      border-color: var(--tertiary-medium);
+      border-color: var(--tertiary);
+      box-shadow: 0 0 0 2px var(--tertiary);
+      background: var(--tertiary-very-low);
     }
 
     &.--ranked {
       border-color: var(--tertiary);
-      box-shadow: 0 0 0 1px var(--tertiary);
+      box-shadow: 0 0 0 3px var(--tertiary);
     }
   }
 
@@ -1933,11 +1937,14 @@
     position: relative;
   }
 
+  // Every card gets the same box so the grid stays even; the whole image
+  // sits inside it (no cropping) on a neutral background.
   &__image {
     display: block;
     inline-size: 100%;
-    block-size: 11em;
-    object-fit: cover;
+    block-size: 14em;
+    object-fit: contain;
+    background: var(--primary-very-low);
 
     &.--placeholder {
       display: flex;
@@ -1946,6 +1953,32 @@
       background: var(--primary-very-low);
       color: var(--primary-medium);
     }
+  }
+
+  &__star-flag,
+  &__revised {
+    position: absolute;
+    inset-block-start: 0.5em;
+    inset-inline-end: 0.5em;
+    padding: 0.15em 0.45em;
+    border-radius: var(--d-border-radius);
+    font-size: var(--font-down-1);
+    font-weight: bold;
+  }
+
+  &__star-flag {
+    background: var(--tertiary);
+    color: var(--secondary);
+
+    .d-icon {
+      color: var(--secondary);
+    }
+  }
+
+  &__revised {
+    inset-block: auto 0.5em;
+    background: rgb(0 0 0 / 0.65);
+    color: #fff;
   }
 
   &__badge {
@@ -1979,8 +2012,24 @@
     gap: 0.35em;
     margin-block-start: auto;
 
-    .btn.--on .d-icon {
-      color: var(--tertiary);
+    // Starred is a solid, filled button so it reads at a glance.
+    .npn-year-end__star.--on {
+      background: var(--tertiary);
+      color: var(--secondary);
+
+      .d-icon {
+        color: var(--secondary);
+      }
+
+      &:hover,
+      &:focus {
+        background: var(--tertiary-hover);
+        color: var(--secondary);
+
+        .d-icon {
+          color: var(--secondary);
+        }
+      }
     }
   }
 

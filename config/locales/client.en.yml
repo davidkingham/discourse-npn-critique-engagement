@@ -216,6 +216,7 @@ en:
         activity: "%{picks} picks · critiqued %{critiques} images this year"
         star: "Star"
         unstar: "Starred"
+        revised: "Revised"
         add_to_top: "Add to top"
         no_picks: "No picks to show."
         overview_title: "Year-end overview"

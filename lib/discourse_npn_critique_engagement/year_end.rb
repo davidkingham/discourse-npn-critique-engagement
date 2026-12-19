@@ -228,8 +228,9 @@ module DiscourseNpnCritiqueEngagement
     # The winners topic, in the shape of the 2025 announcement: a table of
     # contents, an intro to write, then First/Second/Third per category.
     def winners_markdown(year)
-      entries =
-        YearEndPlace.where(year: year).includes(topic: %i[user image_upload]).group_by(&:category)
+      places = YearEndPlace.where(year: year).includes(topic: %i[user image_upload]).to_a
+      revised = revised_uploads(places.map(&:topic_id))
+      entries = places.group_by(&:category)
 
       sections =
         categories.filter_map do |cat|
@@ -244,7 +245,8 @@ module DiscourseNpnCritiqueEngagement
             lines << ""
             lines << "### #{PLACES[entry.place]}"
             lines << ""
-            lines << image_markdown(topic) if image_markdown(topic)
+            image = image_markdown(topic, revised[topic.id])
+            lines << image if image
             lines << "“#{topic.title}” by @#{topic.user&.username}"
             lines << "[Comment on this photo](#{topic.url})"
           end
@@ -300,10 +302,51 @@ module DiscourseNpnCritiqueEngagement
       end
     end
 
+    # Set by discourse-npn-revised-critique on topics whose author posted a
+    # revision. Always the latest revision.
+    REVISED_UPLOAD_FIELD = "revised_image_upload_id"
+    THUMBNAIL_MAX_WIDTH = 1200
+
+    # {topic_id => Upload} for topics that have a revised image.
+    def revised_uploads(topic_ids)
+      return {} if topic_ids.blank?
+
+      upload_ids =
+        ::TopicCustomField
+          .where(topic_id: topic_ids, name: REVISED_UPLOAD_FIELD)
+          .where("value ~ '^[0-9]+$'")
+          .pluck(:topic_id, :value)
+          .to_h { |topic_id, value| [topic_id, value.to_i] }
+      uploads = ::Upload.where(id: upload_ids.values.uniq).index_by(&:id)
+      upload_ids.filter_map { |topic_id, id| [topic_id, uploads[id]] if uploads[id] }.to_h
+    end
+
+    # {topic_id => url} for the thumbnails on the year-end pages: the latest
+    # revision where there is one, using the largest resized copy Discourse
+    # already made (up to THUMBNAIL_MAX_WIDTH) so the grid doesn't load
+    # full-size files.
+    def revised_image_urls(topic_ids)
+      uploads = revised_uploads(topic_ids)
+      return {} if uploads.empty?
+
+      resized =
+        ::OptimizedImage
+          .where(upload_id: uploads.values.map(&:id))
+          .where("width <= ?", THUMBNAIL_MAX_WIDTH)
+          .order(width: :desc)
+          .group_by(&:upload_id)
+          .transform_values(&:first)
+
+      uploads.transform_values do |upload|
+        url = resized[upload.id]&.url || upload.url
+        ::UrlHelper.cook_url(url, secure: upload.secure?)
+      end
+    end
+
     private
 
-    def image_markdown(topic)
-      upload = topic.image_upload
+    def image_markdown(topic, upload = nil)
+      upload ||= topic.image_upload
       if upload
         size = upload.width && upload.height ? "|#{upload.width}x#{upload.height}" : ""
         "![#{topic.title}#{size}](#{upload.short_url})"

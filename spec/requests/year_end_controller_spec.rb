@@ -95,6 +95,22 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       expect(listed_topic_ids).to contain_exactly(bw_bird.id)
     end
 
+    it "shows the latest revised image where there is one" do
+      revised = pick_topic(photographer, [birds_tag])
+      plain = pick_topic(other_photographer, [birds_tag])
+      upload = Fabricate(:image_upload, user: photographer)
+      revised.custom_fields[
+        DiscourseNpnCritiqueEngagement::YearEnd::REVISED_UPLOAD_FIELD
+      ] = upload.id
+      revised.save_custom_fields
+
+      get "/moderate/year-end.json", params: { year: year, category: "avian" }
+      picks = response.parsed_body["category"]["picks"].index_by { |pick| pick["topic_id"] }
+      expect(picks[revised.id]["revised"]).to eq(true)
+      expect(picks[revised.id]["image_url"]).to include(upload.url)
+      expect(picks[plain.id]["revised"]).to eq(false)
+    end
+
     it "only lists eligible members when eligible groups are set" do
       active = Fabricate(:group)
       active.add(photographer)
@@ -381,6 +397,25 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       expect(raw).to include("### First Place")
       expect(raw).to include("by @#{other_photographer.username}")
       expect(raw).not_to include("# Grand Landscape")
+    end
+
+    it "uses the latest revised image in the winners topic" do
+      upload = Fabricate(:image_upload, user: other_photographer)
+      bird_two.custom_fields[
+        DiscourseNpnCritiqueEngagement::YearEnd::REVISED_UPLOAD_FIELD
+      ] = upload.id
+      bird_two.save_custom_fields
+      DiscourseNpnCritiqueEngagement::YearEndPlace.create!(
+        year: year,
+        category: "avian",
+        topic: bird_two,
+        user: admin,
+        place: 1,
+      )
+
+      sign_in(admin)
+      get "/moderate/year-end/winners.json", params: { year: year }
+      expect(response.parsed_body["raw"]).to include(upload.reload.short_url)
     end
   end
 end
