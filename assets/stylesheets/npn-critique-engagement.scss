@@ -1870,6 +1870,12 @@
     font-weight: bold;
   }
 
+  &__theme {
+    font-size: var(--font-down-1);
+    font-weight: bold;
+    color: var(--tertiary);
+  }
+
   &__by,
   &__meta,
   &__activity {

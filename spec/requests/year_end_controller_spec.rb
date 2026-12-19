@@ -111,6 +111,20 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       expect(picks[plain.id]["revised"]).to eq(false)
     end
 
+    it "shows the Weekly Challenge theme saved on the entry" do
+      entry = pick_topic(photographer, [birds_tag])
+      other = pick_topic(other_photographer, [birds_tag])
+      entry.custom_fields[
+        DiscourseNpnCritiqueEngagement::YearEnd::CHALLENGE_TITLE_FIELD
+      ] = "Shadows"
+      entry.save_custom_fields
+
+      get "/moderate/year-end.json", params: { year: year, category: "avian" }
+      picks = response.parsed_body["category"]["picks"].index_by { |pick| pick["topic_id"] }
+      expect(picks[entry.id]["challenge_title"]).to eq("Shadows")
+      expect(picks[other.id]["challenge_title"]).to be_nil
+    end
+
     it "only lists eligible members when eligible groups are set" do
       active = Fabricate(:group)
       active.add(photographer)

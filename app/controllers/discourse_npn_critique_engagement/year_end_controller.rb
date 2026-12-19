@@ -261,6 +261,7 @@ module DiscourseNpnCritiqueEngagement
       status = YearEndStatus.find_by(year: year, category: cat.key, user_id: current_user.id)
 
       revised = YearEnd.revised_image_urls(topics.map(&:id))
+      themes = YearEnd.challenge_titles(topics)
 
       {
         key: cat.key,
@@ -269,7 +270,7 @@ module DiscourseNpnCritiqueEngagement
         submitted: status_json(status),
         picks:
           topics.map do |topic|
-            topic_json(topic, revised).merge(entry_json(entries[topic.id])).merge(
+            topic_json(topic, revised, themes).merge(entry_json(entries[topic.id])).merge(
               picked_by: pickers[topic.id],
               activity: activity[topic.user_id],
             )
@@ -321,6 +322,10 @@ module DiscourseNpnCritiqueEngagement
 
       activity = YearEnd.activity(year, appearances.keys)
       revised = YearEnd.revised_image_urls(rows.values.flat_map(&:keys).uniq)
+      themes =
+        YearEnd.challenge_titles(
+          rows.values.flat_map { |by_topic| by_topic.values.map { |row| row[:topic] } }.uniq,
+        )
       statuses = YearEndStatus.where(year: year).includes(:user).group_by(&:category)
       listers = entries.group_by(&:category).transform_values { |list| list.map(&:user).uniq }
 
@@ -338,7 +343,9 @@ module DiscourseNpnCritiqueEngagement
               entries:
                 rows[cat.key]
                   .values
-                  .map { |row| overview_row(cat, row, place_for, activity, appearances, revised) }
+                  .map do |row|
+                    overview_row(cat, row, place_for, activity, appearances, revised, themes)
+                  end
                   .sort_by { |row| [-row[:votes].size, -row[:score], row[:topic_id]] },
             }
           end,
@@ -348,11 +355,11 @@ module DiscourseNpnCritiqueEngagement
     # One image on the overview. score adds up the moderators' ranks (first
     # of five is worth 5, fifth is worth 1) to order images that the same
     # number of moderators chose.
-    def overview_row(cat, row, place_for, activity, appearances, revised)
+    def overview_row(cat, row, place_for, activity, appearances, revised, themes)
       topic = row[:topic]
       votes = row[:votes].sort_by(&:rank)
 
-      topic_json(topic, revised).merge(
+      topic_json(topic, revised, themes).merge(
         place: place_for[[cat.key, topic.id]],
         votes:
           votes.map { |vote| { username: vote.user&.username, rank: vote.rank, note: vote.note } },
@@ -374,13 +381,15 @@ module DiscourseNpnCritiqueEngagement
 
     # revised: {topic_id => url} from YearEnd.revised_image_urls. A topic with
     # a revision shows its latest revision instead of the original.
-    def topic_json(topic, revised = {})
+    # themes: {topic_id => Weekly Challenge title} from YearEnd.challenge_titles.
+    def topic_json(topic, revised = {}, themes = {})
       {
         topic_id: topic.id,
         title: topic.title,
         url: topic.relative_url,
         image_url: revised[topic.id] || topic.image_url,
         revised: revised.key?(topic.id),
+        challenge_title: themes[topic.id],
         created_at: topic.created_at,
         username: topic.user&.username,
         name: topic.user&.name,

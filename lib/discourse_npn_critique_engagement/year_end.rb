@@ -302,6 +302,64 @@ module DiscourseNpnCritiqueEngagement
       end
     end
 
+    # Written by discourse-npn-submissions when a Weekly Challenge entry is
+    # posted: the title of that week's challenge.
+    CHALLENGE_TITLE_FIELD = "npn_weekly_challenge_title"
+
+    # {topic_id => challenge title} for Weekly Challenge entries. Uses the
+    # title saved on the topic, and for older entries posted before it was
+    # saved, the challenge that was running when the topic was created
+    # (topics carrying the Weekly Challenge tag only, and only when
+    # discourse-npn-weekly-challenge is installed).
+    def challenge_titles(topics)
+      topics = topics.to_a
+      return {} if topics.empty?
+
+      titles =
+        ::TopicCustomField
+          .where(topic_id: topics.map(&:id), name: CHALLENGE_TITLE_FIELD)
+          .where.not(value: [nil, ""])
+          .pluck(:topic_id, :value)
+          .to_h
+
+      missing = topics.reject { |topic| titles.key?(topic.id) }
+      titles.merge(legacy_challenge_titles(missing))
+    end
+
+    def legacy_challenge_titles(topics)
+      return {} if topics.empty? || !defined?(::DiscourseNpnWeeklyChallenge::Registry)
+
+      tag_names =
+        if ::SiteSetting.respond_to?(:npn_weekly_challenge_tag_name)
+          ::SiteSetting.npn_weekly_challenge_tag_name.to_s.split("|").map(&:strip).compact_blank
+        else
+          []
+        end
+      tag_names = ["weekly-challenge"] if tag_names.empty?
+      tagged =
+        ::TopicTag
+          .joins(:tag)
+          .where(topic_id: topics.map(&:id), tags: { name: tag_names })
+          .distinct
+          .pluck(:topic_id)
+          .to_set
+      return {} if tagged.empty?
+
+      registry = ::DiscourseNpnWeeklyChallenge::Registry
+      challenges = registry.all # newest first
+      topics.each_with_object({}) do |topic, result|
+        next if tagged.exclude?(topic.id)
+        challenge = challenges.find { |c| c.starts_at && c.starts_at <= topic.created_at }
+        next if challenge.nil?
+        window_end = registry.window_for(challenge)[1]
+        next if window_end && topic.created_at >= window_end
+        result[topic.id] = challenge.title
+      end
+    rescue StandardError => e
+      Rails.logger.warn("[npn-critique-engagement] challenge titles: #{e.class}: #{e.message}")
+      {}
+    end
+
     # Set by discourse-npn-revised-critique on topics whose author posted a
     # revision. Always the latest revision.
     REVISED_UPLOAD_FIELD = "revised_image_upload_id"

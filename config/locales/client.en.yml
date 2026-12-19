@@ -217,6 +217,7 @@ en:
         star: "Star"
         unstar: "Starred"
         revised: "Revised"
+        challenge_theme: "Theme: %{title}"
         add_to_top: "Add to top"
         no_picks: "No picks to show."
         overview_title: "Year-end overview"

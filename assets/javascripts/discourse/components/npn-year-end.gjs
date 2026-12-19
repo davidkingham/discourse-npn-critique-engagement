@@ -298,6 +298,14 @@ export default class NpnYearEnd extends Component {
                       {{pick.title}}
                     </a>
                     <span class="npn-year-end__by">@{{pick.username}}</span>
+                    {{#if pick.challenge_title}}
+                      <span class="npn-year-end__theme">
+                        {{i18n
+                          "npn_critique_engagement.year_end.challenge_theme"
+                          title=pick.challenge_title
+                        }}
+                      </span>
+                    {{/if}}
                     {{#if this.canEdit}}
                       <textarea
                         class="npn-year-end__note"
@@ -406,6 +414,14 @@ export default class NpnYearEnd extends Component {
                     <a class="npn-year-end__topic" href={{pick.url}}>
                       {{pick.title}}
                     </a>
+                    {{#if pick.challenge_title}}
+                      <span class="npn-year-end__theme">
+                        {{i18n
+                          "npn_critique_engagement.year_end.challenge_theme"
+                          title=pick.challenge_title
+                        }}
+                      </span>
+                    {{/if}}
                     <a
                       class="npn-year-end__member"
                       href={{userPath pick.username}}
