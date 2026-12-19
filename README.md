@@ -46,7 +46,9 @@ motivation, public recognition.
   still reactions, and reactions allow one per member per post, so giving an
   award replaces that member's existing reaction — the modal says so before
   they click. Hidden on the viewer's own posts, on archived topics, and for
-  anonymous visitors, since none of them can give an award.
+  anonymous visitors, since none of them can give an award. It also
+  steps aside on any reply that shows the award row (below), so in practice
+  it appears on short replies and on the photographer's own.
   - The awards are hidden from the reactions picker, so there is one path to
     giving one and nobody hands out an honor without reading what it means.
     Awards already given still show as rosettes in the reaction list under
@@ -66,7 +68,11 @@ motivation, public recognition.
   the editor asks whether that critique helped and offers the awards in one
   tap — no modal, and the composer stays open. It shows the award they have
   already given, warns before an award replaces a like, and can be dismissed.
-  Nobody else sees it; everyone keeps the post-menu button.
+  Nobody else sees it. It only appears when replying to one particular post,
+  not on a topic-level reply. On a phone it sits below the editor instead:
+  there the editor slides up over the composer's fields as soon as it takes
+  focus, which would hide the strip exactly while the thanks is being
+  written.
 - **Award row** (`npn_critique_award_row_enabled`) — the button waits to be
   noticed; this asks. A quiet "Helpful critique? Give it an award:" row sits
   directly under a critique, with the awards one tap away, for every
@@ -97,6 +103,11 @@ motivation, public recognition.
   Thoughtful response is no longer offered, because choosing between it and
   Valuable critique was the hesitation between a reader and a thank-you;
   the ones already given still count, show and earn their badge.
+- **One reaction per member per post** — awards are still reactions, so
+  giving one replaces a like the member already left (every surface warns
+  first). Lifting that means storing awards apart from reactions, with a
+  migration for the ones already given; it has been left alone until the
+  Reach numbers say it is holding awards back.
 - **Awards in the Reach table** — the admin report's weekly Reach series
   carries awards given and the number of distinct members who gave them, so
   it is visible within a couple of weeks whether a change to how awards are
