@@ -15,18 +15,22 @@ module DiscourseNpnCritiqueEngagement
     ZONE = PickWeek::ZONE
     PLACES = { 1 => "First Place", 2 => "Second Place", 3 => "Third Place" }.freeze
 
+    # rules: one or more [include_tags, exclude_tags] pairs. A topic belongs
+    # to the category when it matches any one of them.
     AwardCategory =
-      Struct.new(:key, :label, :include_tags, :exclude_tags, :group_name, keyword_init: true) do
+      Struct.new(:key, :label, :rules, :group_name, keyword_init: true) do
         # The tag that says what the category is about. A pick whose moderator
         # declared a different genre was made for another category's slot,
         # so it stays out of this one's list.
         def base_tag
-          include_tags.first
+          rules.first&.first&.first
         end
 
         def matches?(tag_names)
-          include_tags.all? { |tag| tag_names.include?(tag) } &&
-            exclude_tags.none? { |tag| tag_names.include?(tag) }
+          rules.any? do |include_tags, exclude_tags|
+            include_tags.all? { |tag| tag_names.include?(tag) } &&
+              exclude_tags.none? { |tag| tag_names.include?(tag) }
+          end
         end
 
         def as_json(*)
@@ -36,8 +40,10 @@ module DiscourseNpnCritiqueEngagement
 
     # Parsed from npn_year_end_categories. Each entry is
     # key:Label:tags:Group, where tags is a comma list and a leading minus
-    # excludes a tag ("landscape,-intimate" is Grand Landscape). The group is
-    # who may edit the list; leave it blank to let any moderator edit.
+    # excludes a tag ("landscape,-intimate"). Separate alternatives with a
+    # semicolon: "landscape,-intimate;landscape,grand" is Grand Landscape,
+    # landscapes not tagged intimate plus any tagged grand. The group is who
+    # may edit the list; leave it blank to let any moderator edit.
     def categories
       SiteSetting
         .npn_year_end_categories
@@ -47,16 +53,26 @@ module DiscourseNpnCritiqueEngagement
           key, label, tags, group_name = entry.split(":", 4).map { |part| part.to_s.strip }
           next if key.blank? || tags.blank?
 
-          tag_list = tags.split(",").map(&:strip).reject(&:blank?)
+          rules =
+            tags
+              .split(";")
+              .map do |alternative|
+                tag_list = alternative.split(",").map(&:strip).reject(&:blank?)
+                [
+                  tag_list.reject { |tag| tag.start_with?("-") },
+                  tag_list.select { |tag| tag.start_with?("-") }.map { |tag| tag[1..] },
+                ]
+              end
+              .select { |include_tags, _| include_tags.any? }
+          next if rules.empty?
+
           AwardCategory.new(
             key: key,
             label: label.presence || key,
-            include_tags: tag_list.reject { |tag| tag.start_with?("-") },
-            exclude_tags: tag_list.select { |tag| tag.start_with?("-") }.map { |tag| tag[1..] },
+            rules: rules,
             group_name: group_name.presence,
           )
         end
-        .select { |category| category.include_tags.any? }
     end
 
     def category(key)

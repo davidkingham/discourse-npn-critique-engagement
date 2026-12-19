@@ -13,6 +13,7 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
   fab!(:pick_tag) { Fabricate(:tag, name: "editors-pick") }
   fab!(:landscape_tag) { Fabricate(:tag, name: "landscape") }
   fab!(:intimate_tag) { Fabricate(:tag, name: "intimate") }
+  fab!(:grand_tag) { Fabricate(:tag, name: "grand") }
   fab!(:birds_tag) { Fabricate(:tag, name: "birds") }
   fab!(:bw_tag) { Fabricate(:tag, name: "black-and-white") }
   fab!(:landscape_group) { Fabricate(:group, name: "Landscape_Moderators") }
@@ -24,7 +25,7 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
     SiteSetting.npn_critique_engagement_enabled = true
     SiteSetting.npn_critique_category = category.id.to_s
     SiteSetting.npn_year_end_categories =
-      "grand-landscape:Grand Landscape:landscape,-intimate:Landscape_Moderators|" \
+      "grand-landscape:Grand Landscape:landscape,-intimate;landscape,grand:Landscape_Moderators|" \
         "intimate-landscape:Intimate Landscape:landscape,intimate:Landscape_Moderators|" \
         "avian:Avian:birds:|black-and-white:Black and White:black-and-white:"
     landscape_group.add(moderator)
@@ -75,6 +76,18 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
 
       get "/moderate/year-end.json", params: { year: year, category: "intimate-landscape" }
       expect(listed_topic_ids).to contain_exactly(intimate.id)
+    end
+
+    it "counts a landscape tagged grand as Grand Landscape" do
+      both = pick_topic(photographer, [landscape_tag, intimate_tag, grand_tag])
+      grand_only = pick_topic(photographer, [landscape_tag, grand_tag])
+      intimate = pick_topic(photographer, [landscape_tag, intimate_tag])
+
+      get "/moderate/year-end.json", params: { year: year, category: "grand-landscape" }
+      expect(listed_topic_ids).to contain_exactly(both.id, grand_only.id)
+
+      get "/moderate/year-end.json", params: { year: year, category: "intimate-landscape" }
+      expect(listed_topic_ids).to contain_exactly(both.id, intimate.id)
     end
 
     it "leaves out a pick the moderator made for another genre" do
