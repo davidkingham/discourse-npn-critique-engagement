@@ -200,6 +200,14 @@ export default class NpnYearEndOverview extends Component {
                       {{entry.title}}
                     </a>
                     <span class="npn-year-end__by">@{{entry.username}}</span>
+                    {{#if entry.challenge_title}}
+                      <span class="npn-year-end__theme">
+                        {{i18n
+                          "npn_critique_engagement.year_end.challenge_theme"
+                          title=entry.challenge_title
+                        }}
+                      </span>
+                    {{/if}}
                     {{#if entry.activity}}
                       <span class="npn-year-end__activity">
                         {{i18n
