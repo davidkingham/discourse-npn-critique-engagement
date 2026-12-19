@@ -138,6 +138,19 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       expect(picks[other.id]["challenge_title"]).to be_nil
     end
 
+    it "leaves out Year-End Showcase entries" do
+      allow(DiscourseNpnCritiqueEngagement::EditorsPick).to receive(
+        :showcase_challenge_ids,
+      ).and_return(["21786"])
+      showcase = pick_topic(photographer, [birds_tag])
+      showcase.custom_fields["npn_wordpress_challenge_id"] = "21786"
+      showcase.save_custom_fields
+      kept = pick_topic(other_photographer, [birds_tag])
+
+      get "/moderate/year-end.json", params: { year: year, category: "avian" }
+      expect(listed_topic_ids).to contain_exactly(kept.id)
+    end
+
     it "only lists eligible members when eligible groups are set" do
       active = Fabricate(:group)
       active.add(photographer)

@@ -144,6 +144,8 @@ module DiscourseNpnCritiqueEngagement
             GenreTags.pick_tag,
           )
 
+      scope = EditorsPick.exclude_showcase(scope)
+
       if (group_ids = eligible_group_ids).present?
         scope =
           scope.where(

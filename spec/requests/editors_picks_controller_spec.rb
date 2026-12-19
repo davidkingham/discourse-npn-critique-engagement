@@ -167,6 +167,24 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksController do
       expect(ids).to include(engaged_topic.id)
     end
 
+    it "keeps Year-End Showcase entries out of the pick queue" do
+      allow(DiscourseNpnCritiqueEngagement::EditorsPick).to receive(
+        :showcase_challenge_ids,
+      ).and_return(["21786"])
+      showcase = make_image_topic(quiet_poster, landscape_tag, created_at: previous_week_time)
+      showcase.custom_fields["npn_wordpress_challenge_id"] = "21786"
+      showcase.save_custom_fields
+      weekly = make_image_topic(quiet_poster, landscape_tag, created_at: previous_week_time)
+      weekly.custom_fields["npn_wordpress_challenge_id"] = "21700"
+      weekly.save_custom_fields
+
+      get "/moderate/editors-picks.json"
+
+      ids = response.parsed_body["topics"].map { |topic| topic["id"] }
+      expect(ids).not_to include(showcase.id)
+      expect(ids).to include(weekly.id)
+    end
+
     it "excludes other weeks and other categories" do
       old_topic = make_image_topic(quiet_poster, landscape_tag, created_at: 3.weeks.ago)
       elsewhere = Fabricate(:topic, user: quiet_poster, tags: [landscape_tag])
