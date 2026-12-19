@@ -415,7 +415,7 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
 
       sign_in(admin)
       get "/moderate/year-end/winners.json", params: { year: year }
-      expect(response.parsed_body["raw"]).to include(upload.short_url)
+      expect(response.parsed_body["raw"]).to include(upload.reload.short_url)
     end
   end
 end
