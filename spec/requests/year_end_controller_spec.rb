@@ -101,6 +101,31 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       expect(listed_topic_ids).to contain_exactly(for_birds.id, undeclared.id)
     end
 
+    it "only lists picks the category's own moderators made" do
+      by_landscape_mod = pick_topic(photographer, [landscape_tag], genre: "landscape")
+      by_other_mod =
+        pick_topic(photographer, [landscape_tag], genre: "landscape", picker: other_moderator)
+      by_admin = pick_topic(photographer, [landscape_tag], genre: "landscape", picker: admin)
+      unknown = pick_topic(photographer, [landscape_tag])
+
+      tagged_by_other = pick_topic(other_photographer, [landscape_tag])
+      PostRevision.create!(
+        user: other_moderator,
+        post: tagged_by_other.first_post,
+        number: 2,
+        modifications: {
+          "tags" => [%w[landscape], %w[editors-pick landscape]],
+        },
+      )
+
+      get "/moderate/year-end.json", params: { year: year, category: "grand-landscape" }
+      expect(listed_topic_ids).to contain_exactly(by_landscape_mod.id, by_admin.id, unknown.id)
+
+      SiteSetting.npn_year_end_filter_by_picker = false
+      get "/moderate/year-end.json", params: { year: year, category: "grand-landscape" }
+      expect(listed_topic_ids).to include(by_other_mod.id, tagged_by_other.id)
+    end
+
     it "keeps attribute categories like black and white across genres" do
       bw_bird = pick_topic(photographer, [birds_tag, bw_tag], genre: "birds")
 

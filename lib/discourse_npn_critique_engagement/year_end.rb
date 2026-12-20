@@ -115,19 +115,77 @@ module DiscourseNpnCritiqueEngagement
       topics = year_topics(year)
       declared = declared_genres(topics.map(&:id))
       non_genre = GenreTags.non_genre_tags
+      filter = SiteSetting.npn_year_end_filter_by_picker
+      picked_by = filter ? picker_ids(topics.map(&:id)) : {}
+      admin_ids = filter ? ::User.where(admin: true).pluck(:id).to_set : Set.new
 
       cats.to_h do |cat|
+        members = filter ? group_member_ids(cat.group_name) : nil
         [
           cat.key,
           topics.select do |topic|
             tag_names = topic.tags.map(&:name)
             next false if !cat.matches?(tag_names)
+            next false if !picked_by_category_moderator?(picked_by[topic.id], members, admin_ids)
 
             genre = declared[topic.id]
             genre.blank? || non_genre.include?(cat.base_tag) || genre == cat.base_tag
           end,
         ]
       end
+    end
+
+    # A pick belongs on a category's list when one of that category's
+    # moderators made it, so an image picked for Birds doesn't also turn up
+    # for the landscape moderators just because it carries a landscape tag.
+    # Kept when the category has no moderator group (Black and White), when
+    # we can't tell who picked it, or when an admin picked it.
+    def picked_by_category_moderator?(picker_id, members, admin_ids)
+      return true if members.nil? || picker_id.nil?
+      members.include?(picker_id) || admin_ids.include?(picker_id)
+    end
+
+    # Set of user ids in the group, or nil when there's no group to go by.
+    def group_member_ids(group_name)
+      return nil if group_name.blank?
+      group = ::Group.find_by(name: group_name)
+      return nil if group.nil?
+      ids = ::GroupUser.where(group_id: group.id).pluck(:user_id).to_set
+      ids.empty? ? nil : ids
+    end
+
+    # {topic_id => user_id} of the moderator who made each pick: the author
+    # of the pick note for picks made through the review queue, otherwise
+    # whoever first added the pick tag, from the first post's edit history.
+    def picker_ids(topic_ids)
+      return {} if topic_ids.blank?
+
+      result =
+        Post
+          .where(topic_id: topic_ids, action_code: EditorsPick::ACTION_CODE, deleted_at: nil)
+          .order(:created_at)
+          .pluck(:topic_id, :user_id)
+          .reverse
+          .to_h
+
+      missing = topic_ids - result.keys
+      return result if missing.empty?
+
+      first_posts = Post.where(topic_id: missing, post_number: 1).pluck(:id, :topic_id).to_h
+      pick_tag = GenreTags.pick_tag
+      ::PostRevision
+        .where(post_id: first_posts.keys)
+        .order(:post_id, :number)
+        .each do |revision|
+          topic_id = first_posts[revision.post_id]
+          next if result.key?(topic_id)
+
+          before, after = revision.modifications&.dig("tags")
+          next if !Array(after).include?(pick_tag) || Array(before).include?(pick_tag)
+
+          result[topic_id] = revision.user_id
+        end
+      result
     end
 
     # Image topics posted in the year that carry the pick tag, by members
@@ -182,13 +240,9 @@ module DiscourseNpnCritiqueEngagement
     # {topic_id => username} of the moderator who made each pick, where the
     # pick note records it.
     def pickers(topic_ids)
-      return {} if topic_ids.blank?
-
-      Post
-        .where(topic_id: topic_ids, action_code: EditorsPick::ACTION_CODE, deleted_at: nil)
-        .joins(:user)
-        .pluck(:topic_id, "users.username")
-        .to_h
+      ids = picker_ids(topic_ids)
+      usernames = ::User.where(id: ids.values.uniq).pluck(:id, :username).to_h
+      ids.transform_values { |user_id| usernames[user_id] }.compact
     end
 
     # {user_id => {picks:, critiques:}} — how many weekly picks each member

@@ -26,6 +26,7 @@ en:
     npn_year_end_categories: "Year-end Editors' Picks award categories, one per entry as key:Label:tags:Group. Tags are comma separated; put a minus in front of a tag to exclude it (landscape,-intimate). Separate alternatives with a semicolon to match any of them (landscape,-intimate;landscape,grand). Group is who can edit that category's shortlist; leave it blank to let any moderator edit. Admins can always edit."
     npn_year_end_window_start: "Month and day (MM-DD) the Editors' Picks year starts, in the previous calendar year. 12-15 makes the 2026 year Dec 15, 2025 to Dec 14, 2026."
     npn_year_end_eligible_groups: "Only members of these groups can be chosen for year-end Editors' Picks (for example, active members). Leave empty to allow everyone."
+    npn_year_end_filter_by_picker: "Only list a pick in a category when one of that category's moderators (its group) made it, or an admin did. Picks with no record of who made them, and categories with no group, aren't filtered."
     npn_year_end_top_count: "How many picks each moderator ranks on their year-end shortlist for a category."
     npn_year_end_one_award_exempt: "Year-end award category keys that don't count toward the one-award-per-member rule (for example black-and-white). A member can place in these and in one other category."
     npn_critique_accumulate_genres: "Genres judged on an accumulate-and-judge cadence instead of weekly: the pick board shows entries since the genre's last pick rather than a weekly open slot. For genres too quiet to fill a slot every week."

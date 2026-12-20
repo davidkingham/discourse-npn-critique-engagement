@@ -320,6 +320,8 @@ plugins:
     default: "black-and-white"
     type: list
     list_type: compact
+  npn_year_end_filter_by_picker:
+    default: true
 
   # --- Fair feed ranking --------------------------------------------------
   # The weights behind `order:fair` and the homepage feed. Four independent
