@@ -118,15 +118,19 @@ module DiscourseNpnCritiqueEngagement
       filter = SiteSetting.npn_year_end_filter_by_picker
       picked_by = filter ? picker_ids(topics.map(&:id)) : {}
       admin_ids = filter ? ::User.where(admin: true).pluck(:id).to_set : Set.new
+      members_by_group = filter ? group_members(categories.map(&:group_name)) : {}
+      category_moderator_ids = members_by_group.values.reduce(Set.new, :|)
 
       cats.to_h do |cat|
-        members = filter ? group_member_ids(cat.group_name) : nil
+        members = members_by_group[cat.group_name]
         [
           cat.key,
           topics.select do |topic|
             tag_names = topic.tags.map(&:name)
             next false if !cat.matches?(tag_names)
-            next false if !picked_by_category_moderator?(picked_by[topic.id], members, admin_ids)
+            if other_category_pick?(picked_by[topic.id], members, category_moderator_ids, admin_ids)
+              next false
+            end
 
             genre = declared[topic.id]
             genre.blank? || non_genre.include?(cat.base_tag) || genre == cat.base_tag
@@ -135,23 +139,32 @@ module DiscourseNpnCritiqueEngagement
       end
     end
 
-    # A pick belongs on a category's list when one of that category's
-    # moderators made it, so an image picked for Birds doesn't also turn up
-    # for the landscape moderators just because it carries a landscape tag.
-    # Kept when the category has no moderator group (Black and White), when
-    # we can't tell who picked it, or when an admin picked it.
-    def picked_by_category_moderator?(picker_id, members, admin_ids)
-      return true if members.nil? || picker_id.nil?
-      members.include?(picker_id) || admin_ids.include?(picker_id)
+    # A pick made by another category's moderator belongs to that category,
+    # so an image the bird moderators picked doesn't also turn up for the
+    # landscape moderators just because it carries a landscape tag. Picks by
+    # this category's moderators, by admins, by people who moderate no
+    # category now (former moderators), or with no record of who made them
+    # stay. Categories with no moderator group (Black and White) take every
+    # pick.
+    def other_category_pick?(picker_id, members, category_moderator_ids, admin_ids)
+      return false if members.nil? || picker_id.nil?
+      return false if members.include?(picker_id) || admin_ids.include?(picker_id)
+      category_moderator_ids.include?(picker_id)
     end
 
-    # Set of user ids in the group, or nil when there's no group to go by.
-    def group_member_ids(group_name)
-      return nil if group_name.blank?
-      group = ::Group.find_by(name: group_name)
-      return nil if group.nil?
-      ids = ::GroupUser.where(group_id: group.id).pluck(:user_id).to_set
-      ids.empty? ? nil : ids
+    # {group name => Set of user ids} for the groups that exist and have
+    # members.
+    def group_members(group_names)
+      names = group_names.compact_blank.uniq
+      return {} if names.empty?
+
+      groups = ::Group.where(name: names).pluck(:id, :name).to_h
+      ::GroupUser
+        .where(group_id: groups.keys)
+        .pluck(:group_id, :user_id)
+        .each_with_object({}) do |(group_id, user_id), result|
+          (result[groups[group_id]] ||= Set.new) << user_id
+        end
     end
 
     # {topic_id => user_id} of the moderator who made each pick: the author

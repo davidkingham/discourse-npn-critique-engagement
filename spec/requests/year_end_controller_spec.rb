@@ -101,17 +101,26 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       expect(listed_topic_ids).to contain_exactly(for_birds.id, undeclared.id)
     end
 
-    it "only lists picks the category's own moderators made" do
+    it "leaves off picks another category's moderators made" do
+      bird_group = Fabricate(:group, name: "Bird_Moderators")
+      bird_group.add(other_moderator)
+      SiteSetting.npn_year_end_categories =
+        "grand-landscape:Grand Landscape:landscape,-intimate;landscape,grand:Landscape_Moderators|" \
+          "avian:Avian:birds:Bird_Moderators"
+      former_moderator = Fabricate(:moderator)
+
       by_landscape_mod = pick_topic(photographer, [landscape_tag], genre: "landscape")
-      by_other_mod =
+      by_bird_mod =
         pick_topic(photographer, [landscape_tag], genre: "landscape", picker: other_moderator)
       by_admin = pick_topic(photographer, [landscape_tag], genre: "landscape", picker: admin)
+      by_former =
+        pick_topic(photographer, [landscape_tag], genre: "landscape", picker: former_moderator)
       unknown = pick_topic(photographer, [landscape_tag])
 
-      tagged_by_other = pick_topic(other_photographer, [landscape_tag])
+      tagged_by_bird_mod = pick_topic(other_photographer, [landscape_tag])
       PostRevision.create!(
         user: other_moderator,
-        post: tagged_by_other.first_post,
+        post: tagged_by_bird_mod.first_post,
         number: 2,
         modifications: {
           "tags" => [%w[landscape], %w[editors-pick landscape]],
@@ -119,11 +128,16 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       )
 
       get "/moderate/year-end.json", params: { year: year, category: "grand-landscape" }
-      expect(listed_topic_ids).to contain_exactly(by_landscape_mod.id, by_admin.id, unknown.id)
+      expect(listed_topic_ids).to contain_exactly(
+        by_landscape_mod.id,
+        by_admin.id,
+        by_former.id,
+        unknown.id,
+      )
 
       SiteSetting.npn_year_end_filter_by_picker = false
       get "/moderate/year-end.json", params: { year: year, category: "grand-landscape" }
-      expect(listed_topic_ids).to include(by_other_mod.id, tagged_by_other.id)
+      expect(listed_topic_ids).to include(by_bird_mod.id, tagged_by_bird_mod.id)
     end
 
     it "keeps attribute categories like black and white across genres" do

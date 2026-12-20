@@ -294,7 +294,7 @@ plugins:
   # tag. Group is who may edit the category's shortlist (blank = any
   # moderator; admins can always edit).
   npn_year_end_categories:
-    default: "abstract:Abstract Nature:abstract:Abstract_Moderators|birds:Birds:birds:Avian_Moderators|plant-life:Plant Life:plant-life:Flora_Moderators|grand-landscape:Grand Landscape:landscape,-intimate;landscape,grand:Landscape_Moderators|intimate-landscape:Intimate Landscape:landscape,intimate:Landscape_Moderators|macro:Macro/Close-up:macro-close-up:Macro_Moderators|nightscape:Nightscape & Astro:astro:Nightscape_Moderators|wildlife:Wildlife:wildlife:Wildlife_Moderators|non-nature:Non-Nature:non-nature:Non_Nature_Moderators|weekly-challenge:Weekly Challenge:weekly-challenge:Weekly_Challenge_Moderators|black-and-white:Black and White:black-and-white:"
+    default: "abstract:Abstract Nature:abstract:Abstract_Moderators|birds:Birds:birds:Bird_Moderators|plant-life:Plant Life:plant-life:Plant_Life_Moderators|grand-landscape:Grand Landscape:landscape,-intimate;landscape,grand:Landscape_Moderators|intimate-landscape:Intimate Landscape:landscape,intimate:Landscape_Moderators|macro:Macro/Close-up:macro-close-up:Macro_Moderators|nightscape:Nightscape & Astro:astro:Nightscape_Moderators|wildlife:Wildlife:wildlife:Wildlife_Moderators|non-nature:Non-Nature:non-nature:Non_Nature_Moderators|weekly-challenge:Weekly Challenge:weekly-challenge:Weekly_Challenge_Moderators|black-and-white:Black and White:black-and-white:"
     type: list
     list_type: simple
 
