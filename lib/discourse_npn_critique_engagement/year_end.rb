@@ -115,19 +115,90 @@ module DiscourseNpnCritiqueEngagement
       topics = year_topics(year)
       declared = declared_genres(topics.map(&:id))
       non_genre = GenreTags.non_genre_tags
+      filter = SiteSetting.npn_year_end_filter_by_picker
+      picked_by = filter ? picker_ids(topics.map(&:id)) : {}
+      admin_ids = filter ? ::User.where(admin: true).pluck(:id).to_set : Set.new
+      members_by_group = filter ? group_members(categories.map(&:group_name)) : {}
+      category_moderator_ids = members_by_group.values.reduce(Set.new, :|)
 
       cats.to_h do |cat|
+        members = members_by_group[cat.group_name]
         [
           cat.key,
           topics.select do |topic|
             tag_names = topic.tags.map(&:name)
             next false if !cat.matches?(tag_names)
+            if other_category_pick?(picked_by[topic.id], members, category_moderator_ids, admin_ids)
+              next false
+            end
 
             genre = declared[topic.id]
             genre.blank? || non_genre.include?(cat.base_tag) || genre == cat.base_tag
           end,
         ]
       end
+    end
+
+    # A pick made by another category's moderator belongs to that category,
+    # so an image the bird moderators picked doesn't also turn up for the
+    # landscape moderators just because it carries a landscape tag. Picks by
+    # this category's moderators, by admins, by people who moderate no
+    # category now (former moderators), or with no record of who made them
+    # stay. Categories with no moderator group (Black and White) take every
+    # pick.
+    def other_category_pick?(picker_id, members, category_moderator_ids, admin_ids)
+      return false if members.nil? || picker_id.nil?
+      return false if members.include?(picker_id) || admin_ids.include?(picker_id)
+      category_moderator_ids.include?(picker_id)
+    end
+
+    # {group name => Set of user ids} for the groups that exist and have
+    # members.
+    def group_members(group_names)
+      names = group_names.compact_blank.uniq
+      return {} if names.empty?
+
+      groups = ::Group.where(name: names).pluck(:id, :name).to_h
+      ::GroupUser
+        .where(group_id: groups.keys)
+        .pluck(:group_id, :user_id)
+        .each_with_object({}) do |(group_id, user_id), result|
+          (result[groups[group_id]] ||= Set.new) << user_id
+        end
+    end
+
+    # {topic_id => user_id} of the moderator who made each pick: the author
+    # of the pick note for picks made through the review queue, otherwise
+    # whoever first added the pick tag, from the first post's edit history.
+    def picker_ids(topic_ids)
+      return {} if topic_ids.blank?
+
+      result =
+        Post
+          .where(topic_id: topic_ids, action_code: EditorsPick::ACTION_CODE, deleted_at: nil)
+          .order(:created_at)
+          .pluck(:topic_id, :user_id)
+          .reverse
+          .to_h
+
+      missing = topic_ids - result.keys
+      return result if missing.empty?
+
+      first_posts = Post.where(topic_id: missing, post_number: 1).pluck(:id, :topic_id).to_h
+      pick_tag = GenreTags.pick_tag
+      ::PostRevision
+        .where(post_id: first_posts.keys)
+        .order(:post_id, :number)
+        .each do |revision|
+          topic_id = first_posts[revision.post_id]
+          next if result.key?(topic_id)
+
+          before, after = revision.modifications&.dig("tags")
+          next if !Array(after).include?(pick_tag) || Array(before).include?(pick_tag)
+
+          result[topic_id] = revision.user_id
+        end
+      result
     end
 
     # Image topics posted in the year that carry the pick tag, by members
@@ -182,13 +253,9 @@ module DiscourseNpnCritiqueEngagement
     # {topic_id => username} of the moderator who made each pick, where the
     # pick note records it.
     def pickers(topic_ids)
-      return {} if topic_ids.blank?
-
-      Post
-        .where(topic_id: topic_ids, action_code: EditorsPick::ACTION_CODE, deleted_at: nil)
-        .joins(:user)
-        .pluck(:topic_id, "users.username")
-        .to_h
+      ids = picker_ids(topic_ids)
+      usernames = ::User.where(id: ids.values.uniq).pluck(:id, :username).to_h
+      ids.transform_values { |user_id| usernames[user_id] }.compact
     end
 
     # {user_id => {picks:, critiques:}} — how many weekly picks each member
