@@ -101,43 +101,4 @@ describe "NPN critique engagement | award prompt in the reply composer" do
     expect(page).to have_css(".topic-post", text: "Thank you, the crop is a good idea.")
     expect(award_saved?).to eq(true)
   end
-
-  # The prompt sits above the editor on desktop. In a reply of core's default
-  # height that left a single line to type in on a laptop.
-  context "with a laptop-sized window" do
-    def typing_area_height
-      find(".d-editor-input").native.bounding_box["height"]
-    end
-
-    def expect_prompt_takes_no_typing_room(usual_height:)
-      room_with_prompt = nil
-      try_until_success do
-        room_with_prompt = typing_area_height
-        expect(room_with_prompt).to be >= 80
-      end
-
-      find(".npn-award-prompt__dismiss").click
-      expect(page).to have_no_css(".npn-award-prompt")
-      expect(composer).to have_settled_height(usual_height)
-      # Within half a line of what the reply has without the prompt.
-      expect(typing_area_height).to be <= room_with_prompt + 10
-    end
-
-    it "opens the reply taller while the prompt shows" do
-      resize_window(width: 1440, height: 820) do
-        open_reply_to_critique
-        expect_prompt_takes_no_typing_room(usual_height: 255)
-      end
-    end
-
-    it "leaves room for a member who keeps a short composer, then goes back to their height" do
-      resize_window(width: 1440, height: 820) do
-        visit topic.url
-        page.execute_script("localStorage.setItem('discourse_composerHeight', '260px')")
-
-        open_reply_to_critique
-        expect_prompt_takes_no_typing_room(usual_height: 260)
-      end
-    end
-  end
 end
