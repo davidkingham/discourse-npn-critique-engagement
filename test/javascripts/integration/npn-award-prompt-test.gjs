@@ -290,11 +290,14 @@ module(
     });
 
     test("goes back to the usual words while the photographer is writing", async function (assert) {
-      const post = critiqueOfMyPhoto({
-        current_user_reaction: { id: "award-critique", can_undo: true },
-      });
+      const post = critiqueOfMyPhoto();
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        () => awardGiven("award-critique")
+      );
 
       await render(<template><NpnAwardPrompt @post={{post}} /></template>);
+      await click("[data-award='award-critique']");
       assert.dom(".npn-award-prompt__close-reply").exists();
 
       this.composer.model.replyLength = 24;
@@ -311,15 +314,57 @@ module(
       assert.dom("[data-award='award-critique']").hasClass("--given");
     });
 
-    test("offers no close button outside a reply", async function (assert) {
+    test("an award given before the reply opened leaves the photographer to write", async function (assert) {
       const post = critiqueOfMyPhoto({
         current_user_reaction: { id: "award-critique", can_undo: true },
       });
-      this.composer.model = null;
 
       await render(<template><NpnAwardPrompt @post={{post}} /></template>);
 
-      assert.dom(".npn-award-prompt").exists();
+      assert.dom(".npn-award-prompt__message").hasText(
+        i18n("npn_critique_engagement.awards.prompt.given", {
+          name: "Alice Example",
+        }),
+        "they opened Reply to write, so they aren't told no reply is needed"
+      );
+      assert.dom(".npn-award-prompt__close-reply").doesNotExist();
+      assert.dom("[data-award='award-critique']").hasClass("--given");
+    });
+
+    test("changing an earlier award in the reply counts as giving it here", async function (assert) {
+      const post = critiqueOfMyPhoto({
+        current_user_reaction: { id: "award-critique", can_undo: true },
+      });
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-helped-my-work/toggle.json",
+        () => awardGiven("award-helped-my-work")
+      );
+
+      await render(<template><NpnAwardPrompt @post={{post}} /></template>);
+      assert.dom(".npn-award-prompt__close-reply").doesNotExist();
+
+      await click("[data-award='award-helped-my-work']");
+
+      assert.dom(".npn-award-prompt__message").hasText(
+        i18n("npn_critique_engagement.awards.prompt.given_no_reply", {
+          name: "Alice Example",
+        })
+      );
+      assert.dom(".npn-award-prompt__close-reply").exists();
+    });
+
+    test("offers no close button outside a reply", async function (assert) {
+      const post = critiqueOfMyPhoto();
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        () => awardGiven("award-critique")
+      );
+      this.composer.model = null;
+
+      await render(<template><NpnAwardPrompt @post={{post}} /></template>);
+      await click("[data-award='award-critique']");
+
+      assert.dom("[data-award='award-critique']").hasClass("--given");
       assert.dom(".npn-award-prompt__close-reply").doesNotExist();
     });
   }

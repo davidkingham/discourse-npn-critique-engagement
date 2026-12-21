@@ -65,7 +65,7 @@ describe "NPN critique engagement | award prompt in the reply composer" do
       text: I18n.t("js.npn_critique_engagement.awards.prompt.given_no_reply", name: critic.name),
     )
 
-    # What the member in the recording ran into: Reply on the empty box.
+    # The trap: Reply on the empty box.
     composer.submit
     expect(page).to have_css(".popup-tip", text: I18n.t("js.composer.error.post_missing"))
 
@@ -75,6 +75,15 @@ describe "NPN critique engagement | award prompt in the reply composer" do
     expect(page).to have_no_css(".dialog-body")
     expect(award_saved?).to eq(true)
     expect(topic.reload.posts_count).to eq(2)
+
+    # Back later to write a thank-you: the award was given before this reply
+    # opened, so the prompt leaves the photographer to write.
+    open_reply_to_critique
+    expect(page).to have_css(
+      ".npn-award-prompt__message",
+      text: I18n.t("js.npn_critique_engagement.awards.prompt.given", name: critic.name),
+    )
+    expect(page).to have_no_css(".npn-award-prompt__close-reply")
   end
 
   it "drops the close offer once the photographer starts writing, and posts as usual" do

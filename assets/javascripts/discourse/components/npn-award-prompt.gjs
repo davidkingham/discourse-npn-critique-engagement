@@ -31,8 +31,10 @@ import NpnAwardChips from "./npn-award-chips";
 // A tap saves the award on the spot, but the reply box stays open, so a
 // photographer who only meant to give the award is left facing an empty
 // reply and a Reply button that answers "Post can't be empty". Once an
-// award is given and nothing has been written, the prompt says it is
-// saved, that no reply is needed, and offers to close the reply.
+// award is given here and nothing has been written, the prompt says it is
+// saved, that no reply is needed, and offers to close the reply. An award
+// given earlier doesn't count: a photographer who already gave it and now
+// opens Reply has come to write.
 export default class NpnAwardPrompt extends Component {
   @service composer;
   @service currentUser;
@@ -40,6 +42,11 @@ export default class NpnAwardPrompt extends Component {
   @service siteSettings;
 
   @tracked dismissed = false;
+
+  // The post whose award was last changed from this prompt's chips. Kept
+  // as an id, because the composer can move on to another reply while this
+  // prompt stays in place.
+  @tracked changedHere = null;
 
   get post() {
     return this.args.post;
@@ -95,12 +102,23 @@ export default class NpnAwardPrompt extends Component {
     });
   }
 
-  // True once an award is given while the reply box is still empty: the
-  // moment the photographer may think the award still has to be posted.
-  // Quotes don't count as writing, as in core's own length check.
+  // True when the award showing now was given from this reply, not before
+  // it opened.
+  get givenHere() {
+    return !!this.given && this.changedHere === this.post.id;
+  }
+
+  // True once an award is given here while the reply box is still empty:
+  // the moment the photographer may think the award still has to be
+  // posted. Quotes don't count as writing, as in core's own length check.
   get nothingToPost() {
     const model = this.composer.model;
-    return !!this.given && !!model && !(model.replyLength > 0);
+    return this.givenHere && !!model && !(model.replyLength > 0);
+  }
+
+  @action
+  awardChanged() {
+    this.changedHere = this.post.id;
   }
 
   @action
@@ -130,7 +148,7 @@ export default class NpnAwardPrompt extends Component {
         </div>
 
         <div class="npn-award-prompt__actions">
-          <NpnAwardChips @post={{this.post}} />
+          <NpnAwardChips @post={{this.post}} @onChanged={{this.awardChanged}} />
 
           {{#if this.nothingToPost}}
             <DButton
