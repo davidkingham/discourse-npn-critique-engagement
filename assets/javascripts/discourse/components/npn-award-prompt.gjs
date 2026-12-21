@@ -27,7 +27,14 @@ import NpnAwardChips from "./npn-award-chips";
 // Only the photographer sees it, only when replying to someone else's
 // reply in the critique category, and only while an award can actually be
 // given. Readers are asked under the critique itself — see NpnAwardRow.
+//
+// A tap saves the award on the spot, but the reply box stays open, so a
+// photographer who only meant to give the award is left facing an empty
+// reply and a Reply button that answers "Post can't be empty". Once an
+// award is given and nothing has been written, the prompt says it is
+// saved, that no reply is needed, and offers to close the reply.
 export default class NpnAwardPrompt extends Component {
+  @service composer;
   @service currentUser;
   @service site;
   @service siteSettings;
@@ -72,16 +79,40 @@ export default class NpnAwardPrompt extends Component {
     );
   }
 
+  get name() {
+    return this.post.name || this.post.username;
+  }
+
   get message() {
-    const key = this.given ? "given" : "ask";
+    let key = "ask";
+    if (this.nothingToPost) {
+      key = "given_no_reply";
+    } else if (this.given) {
+      key = "given";
+    }
     return i18n(`npn_critique_engagement.awards.prompt.${key}`, {
-      name: this.post.name || this.post.username,
+      name: this.name,
     });
+  }
+
+  // True once an award is given while the reply box is still empty: the
+  // moment the photographer may think the award still has to be posted.
+  // Quotes don't count as writing, as in core's own length check.
+  get nothingToPost() {
+    const model = this.composer.model;
+    return !!this.given && !!model && !(model.replyLength > 0);
   }
 
   @action
   dismiss() {
     this.dismissed = true;
+  }
+
+  // Closing an empty reply discards nothing. If anything was typed after
+  // all, core asks before it throws the draft away.
+  @action
+  closeReply() {
+    return this.composer.cancelComposer();
   }
 
   <template>
@@ -98,7 +129,17 @@ export default class NpnAwardPrompt extends Component {
           />
         </div>
 
-        <NpnAwardChips @post={{this.post}} />
+        <div class="npn-award-prompt__actions">
+          <NpnAwardChips @post={{this.post}} />
+
+          {{#if this.nothingToPost}}
+            <DButton
+              @action={{this.closeReply}}
+              @label="npn_critique_engagement.awards.prompt.close_reply"
+              class="btn-default btn-small npn-award-prompt__close-reply"
+            />
+          {{/if}}
+        </div>
       </div>
     {{/if}}
   </template>

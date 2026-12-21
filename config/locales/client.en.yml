@@ -37,6 +37,8 @@ en:
         prompt:
           ask: "Did %{name}'s critique help? Say so with an award:"
           given: "You gave %{name} an award. Tap it again to take it back."
+          given_no_reply: "Your award to %{name} is saved. You don't need to post a reply."
+          close_reply: "Close reply"
           replaces_reaction: "An award will replace the reaction you already left on this critique."
           dismiss: "Hide award prompt"
         rework:
