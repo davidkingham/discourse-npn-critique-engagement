@@ -147,10 +147,11 @@ const OutreachRow = <template>
           <form.Field
             @name="note"
             @title={{i18n "npn_critique_engagement.admin.outreach.add_note"}}
+            @type="textarea"
             @validation="required"
             as |field|
           >
-            <field.Textarea
+            <field.Control
               placeholder={{i18n
                 "npn_critique_engagement.admin.outreach.note_placeholder"
               }}
