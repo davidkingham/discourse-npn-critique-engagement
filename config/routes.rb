@@ -49,3 +49,19 @@ DiscourseNpnCritiqueEngagement::Engine.routes.draw do
     delete "/outreach/exclusion" => "admin/outreach#unexclude"
   end
 end
+
+# Core serves its own profile and plugin pages by exact address. Without these,
+# refreshing or bookmarking one of our tabs is a "page not found".
+Discourse::Application.routes.draw do
+  %w[users u].each do |root_path|
+    get "#{root_path}/:username/critique-impact" => "users#show",
+        :constraints => {
+          username: RouteFormat.username,
+        }
+  end
+
+  scope "/admin/plugins/discourse-npn-critique-engagement", constraints: StaffConstraint.new do
+    get "/report" => "admin/plugins#show", :plugin_id => "discourse-npn-critique-engagement"
+    get "/health" => "admin/plugins#show", :plugin_id => "discourse-npn-critique-engagement"
+  end
+end
