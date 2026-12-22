@@ -1,5 +1,7 @@
+import { tracked } from "@glimmer/tracking";
 import { trackedObject } from "@ember/reactive/collections";
-import { click, render } from "@ember/test-helpers";
+import Service from "@ember/service";
+import { click, render, settled } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
@@ -33,6 +35,26 @@ function critiqueOfMyPhoto(attrs = {}) {
   });
 }
 
+// The reply the prompt sits in. Only what the prompt reads: how much has
+// been written, and a way to close it.
+class FakeComposer extends Service {
+  @tracked model = null;
+  cancelled = 0;
+
+  cancelComposer() {
+    this.cancelled++;
+  }
+}
+
+function awardGiven(awardId) {
+  return response({
+    reactions: [{ id: awardId, type: "emoji", count: 1 }],
+    current_user_reaction: { id: awardId, type: "emoji", can_undo: true },
+    current_user_used_main_reaction: false,
+    reaction_users_count: 1,
+  });
+}
+
 module(
   "Integration | Component | NPN Critique Engagement | award prompt",
   function (hooks) {
@@ -53,6 +75,11 @@ module(
         "heart|award-thoughtful|award-critique|award-helped-my-work";
       settings.discourse_reactions_allow_any_emoji = false;
       this.currentUser.set("id", VIEWER_ID);
+
+      this.owner.unregister("service:composer");
+      this.owner.register("service:composer", FakeComposer);
+      this.composer = this.owner.lookup("service:composer");
+      this.composer.model = trackedObject({ replyLength: 0 });
     });
 
     test("asks the photographer by the critic's name and offers every award", async function (assert) {
@@ -201,9 +228,10 @@ module(
         .dom("[data-award='award-helped-my-work']")
         .hasAttribute("aria-pressed", "true");
       assert.dom(".npn-award-prompt__message").hasText(
-        i18n("npn_critique_engagement.awards.prompt.given", {
+        i18n("npn_critique_engagement.awards.prompt.given_no_reply", {
           name: "Alice Example",
-        })
+        }),
+        "the reply is still empty, so it says no reply is needed"
       );
     });
 
@@ -229,6 +257,115 @@ module(
       await click(".npn-award-prompt__dismiss");
 
       assert.dom(".npn-award-prompt").doesNotExist();
+    });
+
+    test("once an award is given into an empty reply, it offers to close the reply", async function (assert) {
+      const post = critiqueOfMyPhoto();
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        () => awardGiven("award-critique")
+      );
+
+      await render(<template><NpnAwardPrompt @post={{post}} /></template>);
+
+      assert
+        .dom(".npn-award-prompt__close-reply")
+        .doesNotExist("nothing to close for before an award is given");
+
+      await click("[data-award='award-critique']");
+
+      assert.dom(".npn-award-prompt__message").hasText(
+        i18n("npn_critique_engagement.awards.prompt.given_no_reply", {
+          name: "Alice Example",
+        })
+      );
+
+      await click(".npn-award-prompt__close-reply");
+
+      assert.strictEqual(
+        this.composer.cancelled,
+        1,
+        "the button closes the reply"
+      );
+    });
+
+    test("goes back to the usual words while the photographer is writing", async function (assert) {
+      const post = critiqueOfMyPhoto();
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        () => awardGiven("award-critique")
+      );
+
+      await render(<template><NpnAwardPrompt @post={{post}} /></template>);
+      await click("[data-award='award-critique']");
+      assert.dom(".npn-award-prompt__close-reply").exists();
+
+      this.composer.model.replyLength = 24;
+      await settled();
+
+      assert
+        .dom(".npn-award-prompt__close-reply")
+        .doesNotExist("the offer goes once a reply is being written");
+      assert.dom(".npn-award-prompt__message").hasText(
+        i18n("npn_critique_engagement.awards.prompt.given", {
+          name: "Alice Example",
+        })
+      );
+      assert.dom("[data-award='award-critique']").hasClass("--given");
+    });
+
+    test("an award given before the reply opened leaves the photographer to write", async function (assert) {
+      const post = critiqueOfMyPhoto({
+        current_user_reaction: { id: "award-critique", can_undo: true },
+      });
+
+      await render(<template><NpnAwardPrompt @post={{post}} /></template>);
+
+      assert.dom(".npn-award-prompt__message").hasText(
+        i18n("npn_critique_engagement.awards.prompt.given", {
+          name: "Alice Example",
+        }),
+        "they opened Reply to write, so they aren't told no reply is needed"
+      );
+      assert.dom(".npn-award-prompt__close-reply").doesNotExist();
+      assert.dom("[data-award='award-critique']").hasClass("--given");
+    });
+
+    test("changing an earlier award in the reply counts as giving it here", async function (assert) {
+      const post = critiqueOfMyPhoto({
+        current_user_reaction: { id: "award-critique", can_undo: true },
+      });
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-helped-my-work/toggle.json",
+        () => awardGiven("award-helped-my-work")
+      );
+
+      await render(<template><NpnAwardPrompt @post={{post}} /></template>);
+      assert.dom(".npn-award-prompt__close-reply").doesNotExist();
+
+      await click("[data-award='award-helped-my-work']");
+
+      assert.dom(".npn-award-prompt__message").hasText(
+        i18n("npn_critique_engagement.awards.prompt.given_no_reply", {
+          name: "Alice Example",
+        })
+      );
+      assert.dom(".npn-award-prompt__close-reply").exists();
+    });
+
+    test("offers no close button outside a reply", async function (assert) {
+      const post = critiqueOfMyPhoto();
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        () => awardGiven("award-critique")
+      );
+      this.composer.model = null;
+
+      await render(<template><NpnAwardPrompt @post={{post}} /></template>);
+      await click("[data-award='award-critique']");
+
+      assert.dom("[data-award='award-critique']").hasClass("--given");
+      assert.dom(".npn-award-prompt__close-reply").doesNotExist();
     });
   }
 );

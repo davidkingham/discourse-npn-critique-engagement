@@ -104,8 +104,27 @@
     padding: 0.25em;
   }
 
-  .npn-award-chips {
+  &__close-reply {
+    margin-inline-start: auto;
+  }
+
+  // The chips, and "Close reply" once an award is given into an empty
+  // reply. One row where there is room, so the prompt takes no more of the
+  // editor's height than it did.
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em;
     margin-block-start: 0.5em;
+
+    .npn-award-chips {
+      flex: 0 1 auto;
+    }
+
+    .npn-award-chips__note {
+      flex-basis: 100%;
+    }
   }
 
   // Below the editor on a phone, where it must not eat the typing area.

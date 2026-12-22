@@ -25,6 +25,7 @@ import {
 // offer the same awards, warn about the same things and fail the same way.
 //
 // Owner-only awards are offered to the photographer alone, as in the modal.
+// @onChanged, if given, is called once a tap has been saved.
 export default class NpnAwardChips extends Component {
   @service appEvents;
   @service currentUser;
@@ -74,6 +75,7 @@ export default class NpnAwardChips extends Component {
 
     try {
       await toggleAward(this.args.post, award.id, this.appEvents);
+      this.args.onChanged?.();
     } catch (error) {
       this.error = extractError(error);
     } finally {
