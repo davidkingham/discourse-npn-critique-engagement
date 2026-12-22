@@ -7,6 +7,7 @@ import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import willDestroy from "@ember/render-modifiers/modifiers/will-destroy";
 import { throttle } from "@ember/runloop";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
+import { i18n } from "discourse-i18n";
 import NpnFeedCard from "discourse/plugins/discourse-npn-critique-engagement/discourse/components/npn-feed-card";
 
 // Editors' picks are covers, so a fixed shape is right and cropping is
@@ -15,9 +16,9 @@ const HERO_ASPECT = 3 / 2;
 
 // The editors' picks carousel: one pick per genre in a horizontally scrolling
 // row. Its scrollability is signalled subtly — a soft fade at each edge that
-// has more beyond it, plus arrow buttons that appear on hover — rather than a
-// scrollbar. The fades and arrows for an edge only show when there is actually
-// something to scroll to in that direction.
+// has more beyond it, plus arrow buttons that appear on hover or keyboard
+// focus — rather than a scrollbar. The fades and arrows for an edge only show
+// when there is actually something to scroll to in that direction.
 export default class NpnFeedCarousel extends Component {
   @tracked atStart = true;
   @tracked atEnd = true;
@@ -63,6 +64,7 @@ export default class NpnFeedCarousel extends Component {
         type="button"
         class="npn-feed-carousel__arrow --left"
         hidden={{this.atStart}}
+        aria-label={{i18n "npn_critique_engagement.feed.previous_picks"}}
         {{on "click" (fn this.scrollByPage -1)}}
       >
         {{dIcon "chevron-left"}}
@@ -93,6 +95,7 @@ export default class NpnFeedCarousel extends Component {
         type="button"
         class="npn-feed-carousel__arrow --right"
         hidden={{this.atEnd}}
+        aria-label={{i18n "npn_critique_engagement.feed.more_picks"}}
         {{on "click" (fn this.scrollByPage 1)}}
       >
         {{dIcon "chevron-right"}}

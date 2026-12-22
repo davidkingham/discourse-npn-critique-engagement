@@ -1586,10 +1586,19 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
     cursor: pointer;
     box-shadow: 0 1px 5px rgb(0, 0, 0, 0.18);
 
-    // Revealed on hover of the carousel; a coarse pointer (touch) has no hover,
-    // so the fades carry the signal there.
+    // Revealed on hover of the carousel, or when the keyboard reaches it. A
+    // touch screen has no hover, so the fades carry the signal there, and an
+    // arrow nobody can see mustn't take the tap meant for the cover under it.
     opacity: 0;
     transition: opacity 0.15s ease;
+
+    &:focus-visible {
+      opacity: 1;
+    }
+
+    @media (hover: none) {
+      display: none;
+    }
 
     &.--left {
       inset-inline-start: 0.25em;
@@ -1720,6 +1729,7 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
 }
 
 .npn-feed-row {
+  position: relative;
   padding-block: 0.75em;
   border-block-end: 1px solid var(--primary-low);
 
@@ -1730,6 +1740,14 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
   &__title {
     font-size: var(--font-up-1);
     font-weight: 500;
+
+    // The title's link covers the row, so the excerpt, the reply count and the
+    // space around them open the discussion too. The links below sit above it.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
   }
 
   &__excerpt {
@@ -1752,6 +1770,11 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
     margin-block-start: 0.35em;
     font-size: var(--font-down-1);
     color: var(--primary-high);
+
+    a {
+      position: relative;
+      z-index: 1;
+    }
   }
 
   &__posters {
