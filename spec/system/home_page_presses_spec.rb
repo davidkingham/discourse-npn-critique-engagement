@@ -32,38 +32,36 @@ describe "NPN critique engagement | pressing things on the home page" do
   let(:topic_page) { PageObjects::Pages::Topic.new }
 
   it "opens the discussion from the words under its title" do
-    click_at(row.find(".npn-feed-row__excerpt"))
+    press_on(row.find(".npn-feed-row__excerpt"))
     expect(topic_page).to have_topic_title(topic.title)
   end
 
   it "opens the discussion from its reply count" do
-    click_at(row.find(".npn-feed-row__replies"))
+    press_on(row.find(".npn-feed-row__replies"))
     expect(topic_page).to have_topic_title(topic.title)
   end
 
   it "opens a member's card from their photo" do
-    click_at(row.find(".npn-feed-row__posters .avatar"))
+    row.find(".npn-feed-row__posters .avatar").click
     expect(page).to have_css("#user-card .username", text: writer.username)
     expect(page).to have_current_path("/")
   end
 
   it "opens the category from its name" do
-    click_at(row.find(".badge-category__name"))
+    row.find(".badge-category__name").click
     expect(page).to have_current_path(discussions.relative_url)
   end
 
-  # The title's link lies over the row, so press the spot, as a mouse does,
-  # not the element.
-  def click_at(element)
-    element.hover
-    page.driver.with_playwright_page do |playwright_page|
-      box = element.evaluate_script(<<~JS)
-        (() => {
-          const { x, y, width, height } = this.getBoundingClientRect();
-          return [x + Math.min(width / 2, 20), y + height / 2];
-        })()
-      JS
-      playwright_page.mouse.click(*box)
-    end
+  # The title's link lies over the row's words, so press the spot where the
+  # words are, as a mouse does. Clicking the element itself would be refused.
+  def press_on(element)
+    x, y = element.evaluate_script(<<~JS)
+      (() => {
+        const words = this.getBoundingClientRect();
+        const row = this.closest(".npn-feed-row").getBoundingClientRect();
+        return [words.left - row.left + 10, words.top - row.top + words.height / 2];
+      })()
+    JS
+    row.click(x: x.round, y: y.round)
   end
 end
