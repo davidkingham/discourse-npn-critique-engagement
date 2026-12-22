@@ -69,10 +69,12 @@ motivation, public recognition.
   tap — no modal, and the composer stays open. It shows the award they have
   already given, warns before an award replaces a like, and can be dismissed.
   Nobody else sees it. It only appears when replying to one particular post,
-  not on a topic-level reply. On a phone it sits below the editor instead:
-  there the editor slides up over the composer's fields as soon as it takes
-  focus, which would hide the strip exactly while the thanks is being
-  written.
+  not on a topic-level reply. While it shows, the reply box opens taller by
+  about the strip's height, so the typing area keeps its room, and it goes
+  back when the strip is dismissed. On a phone it sits below the editor
+  instead: there the editor slides up over the composer's fields as soon as
+  it takes focus, which would hide the strip exactly while the thanks is
+  being written.
 - **Award row** (`npn_critique_award_row_enabled`) — the button waits to be
   noticed; this asks. A quiet "Helpful critique? Give it an award:" row sits
   directly under a critique, with the awards one tap away, for every

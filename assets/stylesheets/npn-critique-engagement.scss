@@ -135,6 +135,24 @@
   }
 }
 
+// Above the editor on desktop, the prompt comes out of the typing area: a
+// reply opens 255px tall, and that left the photographer one line to write
+// in. So a reply showing the prompt opens taller by the prompt's height, and
+// shrinks back when it is dismissed. The first variable is core's hook for
+// the default height. The minimum covers members who have dragged their
+// composer to a height of their own, which core uses instead.
+html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
+  --npn-award-prompt-composer-height: min(
+    255px + 6rem,
+    100vh - var(--header-offset, 4em)
+  );
+  --reply-composer-height: var(--npn-award-prompt-composer-height);
+
+  #reply-control.open:not(.--scrollable-landscape) {
+    --min-height: var(--npn-award-prompt-composer-height);
+  }
+}
+
 // The one-tap award chips, shared by the composer prompt and the row under
 // a critique.
 .npn-award-chips {
