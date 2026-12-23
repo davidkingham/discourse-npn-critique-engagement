@@ -59,7 +59,10 @@ export default class NpnCritiqueNudgeBanner extends Component {
         .replaceAll("%{shared}", shared)
         .replaceAll("%{critiqued}", critiqued);
     }
-    return i18n("npn_critique_engagement.nudge.copy", { shared, critiqued });
+    return i18n("npn_critique_engagement.nudge.copy", {
+      count: shared,
+      critiqued,
+    });
   }
 
   @action

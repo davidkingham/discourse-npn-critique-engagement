@@ -147,7 +147,9 @@ en:
           one: "Gave %{count}+ critique in the last %{days} days"
           other: "Gave %{count}+ critiques in the last %{days} days"
       nudge:
-        copy: "You've shared %{shared} photos and critiqued %{critiqued} recently. Image Critiques runs on give-and-take — consider visiting a few threads first. Members who critique regularly get more feedback on their own work."
+        copy:
+          one: "You've shared %{count} photo and critiqued %{critiqued} recently. Image Critiques runs on give-and-take — consider visiting a few threads first. Members who critique regularly get more feedback on their own work."
+          other: "You've shared %{count} photos and critiqued %{critiqued} recently. Image Critiques runs on give-and-take — consider visiting a few threads first. Members who critique regularly get more feedback on their own work."
         dismiss: "Dismiss reminder"
       moderate:
         title: "Moderator dashboard"
