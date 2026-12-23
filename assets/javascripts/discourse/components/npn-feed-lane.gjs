@@ -3,6 +3,7 @@ import { service } from "@ember/service";
 import { trustHTML } from "@ember/template";
 import { emojiUnescape } from "discourse/lib/text";
 import { eq } from "discourse/truth-helpers";
+import DUserLink from "discourse/ui-kit/d-user-link";
 import dAvatar from "discourse/ui-kit/helpers/d-avatar";
 import dCategoryLink from "discourse/ui-kit/helpers/d-category-link";
 import dDirSpan from "discourse/ui-kit/helpers/d-dir-span";
@@ -117,7 +118,12 @@ export default class NpnFeedLane extends Component {
                 {{dCategoryLink topic.category}}
                 <span class="npn-feed-row__posters">
                   {{#each topic.posters as |poster|}}
-                    {{dAvatar poster.user imageSize="tiny"}}
+                    <DUserLink
+                      @href={{poster.user.path}}
+                      @username={{poster.user.username}}
+                    >
+                      {{dAvatar poster.user imageSize="tiny"}}
+                    </DUserLink>
                   {{/each}}
                 </span>
                 {{! a bare "0" reads as broken; no replies yet is the

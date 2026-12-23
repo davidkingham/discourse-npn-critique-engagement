@@ -60,6 +60,8 @@ en:
           one: "%{count} reply"
           other: "%{count} replies"
         no_replies: "No replies yet"
+        previous_picks: "Previous picks"
+        more_picks: "More picks"
         lanes:
           # The headings carry real weight: they are what stops a photo in
           # the waiting lane reading as "our best work" instead of "someone
