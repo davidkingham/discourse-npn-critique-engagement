@@ -211,6 +211,10 @@ module(
         (request) => {
           assert.step("toggle");
           const answerLost = forum.toggle === "answer lost";
+          if (forum.toggle === "sent twice") {
+            forum.toggle = "ok";
+            press(request.params.award);
+          }
           if (answerLost || forum.toggle === "ok") {
             press(request.params.award);
           }
@@ -319,6 +323,61 @@ module(
       assert.strictEqual(this.forum.award, "award-critique");
       assert.strictEqual(this.shown(), "award-critique");
       assert.verifySteps(["toggle", "look", "toggle", "toggle", "changed"]);
+    });
+
+    test("an award that another tab gave or took back isn't undone by a press that means the same", async function (assert) {
+      this.forum.award = "award-critique";
+      await this.press();
+      assert.strictEqual(this.forum.award, "award-critique");
+      assert.strictEqual(this.shown(), "award-critique");
+      assert.verifySteps(["toggle", "toggle", "changed"]);
+
+      this.forum.award = null;
+      await this.press();
+      assert.strictEqual(this.forum.award, null, "nor when it is taken back");
+      assert.strictEqual(this.shown(), null);
+      assert.verifySteps(["toggle", "toggle", "changed"]);
+    });
+
+    test("an award that the browser sent twice is there in the end", async function (assert) {
+      this.forum.toggle = "sent twice";
+      await this.press();
+      assert.strictEqual(this.forum.award, "award-critique");
+      assert.strictEqual(this.shown(), "award-critique");
+      assert.verifySteps(["toggle", "toggle", "changed"]);
+
+      this.forum.toggle = "sent twice";
+      await this.press();
+      assert.strictEqual(this.forum.award, null, "so is taking it back");
+      assert.verifySteps(["toggle", "toggle", "changed"]);
+    });
+
+    test("an award that can't be put back isn't shown", async function (assert) {
+      let answered = false;
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        () => {
+          assert.step("toggle");
+          if (answered) {
+            return response(429, { errors: ["Too many"] });
+          }
+          answered = true;
+          // The page heard of the award before the second request took it away.
+          this.post.current_user_reaction = { id: "award-critique" };
+          return response({ reactions: [], current_user_reaction: null });
+        }
+      );
+      assert.true((await this.failedPress()).includes("Too many"));
+      assert.strictEqual(this.shown(), null);
+      assert.verifySteps(["toggle", "toggle"]);
+    });
+
+    test("an empty answer is no answer", async function (assert) {
+      this.forum.award = "award-critique";
+      this.forum.toggle = [200, {}, ""];
+      await this.press();
+      assert.strictEqual(this.shown(), "award-critique");
+      assert.verifySteps(["toggle", "look", "changed"]);
     });
 
     test("an award that turned up on the page while the forum was asked counts", async function (assert) {

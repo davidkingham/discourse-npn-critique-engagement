@@ -144,16 +144,23 @@ const PATIENCE_MS = 20000;
 const unconfirmed = new WeakMap();
 
 // ajax() that fails when no answer comes. On its own it never settles when the
-// connection drops, and it waits for as long as a silent one stays open.
+// connection drops, and it waits for as long as a silent one stays open. In
+// Firefox a closed connection can also look like a success with an empty text.
 function answerTo(url, options) {
   const request = ajax(url, { ...options, ignoreUnsent: false });
 
   return new Promise((resolve, reject) => {
+    const giveUp = () => reject({ jqXHR: { readyState: 0 } });
     const timer = setTimeout(() => {
       request.abort();
-      reject({ jqXHR: { readyState: 0 } });
+      giveUp();
     }, PATIENCE_MS);
-    request.then(resolve, reject).finally(() => clearTimeout(timer));
+    request
+      .then(
+        (answer) => (typeof answer === "object" ? resolve(answer) : giveUp()),
+        reject
+      )
+      .finally(() => clearTimeout(timer));
   });
 }
 
@@ -208,8 +215,11 @@ export async function toggleAward(post, awardId, appEvents) {
     result = earlier && (await look());
     if (!result || !isDone(result)) {
       result = await toggle();
-      if (earlier && !isDone(result)) {
-        // The earlier press got there just before this one, which undid it.
+      if (!isDone(result)) {
+        // This press undid what it was meant to do. An earlier press or another
+        // tab got there first, or the browser sent the request twice: browsers do
+        // that by themselves when a connection closes before the answer.
+        showReactions(post, result);
         result = await toggle();
       }
     }
