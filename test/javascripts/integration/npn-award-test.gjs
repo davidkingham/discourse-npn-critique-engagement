@@ -96,6 +96,18 @@ module(
       assert.dom(".npn-award-button.--given").doesNotExist();
     });
 
+    test("a key still held down from the window doesn't open it again", async function (assert) {
+      const post = postWith();
+      this.owner.lookup("service:modal").show = () => assert.step("opened");
+
+      await render(<template><NpnAwardButton @post={{post}} /></template>);
+      await triggerEvent("button", "keydown", { key: "Enter", repeat: true });
+      assert.verifySteps([]);
+
+      await triggerEvent("button", "keydown", { key: "Enter" });
+      assert.verifySteps(["opened"]);
+    });
+
     test("hides on the viewer's own post and on archived topics", function (assert) {
       assert.true(NpnAwardButton.shouldRender({ post: postWith() }));
       assert.false(

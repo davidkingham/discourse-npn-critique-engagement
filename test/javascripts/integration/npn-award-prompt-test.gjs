@@ -304,7 +304,9 @@ module(
       );
       const state = trackedObject({ post });
 
-      await render(<template><NpnAwardPrompt @post={{state.post}} /></template>);
+      await render(
+        <template><NpnAwardPrompt @post={{state.post}} /></template>
+      );
       assert.deepEqual(heard(), [words("ask")]);
 
       await click("[data-award='award-critique']");
