@@ -42,7 +42,8 @@ describe "NPN critique engagement | award prompt in the reply composer" do
 
   def give_award
     find(".npn-award-prompt [data-award='trophy']").click
-    expect(page).to have_css(".npn-award-prompt [data-award='trophy'].--given")
+    # Still the same button, so the keyboard hasn't gone back to the top of the page.
+    expect(page).to have_css(".npn-award-prompt [data-award='trophy'].--given:focus")
   end
 
   def award_saved?

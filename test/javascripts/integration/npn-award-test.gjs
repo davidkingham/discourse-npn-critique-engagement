@@ -1,4 +1,4 @@
-import { click, render } from "@ember/test-helpers";
+import { click, render, triggerEvent } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
@@ -267,6 +267,39 @@ module(
       assert.dom(".npn-award-modal__note").exists();
       assert.dom("[data-award='award-critique']").isDisabled();
       assert.dom("[data-award='award-thoughtful']").isDisabled();
+    });
+
+    test("an award given here is read aloud as the window closes", async function (assert) {
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        () => {
+          assert.step("asked");
+          return response({
+            reactions: [],
+            current_user_reaction: { id: "award-critique", type: "emoji" },
+          });
+        }
+      );
+      const model = { post: postWith() };
+      const closeModal = () => assert.step("closed");
+
+      await render(
+        <template>
+          <NpnAwardModal @model={{model}} @closeModal={{closeModal}} />
+        </template>
+      );
+      const award = "[data-award='award-critique']";
+      await triggerEvent(award, "keydown", { key: "Enter", repeat: true });
+      assert.verifySteps([], "a key still held down gives nothing");
+
+      await click(award);
+      assert.verifySteps(["asked", "closed"]);
+      assert.deepEqual(
+        this.owner
+          .lookup("service:a11y")
+          .announcementHistory.map(({ text }) => text),
+        [i18n("npn_critique_engagement.awards.saved")]
+      );
     });
 
     test("marks the award the viewer already gave", async function (assert) {

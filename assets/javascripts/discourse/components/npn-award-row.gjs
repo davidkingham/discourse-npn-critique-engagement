@@ -1,4 +1,5 @@
 import Component from "@glimmer/component";
+import { action } from "@ember/object";
 import { service } from "@ember/service";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
@@ -15,6 +16,7 @@ import NpnAwardChips from "./npn-award-chips";
 // Where it appears is decided by `showsAwardRow`, which the post-menu
 // button reads too so the two never sit on the same post.
 export default class NpnAwardRow extends Component {
+  @service a11y;
   @service currentUser;
   @service site;
   @service siteSettings;
@@ -41,6 +43,16 @@ export default class NpnAwardRow extends Component {
     );
   }
 
+  // For a member who has the page read aloud.
+  @action
+  awardChanged() {
+    this.a11y.announce(
+      this.given
+        ? this.message
+        : i18n("npn_critique_engagement.awards.taken_back")
+    );
+  }
+
   <template>
     {{#if this.shown}}
       <div
@@ -52,7 +64,7 @@ export default class NpnAwardRow extends Component {
           {{dIcon "award"}}
           {{this.message}}
         </span>
-        <NpnAwardChips @post={{this.post}} />
+        <NpnAwardChips @post={{this.post}} @onChanged={{this.awardChanged}} />
       </div>
     {{/if}}
   </template>

@@ -34,6 +34,8 @@ en:
           give: "Give this award: %{award}"
           remove: "Remove this award: %{award}"
           owner_only: "Only you can give this one, because only you can say it."
+        saved: "Your award is saved."
+        taken_back: "Your award is taken back."
         prompt:
           ask: "Did %{name}'s critique help? Say so with an award:"
           given: "You gave %{name} an award. Tap it again to take it back."

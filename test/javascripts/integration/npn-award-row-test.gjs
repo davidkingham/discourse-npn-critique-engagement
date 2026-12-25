@@ -1,5 +1,13 @@
 import { trackedObject } from "@ember/reactive/collections";
-import { click, render } from "@ember/test-helpers";
+import {
+  click,
+  find,
+  focus,
+  render,
+  triggerEvent,
+  triggerKeyEvent,
+  waitUntil,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
@@ -220,6 +228,57 @@ module(
       assert
         .dom(".npn-award-row__message")
         .hasText(i18n("npn_critique_engagement.awards.row.given"));
+    });
+
+    test("an award is read aloud, and the keyboard stays on its button", async function (assert) {
+      const post = critique();
+      let answer;
+      let asked = 0;
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        () => {
+          asked++;
+          return new Promise((resolve) => {
+            answer = (current_user_reaction) =>
+              resolve(response({ reactions: [], current_user_reaction }));
+          });
+        }
+      );
+      const heard = () =>
+        this.owner
+          .lookup("service:a11y")
+          .announcementHistory.map(({ text }) => text);
+
+      await render(<template><NpnAwardRow @post={{post}} /></template>);
+      const chip = find("[data-award='award-critique']");
+      await focus(chip);
+
+      const pressed = triggerKeyEvent(chip, "keydown", "Enter");
+      await waitUntil(() => asked);
+      assert.dom(chip).hasClass("disabled", "it looks off while it saves");
+      assert.dom(chip).isFocused("but it still has the keyboard");
+      assert.deepEqual(heard(), [], "nothing is said before it is saved");
+      answer({ id: "award-critique", type: "emoji", can_undo: true });
+      await pressed;
+
+      assert.dom(chip).isFocused().hasAria("pressed", "true");
+      assert.dom(chip).doesNotHaveClass("disabled");
+      assert.deepEqual(heard(), [
+        i18n("npn_critique_engagement.awards.row.given"),
+      ]);
+
+      await triggerEvent(chip, "keydown", { key: "Enter", repeat: true });
+      assert.strictEqual(asked, 1, "a key held down doesn't take it back");
+
+      const takenBack = click(chip);
+      await waitUntil(() => asked === 2);
+      answer(null);
+      await takenBack;
+      assert.dom(chip).isFocused().hasAria("pressed", "false");
+      assert.strictEqual(
+        heard().at(-1),
+        i18n("npn_critique_engagement.awards.taken_back")
+      );
     });
   }
 );

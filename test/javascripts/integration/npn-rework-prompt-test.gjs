@@ -1,9 +1,10 @@
 import { trackedObject } from "@ember/reactive/collections";
-import { click, render } from "@ember/test-helpers";
+import { click, find, focus, render } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import KeyValueStore from "discourse/lib/key-value-store";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
+import { i18n } from "discourse-i18n";
 import NpnReworkPrompt from "discourse/plugins/discourse-npn-critique-engagement/discourse/components/npn-rework-prompt";
 
 const TOPIC_ID = 9001;
@@ -134,11 +135,25 @@ module(
       );
 
       await render(<template><NpnReworkPrompt @topic={{topic}} /></template>);
-      await click("[data-post-id='2']");
+      const chip = find("[data-post-id='2']");
+      await focus(chip);
+      await click(chip);
 
       assert.strictEqual(
         alice.current_user_reaction.id,
         "award-helped-my-work"
+      );
+      assert.dom(chip).isFocused("the keyboard stays on the button");
+      assert.deepEqual(
+        this.owner
+          .lookup("service:a11y")
+          .announcementHistory.map(({ text }) => text),
+        [
+          i18n("npn_critique_engagement.awards.prompt.given", {
+            name: "Alice Example",
+          }),
+        ],
+        "it is read aloud"
       );
       assert.dom("[data-post-id='2']").hasClass("--given");
       assert

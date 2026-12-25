@@ -37,6 +37,11 @@ module(
         );
 
         assert.dom(MESSAGE).includesText(words);
+        assert.strictEqual(
+          this.owner.lookup("service:a11y").announcementHistory.at(-1).text,
+          document.querySelector(MESSAGE).textContent,
+          "it is read aloud, too"
+        );
       });
     }
   }

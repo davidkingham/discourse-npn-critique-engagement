@@ -1,8 +1,9 @@
 import { tracked } from "@glimmer/tracking";
 import { trackedObject } from "@ember/reactive/collections";
 import Service from "@ember/service";
-import { click, render, settled } from "@ember/test-helpers";
+import { click, focus, render, settled } from "@ember/test-helpers";
 import { module, test } from "qunit";
+import sinon from "sinon";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
 import { i18n } from "discourse-i18n";
@@ -250,13 +251,76 @@ module(
       assert.dom("[data-award='award-critique']").doesNotHaveClass("--given");
     });
 
-    test("can be dismissed", async function (assert) {
+    test("can be dismissed, and the keyboard goes on to the writing box", async function (assert) {
       const post = critiqueOfMyPhoto();
 
-      await render(<template><NpnAwardPrompt @post={{post}} /></template>);
+      await render(
+        <template>
+          <div id="reply-control">
+            <NpnAwardPrompt @post={{post}} />
+            <textarea class="d-editor-input"></textarea>
+          </div>
+        </template>
+      );
+      await focus(".npn-award-prompt__dismiss");
       await click(".npn-award-prompt__dismiss");
 
       assert.dom(".npn-award-prompt").doesNotExist();
+      assert.dom(".d-editor-input").isFocused();
+    });
+
+    test("with a touch screen, dismissing it leaves the on-screen keyboard closed", async function (assert) {
+      const post = critiqueOfMyPhoto();
+      sinon
+        .stub(this.owner.lookup("service:capabilities"), "touchFirst")
+        .value(true);
+
+      await render(
+        <template>
+          <div id="reply-control">
+            <span class="action-title" role="heading">Alice</span>
+            <textarea class="d-editor-input"></textarea>
+            <NpnAwardPrompt @post={{post}} />
+          </div>
+        </template>
+      );
+      await focus(".npn-award-prompt__dismiss");
+      await click(".npn-award-prompt__dismiss");
+
+      assert.dom(".action-title").isFocused();
+    });
+
+    test("reads the question aloud, and then what became of the award", async function (assert) {
+      const post = critiqueOfMyPhoto();
+      const words = (key, name = "Alice Example") =>
+        i18n(`npn_critique_engagement.awards.prompt.${key}`, { name });
+      const heard = () =>
+        this.owner
+          .lookup("service:a11y")
+          .announcementHistory.map(({ text }) => text);
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        () => awardGiven("award-critique")
+      );
+      const state = trackedObject({ post });
+
+      await render(<template><NpnAwardPrompt @post={{state.post}} /></template>);
+      assert.deepEqual(heard(), [words("ask")]);
+
+      await click("[data-award='award-critique']");
+      assert.deepEqual(heard().slice(1), [words("given_no_reply")]);
+
+      state.post = critiqueOfMyPhoto({ id: 43, name: "Bob Example" });
+      await settled();
+      assert.deepEqual(
+        heard().slice(2),
+        [words("ask", "Bob Example")],
+        "the reply went on to another critique"
+      );
+
+      state.post = post;
+      await settled();
+      assert.strictEqual(heard().length, 3, "there is nothing left to ask");
     });
 
     test("once an award is given into an empty reply, it offers to close the reply", async function (assert) {

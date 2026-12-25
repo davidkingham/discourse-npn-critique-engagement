@@ -1,6 +1,7 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { extractError } from "discourse/lib/ajax-error";
@@ -21,6 +22,7 @@ import {
   reactionCount,
   toggleAward,
 } from "../lib/awards";
+import pressOnce from "../lib/press-once";
 
 // The "Give an award" modal behind the post-menu award button.
 //
@@ -29,6 +31,7 @@ import {
 // giver has to make, and they can only make it if they know what the
 // awards mean.
 export default class NpnAwardModal extends Component {
+  @service a11y;
   @service appEvents;
   @service currentUser;
   @service siteSettings;
@@ -91,13 +94,13 @@ export default class NpnAwardModal extends Component {
     return canChangeAward(this.post);
   }
 
-  get disabled() {
-    return this.saving || !this.canAct;
+  get locked() {
+    return !this.canAct;
   }
 
   @action
   async toggle(award) {
-    if (this.disabled) {
+    if (this.saving || this.locked) {
       return;
     }
 
@@ -107,6 +110,12 @@ export default class NpnAwardModal extends Component {
     try {
       await toggleAward(this.post, award.id, this.appEvents);
       this.args.closeModal();
+      // For a member who has the page read aloud: the window just went away.
+      this.a11y.announce(
+        i18n(
+          `npn_critique_engagement.awards.${award.given ? "taken_back" : "saved"}`
+        )
+      );
     } catch (error) {
       this.flash = extractError(error);
     } finally {
@@ -139,18 +148,20 @@ export default class NpnAwardModal extends Component {
         {{/if}}
 
         <ul class="npn-award-modal__list">
-          {{#each this.awards as |award|}}
+          {{#each this.awards key="id" as |award|}}
             <li class="npn-award-modal__item">
               <DButton
                 class={{dConcatClass
                   "npn-award-modal__award"
                   "btn-flat"
                   (if award.given "--given")
+                  (if this.saving "disabled")
                 }}
                 data-award={{award.id}}
                 @action={{fn this.toggle award}}
-                @disabled={{this.disabled}}
+                @disabled={{this.locked}}
                 @translatedTitle={{award.title}}
+                {{on "keydown" pressOnce capture=true}}
               >
                 <span class="npn-award-modal__emoji">{{dEmoji award.id}}</span>
                 <span class="npn-award-modal__text">
