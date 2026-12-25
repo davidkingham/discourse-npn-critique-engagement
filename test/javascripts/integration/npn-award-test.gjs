@@ -1,10 +1,18 @@
-import { click, render, triggerEvent } from "@ember/test-helpers";
+import { trackedObject } from "@ember/reactive/collections";
+import {
+  click,
+  find,
+  render,
+  triggerEvent,
+  waitUntil,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
 import { i18n } from "discourse-i18n";
 import NpnAwardButton from "discourse/plugins/discourse-npn-critique-engagement/discourse/components/npn-award-button";
 import NpnAwardModal from "discourse/plugins/discourse-npn-critique-engagement/discourse/components/npn-award-modal";
+import loseConnection from "../helpers/lose-connection";
 
 const AWARD_REACTIONS =
   "award-thoughtful|award-critique|award-helped-my-work|trophy";
@@ -312,6 +320,82 @@ module(
           .announcementHistory.map(({ text }) => text),
         [i18n("npn_critique_engagement.awards.saved")]
       );
+    });
+
+    test("a lost connection shows in the window, which can be used again", async function (assert) {
+      const toggleUrl =
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json";
+      const given = response({
+        reactions: [],
+        current_user_reaction: { id: "award-critique", type: "emoji" },
+      });
+      pretender.put(toggleUrl, loseConnection);
+      pretender.get("/posts/42.json", () =>
+        response({ reactions: [], current_user_reaction: null })
+      );
+      const model = { post: postWith() };
+      const closeModal = () => assert.step("closed");
+
+      await render(
+        <template>
+          <NpnAwardModal @model={{model}} @closeModal={{closeModal}} />
+        </template>
+      );
+      const award = "[data-award='award-critique']";
+      await click(award);
+      assert
+        .dom(".d-modal .alert")
+        .hasText(i18n("npn_critique_engagement.awards.no_answer.not_saved"));
+      assert.dom(award).doesNotHaveClass("disabled");
+      assert.verifySteps([]);
+
+      // The award turned up in the meantime, and the page knows. The press still
+      // means "give it".
+      model.post.current_user_reaction = {
+        id: "award-critique",
+        can_undo: true,
+      };
+      pretender.get("/posts/42.json", () => given);
+      await click(award);
+      assert.verifySteps(["closed"]);
+      assert.deepEqual(
+        this.owner
+          .lookup("service:a11y")
+          .announcementHistory.map(({ text }) => text),
+        [i18n("npn_critique_engagement.awards.saved")]
+      );
+    });
+
+    test("an answer that comes after the window was closed closes no other", async function (assert) {
+      let answer;
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        () => new Promise((resolve) => (answer = resolve))
+      );
+      const model = { post: postWith() };
+      const closeModal = () => assert.step("closed");
+      const state = trackedObject({ open: true });
+
+      await render(
+        <template>
+          {{#if state.open}}
+            <NpnAwardModal @model={{model}} @closeModal={{closeModal}} />
+          {{/if}}
+        </template>
+      );
+      const pressed = click("[data-award='award-critique']");
+      await waitUntil(() => answer);
+      state.open = false;
+      await waitUntil(() => !find(".npn-award-modal"));
+      answer(
+        response({
+          reactions: [],
+          current_user_reaction: { id: "award-critique", type: "emoji" },
+        })
+      );
+      await pressed;
+      assert.verifySteps([]);
+      assert.strictEqual(model.post.current_user_reaction.id, "award-critique");
     });
 
     test("marks the award the viewer already gave", async function (assert) {

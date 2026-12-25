@@ -1,13 +1,22 @@
 import { tracked } from "@glimmer/tracking";
 import { trackedObject } from "@ember/reactive/collections";
 import Service from "@ember/service";
-import { click, focus, render, settled } from "@ember/test-helpers";
+import {
+  click,
+  find,
+  focus,
+  render,
+  settled,
+  waitFor,
+  waitUntil,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import sinon from "sinon";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
 import { i18n } from "discourse-i18n";
 import NpnAwardPrompt from "discourse/plugins/discourse-npn-critique-engagement/discourse/components/npn-award-prompt";
+import loseConnection from "../helpers/lose-connection";
 
 const CRITIQUE_CATEGORY_ID = 87;
 const VIEWER_ID = 12;
@@ -323,6 +332,39 @@ module(
       state.post = post;
       await settled();
       assert.strictEqual(heard().length, 3, "there is nothing left to ask");
+    });
+
+    test("a lost connection stays with the critique that was pressed", async function (assert) {
+      const alice = critiqueOfMyPhoto();
+      let loseIt;
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        (request) => {
+          loseIt = () => loseConnection(request);
+          return new Promise(() => {});
+        }
+      );
+      pretender.get("/posts/42.json", loseConnection);
+      const state = trackedObject({ post: alice });
+
+      await render(
+        <template><NpnAwardPrompt @post={{state.post}} /></template>
+      );
+      const pressed = click("[data-award='award-critique']");
+      await waitFor(".npn-award-chips__award.disabled");
+
+      state.post = critiqueOfMyPhoto({ id: 43, name: "Bob Example" });
+      // The reply went on to another critique.
+      await waitUntil(() => !find(".npn-award-chips__award.disabled"));
+
+      loseIt();
+      await pressed;
+      await settled();
+      assert.dom(".npn-award-chips__note.--error").doesNotExist();
+
+      state.post = alice;
+      await settled();
+      assert.dom(".npn-award-chips__note.--error").exists();
     });
 
     test("once an award is given into an empty reply, it offers to close the reply", async function (assert) {

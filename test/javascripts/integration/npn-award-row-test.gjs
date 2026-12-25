@@ -4,6 +4,7 @@ import {
   find,
   focus,
   render,
+  settled,
   triggerEvent,
   triggerKeyEvent,
   waitUntil,
@@ -13,6 +14,7 @@ import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
 import { i18n } from "discourse-i18n";
 import NpnAwardRow from "discourse/plugins/discourse-npn-critique-engagement/discourse/components/npn-award-row";
+import loseConnection from "../helpers/lose-connection";
 
 const CRITIQUE_CATEGORY_ID = 87;
 const VIEWER_ID = 12;
@@ -279,6 +281,37 @@ module(
         heard().at(-1),
         i18n("npn_critique_engagement.awards.taken_back")
       );
+    });
+
+    test("after a lost connection the buttons come back and say so", async function (assert) {
+      const post = critique();
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        loseConnection
+      );
+      pretender.get("/posts/42.json", loseConnection);
+
+      await render(<template><NpnAwardRow @post={{post}} /></template>);
+      const chip = find("[data-award='award-critique']");
+      await focus(chip);
+      await click(chip);
+
+      assert
+        .dom(".npn-award-chips__note.--error")
+        .hasText(
+          i18n("npn_critique_engagement.awards.no_answer.maybe_not_saved")
+        )
+        .hasAttribute("role", "alert", "it is read aloud");
+      assert.dom(chip).isFocused().doesNotHaveClass("disabled");
+      assert.dom(chip).hasAria("pressed", "false");
+
+      // The forum tells the page about every change once it is connected again.
+      post.current_user_reaction = { id: "award-critique", can_undo: true };
+      await settled();
+      assert.dom(chip).hasAria("pressed", "true");
+      assert
+        .dom(".npn-award-chips__note")
+        .doesNotExist("nothing is left to try again");
     });
   }
 );

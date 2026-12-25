@@ -36,6 +36,13 @@ en:
           owner_only: "Only you can give this one, because only you can say it."
         saved: "Your award is saved."
         taken_back: "Your award is taken back."
+        # The connection dropped or fell silent. "maybe": the forum couldn't be
+        # asked afterwards either, so the award may be there all the same.
+        no_answer:
+          not_saved: "The forum didn't answer, so your award hasn't been saved. Please try again."
+          not_taken_back: "The forum didn't answer, so your award hasn't been taken back. Please try again."
+          maybe_not_saved: "The forum didn't answer, so your award may not be saved. Check your internet connection, then try again."
+          maybe_not_taken_back: "The forum didn't answer, so your award may not be taken back. Check your internet connection, then try again."
         prompt:
           ask: "Did %{name}'s critique help? Say so with an award:"
           given: "You gave %{name} an award. Tap it again to take it back."

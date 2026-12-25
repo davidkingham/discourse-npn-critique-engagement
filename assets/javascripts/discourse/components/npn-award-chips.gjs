@@ -4,13 +4,13 @@ import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import { extractError } from "discourse/lib/ajax-error";
 import DButton from "discourse/ui-kit/d-button";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import dEmoji from "discourse/ui-kit/helpers/d-emoji";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import {
+  AwardFailure,
   awardMenu,
   awardReactionIds,
   awardReplacesReaction,
@@ -37,8 +37,18 @@ export default class NpnAwardChips extends Component {
   @service currentUser;
   @service siteSettings;
 
-  @tracked saving = false;
-  @tracked error;
+  // The reply composer can move on to another critique before an award is
+  // saved, so both belong to the post that was pressed.
+  @tracked savingPost = null;
+  @tracked failure;
+
+  get saving() {
+    return this.savingPost === this.args.post;
+  }
+
+  get failureMessage() {
+    return this.failure?.post === this.args.post ? this.failure.message : null;
+  }
 
   get awardIds() {
     return awardReactionIds(this.siteSettings);
@@ -72,18 +82,19 @@ export default class NpnAwardChips extends Component {
       return;
     }
 
-    // The reply composer can move on to another critique before this is saved.
     const { post } = this.args;
-    this.saving = true;
-    this.error = null;
+    this.savingPost = post;
+    this.failure = null;
 
     try {
       await toggleAward(post, award.id, this.appEvents);
       this.args.onChanged?.(post);
     } catch (error) {
-      this.error = extractError(error);
+      this.failure = new AwardFailure(error, post);
     } finally {
-      this.saving = false;
+      if (this.savingPost === post) {
+        this.savingPost = null;
+      }
     }
   }
 
@@ -120,9 +131,9 @@ export default class NpnAwardChips extends Component {
       </p>
     {{/if}}
 
-    {{#if this.error}}
+    {{#if this.failureMessage}}
       <p class="npn-award-chips__note --error" role="alert">
-        {{this.error}}
+        {{this.failureMessage}}
       </p>
     {{/if}}
   </template>

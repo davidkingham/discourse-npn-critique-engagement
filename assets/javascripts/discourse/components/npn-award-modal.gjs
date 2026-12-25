@@ -4,7 +4,6 @@ import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import { extractError } from "discourse/lib/ajax-error";
 import DButton from "discourse/ui-kit/d-button";
 import DModal from "discourse/ui-kit/d-modal";
 import DModalCancel from "discourse/ui-kit/d-modal-cancel";
@@ -13,6 +12,7 @@ import dEmoji from "discourse/ui-kit/helpers/d-emoji";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import {
+  AwardFailure,
   awardMenu,
   awardReactionIds,
   awardReplacesReaction,
@@ -37,7 +37,7 @@ export default class NpnAwardModal extends Component {
   @service siteSettings;
 
   @tracked saving = false;
-  @tracked flash;
+  @tracked failure;
 
   get post() {
     return this.args.model.post;
@@ -105,19 +105,27 @@ export default class NpnAwardModal extends Component {
     }
 
     this.saving = true;
-    this.flash = null;
+    this.failure = null;
 
     try {
-      await toggleAward(this.post, award.id, this.appEvents);
-      this.args.closeModal();
+      const { current_user_reaction } = await toggleAward(
+        this.post,
+        award.id,
+        this.appEvents
+      );
+      // The member may have closed it while the forum took its time. Another
+      // window could be open by now.
+      if (!this.isDestroying) {
+        this.args.closeModal();
+      }
       // For a member who has the page read aloud: the window just went away.
       this.a11y.announce(
         i18n(
-          `npn_critique_engagement.awards.${award.given ? "taken_back" : "saved"}`
+          `npn_critique_engagement.awards.${current_user_reaction?.id === award.id ? "saved" : "taken_back"}`
         )
       );
     } catch (error) {
-      this.flash = extractError(error);
+      this.failure = new AwardFailure(error, this.post);
     } finally {
       this.saving = false;
     }
@@ -127,7 +135,7 @@ export default class NpnAwardModal extends Component {
     <DModal
       @closeModal={{@closeModal}}
       @title={{i18n "npn_critique_engagement.awards.modal.title"}}
-      @flash={{this.flash}}
+      @flash={{this.failure.message}}
       class="npn-award-modal"
     >
       <:body>

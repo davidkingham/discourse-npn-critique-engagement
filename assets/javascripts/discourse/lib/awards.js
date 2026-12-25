@@ -1,4 +1,5 @@
 import { ajax } from "discourse/lib/ajax";
+import { extractError } from "discourse/lib/ajax-error";
 import I18n, { i18n } from "discourse-i18n";
 
 // Awards are ordinary discourse-reactions reactions that this plugin treats
@@ -135,24 +136,99 @@ export function awardReplacesReaction(post, awardIds) {
   return !!current && !awardIds.includes(current.id);
 }
 
+// How long a press waits for the forum. A slow answer isn't lost by this: the
+// forum is asked what became of the award.
+const PATIENCE_MS = 20000;
+
+// The last press on each post that the forum hasn't confirmed: { awardId, give }.
+const unconfirmed = new WeakMap();
+
+// ajax() that fails when no answer comes. On its own it never settles when the
+// connection drops, and it waits for as long as a silent one stays open.
+function answerTo(url, options) {
+  const request = ajax(url, { ...options, ignoreUnsent: false });
+
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      request.abort();
+      reject({ jqXHR: { readyState: 0 } });
+    }, PATIENCE_MS);
+    request.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
+// The connection dropped or fell silent, or a server in front of the forum gave
+// up on it, as with "504 Gateway Timeout".
+function isUnanswered({ jqXHR }) {
+  return (
+    jqXHR?.readyState === 0 ||
+    (jqXHR?.status >= 502 && jqXHR.status !== 503 && !jqXHR.responseJSON)
+  );
+}
+
+function showReactions(post, state) {
+  post.reactions = state.reactions ?? [];
+  post.current_user_reaction = state.current_user_reaction ?? null;
+  post.current_user_used_main_reaction =
+    !!state.current_user_used_main_reaction;
+  post.reaction_users_count = state.reaction_users_count ?? 0;
+}
+
 // Gives the award, or takes it back if the viewer already gave that one.
 //
-// The toggle endpoint returns the post freshly serialized. Copying the four
+// Both endpoints return the post freshly serialized. Copying the four
 // reaction fields back is what keeps the reactions button, the reaction
 // list under the post, the award button and the composer prompt in sync
 // without a reload — discourse-reactions marks all four as tracked post
 // properties.
+//
+// The request is a toggle, so sending it twice undoes it. When no answer comes,
+// the award may be there all the same: the forum is asked what it has, and
+// asked again before the next press sends anything. If the unconfirmed press
+// gave an award, that one gives it too, even if it has turned up on the post
+// since.
 export async function toggleAward(post, awardId, appEvents) {
-  const result = await ajax(
-    `/discourse-reactions/posts/${post.id}/custom-reactions/${awardId}/toggle.json`,
-    { type: "PUT" }
-  );
+  const earlier = unconfirmed.get(post);
+  const give =
+    (earlier?.awardId === awardId && earlier.give) ||
+    post.current_user_reaction?.id !== awardId;
+  const isDone = (state) =>
+    (state.current_user_reaction?.id === awardId) === give;
+  const look = () => answerTo(`/posts/${post.id}.json`);
+  const toggle = () =>
+    answerTo(
+      `/discourse-reactions/posts/${post.id}/custom-reactions/${awardId}/toggle.json`,
+      { type: "PUT" }
+    );
 
-  post.reactions = result.reactions ?? [];
-  post.current_user_reaction = result.current_user_reaction ?? null;
-  post.current_user_used_main_reaction =
-    !!result.current_user_used_main_reaction;
-  post.reaction_users_count = result.reaction_users_count ?? 0;
+  unconfirmed.set(post, { awardId, give });
+
+  let result;
+  try {
+    result = earlier && (await look());
+    if (!result || !isDone(result)) {
+      result = await toggle();
+      if (earlier && !isDone(result)) {
+        // The earlier press got there just before this one, which undid it.
+        result = await toggle();
+      }
+    }
+  } catch (error) {
+    if (!isUnanswered(error)) {
+      throw error;
+    }
+    const state = await look().catch(() => null);
+    // Out of reach now, but the page may have heard of the award meanwhile.
+    result = state ?? post;
+    showReactions(post, result);
+    if (!isDone(result)) {
+      const outcome = give ? "saved" : "taken_back";
+      throw noAnswer(state ? `not_${outcome}` : `maybe_not_${outcome}`);
+    }
+  }
+
+  unconfirmed.delete(post);
+  showReactions(post, result);
 
   appEvents.trigger("discourse-reactions:reaction-toggled", {
     post: result,
@@ -160,6 +236,28 @@ export async function toggleAward(post, awardId, appEvents) {
   });
 
   return result;
+}
+
+function noAnswer(key) {
+  const message = i18n(`npn_critique_engagement.awards.no_answer.${key}`);
+  return { jqXHR: { responseJSON: { message } } };
+}
+
+// Why an award couldn't be changed, for as long as that is news. After a lost
+// answer the award can still turn up on the post, and "try again" would then
+// stand beside an award that is there.
+export class AwardFailure {
+  constructor(error, post) {
+    this.text = extractError(error);
+    this.post = post;
+    this.reactionId = post.current_user_reaction?.id;
+  }
+
+  get message() {
+    return this.post.current_user_reaction?.id === this.reactionId
+      ? this.text
+      : null;
+  }
 }
 
 // How much a reply actually says, in characters, once quoted text is taken

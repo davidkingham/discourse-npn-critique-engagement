@@ -6,6 +6,7 @@ import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
 import { i18n } from "discourse-i18n";
 import NpnReworkPrompt from "discourse/plugins/discourse-npn-critique-engagement/discourse/components/npn-rework-prompt";
+import loseConnection from "../helpers/lose-connection";
 
 const TOPIC_ID = 9001;
 const VIEWER_ID = 12;
@@ -159,6 +160,25 @@ module(
       assert
         .dom("[data-post-id='4']")
         .doesNotHaveClass("--given", "another critic can still be thanked");
+    });
+
+    test("a lost connection is told, and the names can be pressed again", async function (assert) {
+      const topic = reworkedTopic([post({ id: 2 })]);
+      pretender.put(
+        "/discourse-reactions/posts/2/custom-reactions/award-helped-my-work/toggle.json",
+        loseConnection
+      );
+      pretender.get("/posts/2.json", () =>
+        response({ reactions: [], current_user_reaction: null })
+      );
+
+      await render(<template><NpnReworkPrompt @topic={{topic}} /></template>);
+      await click("[data-post-id='2']");
+
+      assert
+        .dom(".npn-rework-prompt [role='alert']")
+        .hasText(i18n("npn_critique_engagement.awards.no_answer.not_saved"));
+      assert.dom("[data-post-id='2']").doesNotHaveClass("disabled");
     });
 
     test("'Not now' hides it and keeps it hidden for that topic", async function (assert) {
