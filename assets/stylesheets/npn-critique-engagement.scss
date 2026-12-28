@@ -1,3 +1,5 @@
+@use "lib/viewport";
+
 // The award rosettes are the community's honors — display them larger than
 // ordinary reactions (heart, etc.) in the list under a post so a given award
 // reads as the badge it is. The rosette emojis are recognizable by their
@@ -2131,6 +2133,175 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
 
   &__vote {
     font-size: var(--font-down-1);
+    color: var(--primary-high);
+  }
+}
+
+// --- Editors' Picks gallery -------------------------------------------------
+.npn-editors-picks-gallery {
+  &__title {
+    margin-block-end: 0.25em;
+  }
+
+  &__description,
+  &__intro {
+    max-inline-size: 45em;
+    color: var(--primary-high);
+  }
+
+  &__years {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    margin-block: 1em 1.5em;
+  }
+
+  &__categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 1.25em;
+    padding-block: 0.75em;
+    border-block: 1px solid var(--primary-low);
+  }
+
+  &__category {
+    margin-block: 3em;
+  }
+
+  &__category,
+  &__recognition {
+    scroll-margin-block-start: calc(var(--header-offset) + 1em);
+  }
+
+  &__category-title {
+    margin-block-end: 0.75em;
+    font-size: var(--font-up-4);
+  }
+
+  &__winners {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5em 1.5em;
+    align-items: end;
+
+    @include viewport.until(sm) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__recognition {
+    margin-block-end: 2em;
+    padding: 1.5em;
+    border: 1px solid var(--primary-low);
+    border-radius: var(--d-border-radius);
+
+    > p {
+      max-inline-size: 45em;
+    }
+  }
+
+  &__recognition-name {
+    font-size: var(--font-up-2);
+  }
+
+  &__recognition-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9em, 1fr));
+    gap: 1.5em 1em;
+    align-items: end;
+    margin-block: 1.5em;
+
+    figure {
+      margin: 0;
+    }
+
+    figcaption {
+      margin-block-start: 0.5em;
+      color: var(--primary-high);
+    }
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75em;
+    padding-block: 1.5em 3em;
+    border-block-start: 1px solid var(--primary-low);
+  }
+}
+
+.npn-gallery-image {
+  display: block;
+
+  img {
+    display: block;
+    inline-size: auto;
+    max-inline-size: 100%;
+    block-size: auto;
+    max-block-size: 85vh;
+    margin-inline: auto;
+  }
+}
+
+.npn-editors-picks-winner {
+  margin: 0;
+
+  &.--first-place {
+    grid-column: 1 / -1;
+  }
+
+  &__caption {
+    display: flex;
+    flex-direction: column;
+    margin-block-start: 0.75em;
+    text-align: center;
+  }
+
+  &__place,
+  &__theme {
+    color: var(--primary-medium);
+    font-size: var(--font-down-1);
+  }
+
+  &__title {
+    font-size: var(--font-up-1);
+    font-weight: bold;
+
+    a {
+      color: var(--primary);
+    }
+
+    .--first-place & {
+      font-size: var(--font-up-2);
+    }
+  }
+
+  &__note {
+    padding: 3em 1.5em;
+    margin: 0;
+    background: var(--primary-very-low);
+    color: var(--primary-medium);
+    text-align: center;
+  }
+}
+
+.npn-editors-picks-banner {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  margin-block-end: 1em;
+  padding: 0.75em 1em;
+  background: var(--tertiary-very-low);
+  border-radius: var(--d-border-radius);
+}
+
+.npn-year-end-gallery-form {
+  margin-block-end: 2em;
+  padding: 1.5em;
+  border: 1px solid var(--primary-low);
+  border-radius: var(--d-border-radius);
+
+  &__status {
     color: var(--primary-high);
   }
 }

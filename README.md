@@ -203,6 +203,22 @@ engagement standing beside them.
   shows as a judged empty slot, distinct from a slot nobody got to, resets
   with the pick week like picks, and is superseded by an actual pick.
 
+### Editors' Picks gallery (`/editors-picks`)
+
+Every year's winners in one public place, newest year first, with each year
+at its own address (`/editors-picks/2025`).
+
+- **2018 to 2025** ship with the plugin in
+  `config/editors_picks_archive.json`, collected from the old announcements.
+- **2026 onwards** comes from the places set on the year-end overview. Only
+  admins can open a year until they publish it from that page. Changing a
+  place on a published year updates its page.
+- Each winner links to the original critique when the viewer can open it.
+  Visitors don't see photographs by members who keep their topics for
+  members only.
+- The year's announcement topic, set on the overview, gets a link to its page
+  above the first post.
+
 ### Outreach (`/moderate/outreach`)
 
 Two queues with opposite valences: priority-outreach members (posting far

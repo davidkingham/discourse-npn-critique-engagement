@@ -1,6 +1,6 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { fn, hash } from "@ember/helper";
+import { array, fn, hash } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { LinkTo } from "@ember/routing";
@@ -10,6 +10,7 @@ import { popupAjaxError } from "discourse/lib/ajax-error";
 import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
+import NpnYearEndGalleryForm from "./npn-year-end-gallery-form";
 
 const PLACES = [1, 2, 3];
 
@@ -152,6 +153,16 @@ export default class NpnYearEndOverview extends Component {
           />
         </div>
       </header>
+
+      {{#if @model.gallery}}
+        {{#each (array @model) key="year" as |model|}}
+          <NpnYearEndGalleryForm
+            @gallery={{model.gallery}}
+            @placedCount={{this.placedCount}}
+            @year={{model.year}}
+          />
+        {{/each}}
+      {{/if}}
 
       {{#each this.categories as |cat|}}
         <section class="npn-year-end-overview__category">

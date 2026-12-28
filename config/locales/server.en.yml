@@ -141,12 +141,25 @@ en:
     editors_picks:
       already_picked: "This topic is already an editors' pick."
       not_picked: "This topic isn't an editors' pick."
+    editors_picks_gallery:
+      title: "%{year} Editors' Picks"
+      meta_description: "The photographs our moderators chose as the best of %{year} on Nature Photographers Network, from the weekly Editors' Picks."
+      caption: "“%{title}” by %{photographer}"
+      former_member: "a former member"
+      places:
+        "1": "First Place"
+        "2": "Second Place"
+        "3": "Third Place"
     year_end:
       too_many: "The top list holds %{count} picks. Take one out first."
       one_award: "@%{username} already has an award in %{category}. Members can only win in one category, so clear that one first."
+      topic_not_found: "That topic wasn't found. Paste the address of the topic members should comment on."
+      no_winners: "No places are set for this year. Set First, Second, and Third first."
       winners_title: "%{year} Yearly Editors' Picks"
       winners_intro: |-
         Hey NPN Community,
+
+        [See all the winners in the gallery](%{url})
 
         WRITE YOUR INTRO HERE. Thank the members and the @moderators, and mention anyone you want to recognize.
 

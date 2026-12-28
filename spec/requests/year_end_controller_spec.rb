@@ -496,5 +496,78 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       get "/moderate/year-end/winners.json", params: { year: year }
       expect(response.parsed_body["raw"]).to include(upload.reload.short_url)
     end
+
+    describe "the gallery page" do
+      def place(topic, position)
+        put "/moderate/year-end/place.json",
+            params: {
+              year: year,
+              category: "avian",
+              topic_id: topic.id,
+              place: position,
+            }
+        expect(response.status).to eq(200)
+      end
+
+      def published_titles
+        get "/editors-picks/#{year}.json"
+        response.parsed_body["categories"].flat_map do |category|
+          category["winners"].map { |winner| winner["title"] }
+        end
+      end
+
+      it "is admin-only" do
+        sign_in(moderator)
+        put "/moderate/year-end/gallery.json", params: { year: year, publish: true }
+        expect(response.status).to eq(403)
+        delete "/moderate/year-end/gallery.json", params: { year: year }
+        expect(response.status).to eq(403)
+      end
+
+      it "saves a draft, publishes, follows place changes, and unpublishes" do
+        announcement = Fabricate(:topic)
+        sign_in(admin)
+        place(bird, 1)
+
+        put "/moderate/year-end/gallery.json",
+            params: {
+              year: year,
+              intro: "Hello",
+              topic_url: announcement.url,
+            }
+        expect(response.status).to eq(200)
+        expect(response.parsed_body).to eq(
+          "published_at" => nil,
+          "topic_url" => announcement.url,
+          "intro" => "Hello",
+        )
+
+        put "/moderate/year-end/gallery.json", params: { year: year, publish: true }
+        expect(response.parsed_body["published_at"]).to be_present
+        expect(published_titles).to eq([bird.title])
+
+        place(bird_two, 1)
+        expect(published_titles).to eq([bird_two.title])
+
+        delete "/moderate/year-end/gallery.json", params: { year: year }
+        expect(response.parsed_body["published_at"]).to eq(nil)
+        sign_in(member)
+        get "/editors-picks/#{year}.json"
+        expect(response.status).to eq(404)
+      end
+
+      it "won't publish without winners, link an unknown topic, or change an archived year" do
+        sign_in(admin)
+
+        put "/moderate/year-end/gallery.json", params: { year: year, publish: true }
+        expect(response.status).to eq(422)
+
+        put "/moderate/year-end/gallery.json", params: { year: year, topic_url: "/t/nope/99999999" }
+        expect(response.status).to eq(422)
+
+        put "/moderate/year-end/gallery.json", params: { year: 2025 }
+        expect(response.status).to eq(400)
+      end
+    end
   end
 end

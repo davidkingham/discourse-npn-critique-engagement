@@ -64,6 +64,19 @@ describe "NPN critique engagement | every page opens" do
     end
   end
 
+  context "for a visitor" do
+    it "opens the Editors' Picks gallery and moves between years" do
+      visit "/editors-picks"
+      expect(page).to have_css(".npn-editors-picks-gallery__title", text: "2025")
+      expect(page).to have_css(".npn-editors-picks-winner", count: 27)
+
+      click_link "2019"
+      expect(page).to have_css(".npn-editors-picks-gallery__title", text: "2019")
+      expect(page).to have_current_path("/editors-picks/2019")
+      expect(page).to have_css(".npn-editors-picks-winner", count: 21)
+    end
+  end
+
   context "for staff" do
     before { sign_in(admin) }
 
@@ -99,6 +112,26 @@ describe "NPN critique engagement | every page opens" do
 
       visit "/moderate/year-end/overview"
       expect(page).to have_css(".npn-year-end-overview__category")
+    end
+
+    it "previews and publishes a year's gallery page" do
+      DiscourseNpnCritiqueEngagement::YearEndPlace.create!(
+        year: 2026,
+        category: "landscape",
+        topic: topic,
+        user: admin,
+        place: 1,
+      )
+
+      visit "/editors-picks/2026"
+      expect(page).to have_css(".npn-editors-picks-gallery__draft")
+      expect(page).to have_css(".npn-editors-picks-winner__title", text: topic.title)
+
+      visit "/moderate/year-end/overview?year=2026"
+      find(".npn-year-end-gallery-form__publish").click
+      find(".dialog-footer .btn-primary").click
+      expect(page).to have_no_css(".npn-year-end-gallery-form__publish")
+      expect(DiscourseNpnCritiqueEngagement::YearEndGallery.published.pluck(:year)).to eq([2026])
     end
 
     it "opens the health tab in the plugin's admin settings" do
