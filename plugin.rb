@@ -64,6 +64,7 @@ after_initialize do
   require_relative "lib/discourse_npn_critique_engagement/year_end"
   require_relative "lib/discourse_npn_critique_engagement/editors_picks_gallery"
   require_relative "lib/discourse_npn_critique_engagement/reworks"
+  require_relative "lib/discourse_npn_critique_engagement/topics_controller_extension"
   require_relative "lib/discourse_npn_critique_engagement/monthly_recognition"
   require_relative "app/models/discourse_npn_critique_engagement/score"
   require_relative "app/models/discourse_npn_critique_engagement/monthly_snapshot"
@@ -302,6 +303,7 @@ after_initialize do
 
   reloadable_patch do
     TopicQuery.prepend(DiscourseNpnCritiqueEngagement::TopicQueryExtension)
+    TopicsController.prepend(DiscourseNpnCritiqueEngagement::TopicsControllerExtension)
     # Both the controller (crawler/SEO checks) and the helper (the homepage
     # meta tag the client routes on) define #current_homepage; override both so
     # the feed can outrank a member's homepage preference.

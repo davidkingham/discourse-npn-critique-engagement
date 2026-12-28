@@ -205,9 +205,15 @@ engagement standing beside them.
 
 ### Editors' Picks gallery (`/editors-picks`)
 
-Every year's winners in one public place, newest year first, with each year
-at its own address (`/editors-picks/2025`).
+The latest weekly pick in each category, with links to all of that category's
+picks, then every year's winners. Each year has its own address
+(`/editors-picks/2025`).
 
+- **Categories** on the front page come from `npn_fair_feed_pick_genres`.
+- **Links** to the selection criteria and the older archive come from
+  `npn_editors_picks_criteria_url` and `npn_editors_picks_archive_url`.
+- **The old Editors' Picks topic** sends people here once its number is in
+  `npn_editors_picks_replaced_topic_id`. Setting it to 0 opens the topic again.
 - **2018 to 2025** ship with the plugin in
   `config/editors_picks_archive.json`, collected from the old announcements.
 - **2026 onwards** comes from the places set on the year-end overview. Only

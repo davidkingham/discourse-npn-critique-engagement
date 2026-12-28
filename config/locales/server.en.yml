@@ -29,6 +29,9 @@ en:
     npn_year_end_filter_by_picker: "Leave a pick off a category's list when another category's moderator made it (someone in another category's group and not this one's), so overlapping tags don't put it in front of two sets of moderators. Picks by admins, by former moderators, or with no record of who made them stay, and categories with no group take every pick."
     npn_year_end_top_count: "How many picks each moderator ranks on their year-end shortlist for a category."
     npn_year_end_one_award_exempt: "Year-end award category keys that don't count toward the one-award-per-member rule (for example black-and-white). A member can place in these and in one other category."
+    npn_editors_picks_criteria_url: "Where the Editors' Picks page links for how images are chosen. Leave empty for no link."
+    npn_editors_picks_archive_url: "Where the Editors' Picks page links for picks from before 2018. Leave empty for no link."
+    npn_editors_picks_replaced_topic_id: "The number of the topic the Editors' Picks page replaces. Anyone opening that topic goes to /editors-picks instead. Set to 0 to open the topic again."
     npn_critique_accumulate_genres: "Genres judged on an accumulate-and-judge cadence instead of weekly: the pick board shows entries since the genre's last pick rather than a weekly open slot. For genres too quiet to fill a slot every week."
     npn_critique_accumulate_min_entries: "How many entries make an accumulate genre's pool worth judging. At this count the pick board flags the genre ready."
     npn_fair_feed_enabled: "Replace the homepage with the composed feed: editors' picks, work waiting for a first critique, new-member intros, reserved conversation slots, and photographers you haven't met."
@@ -144,6 +147,10 @@ en:
     editors_picks_gallery:
       title: "%{year} Editors' Picks"
       meta_description: "The photographs our moderators chose as the best of %{year} on Nature Photographers Network, from the weekly Editors' Picks."
+      overview_title: "Editors' Picks"
+      overview_meta_description: "The nature photographs our moderators pick each week on Nature Photographers Network, and the yearly winners back to 2018."
+      latest: "Latest picks"
+      yearly: "Yearly Editors' Picks"
       caption: "“%{title}” by %{photographer}"
       former_member: "a former member"
       places:

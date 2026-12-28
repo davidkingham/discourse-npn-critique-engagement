@@ -1,5 +1,5 @@
-import NpnEditorsPicksGallery from "../../components/npn-editors-picks-gallery";
+import NpnEditorsPicksOverview from "../../components/npn-editors-picks-overview";
 
 export default <template>
-  <NpnEditorsPicksGallery @model={{@controller.model}} />
+  <NpnEditorsPicksOverview @model={{@controller.model}} />
 </template>

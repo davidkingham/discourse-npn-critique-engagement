@@ -5,14 +5,12 @@ import { i18n } from "discourse-i18n";
 
 export default class NpnEditorsPicksIndexRoute extends DiscourseRoute {
   model() {
-    return PreloadStore.getAndRemove("npn_editors_picks", () =>
+    return PreloadStore.getAndRemove("npn_editors_picks_overview", () =>
       ajax("/editors-picks.json")
     );
   }
 
   titleToken() {
-    return i18n("npn_critique_engagement.editors_picks_gallery.title", {
-      year: this.currentModel?.year,
-    });
+    return i18n("npn_critique_engagement.editors_picks_gallery.overview_title");
   }
 }

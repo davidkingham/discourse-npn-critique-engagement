@@ -57,28 +57,120 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
   end
 
   describe "GET /editors-picks" do
-    it "opens on the newest published year for visitors" do
-      get "/editors-picks.json"
-      expect(response.status).to eq(200)
-      expect(response.parsed_body["year"]).to eq(2025)
-      expect(response.parsed_body["years"]).to eq((2018..2025).to_a.reverse)
-
-      publish
-      get "/editors-picks.json"
-      expect(response.parsed_body["year"]).to eq(year)
-      expect(response.parsed_body["years"].first).to eq(year)
+    def overview_category(label)
+      response.parsed_body["categories"].find { |entry| entry["label"] == label }
     end
 
-    it "gives search engines and link previews the winners" do
+    it "shows each category's latest pick and links to all of its picks" do
+      older =
+        Fabricate(
+          :topic,
+          category: category,
+          tags: [pick_tag, birds_tag],
+          image_upload: Fabricate(:image_upload),
+          created_at: topic.created_at - 1.month,
+        )
+      Fabricate(
+        :topic,
+        category: category,
+        tags: [birds_tag],
+        image_upload: Fabricate(:image_upload),
+        created_at: topic.created_at + 1.day,
+      )
+
+      get "/editors-picks.json"
+
+      expect(response.status).to eq(200)
+      birds = overview_category("Birds")
+      expect(birds["pick"]).to include(
+        "title" => topic.title,
+        "photographer" => photographer.name,
+        "url" => topic.relative_url,
+      )
+      expect(birds["pick"]["image"]["width"]).to eq(2000)
+      expect(birds["url"]).to eq(
+        "/filter?q=category%3A#{category.slug}%20tag%3Abirds%2Beditors-pick%20order%3Acreated",
+      )
+      expect(overview_category("Landscape")["pick"]).to eq(nil)
+
+      topic.trash!
+      get "/editors-picks.json"
+      expect(overview_category("Birds")["pick"]["title"]).to eq(older.title)
+    end
+
+    it "keeps picks the viewer can't open off the page" do
+      topic.update!(category: Fabricate(:private_category, group: Fabricate(:group)))
+      SiteSetting.npn_critique_category = topic.category_id.to_s
+
+      get "/editors-picks.json"
+      expect(overview_category("Birds")["pick"]).to eq(nil)
+
+      sign_in(admin)
+      get "/editors-picks.json"
+      expect(overview_category("Birds")["pick"]["title"]).to eq(topic.title)
+    end
+
+    it "shows visitors the next pick when a member keeps theirs for members" do
+      UserCustomField.create!(user: photographer, name: "npn_hide_from_visitors", value: "true")
+
+      get "/editors-picks.json"
+      expect(overview_category("Birds")["pick"]).to eq(nil)
+
+      sign_in(moderator)
+      get "/editors-picks.json"
+      expect(overview_category("Birds")["pick"]["title"]).to eq(topic.title)
+    end
+
+    it "lists the published years, and unpublished ones for admins" do
+      get "/editors-picks.json"
+      expect(response.parsed_body["years"].map { |entry| entry["year"] }).to eq(
+        (2018..2025).to_a.reverse,
+      )
+
+      sign_in(admin)
+      get "/editors-picks.json"
+      expect(response.parsed_body["years"].first).to include("year" => year, "draft" => true)
+      expect(response.parsed_body["years"].first["cover"]["width"]).to eq(2000)
+
       publish
+      sign_out
+      get "/editors-picks.json"
+      expect(response.parsed_body["years"].first).to include("year" => year, "draft" => false)
+    end
+
+    it "gives search engines the picks and the years" do
       get "/editors-picks", headers: { "HTTP_USER_AGENT" => "Googlebot/2.1" }
 
       expect(response.status).to eq(200)
-      expect(response.body).to include("#{topic.title}” by #{photographer.name}")
-      expect(response.body).to include(upload.url)
+      expect(response.body).to include(topic.title, upload.url, "/editors-picks/2025")
       expect(response.body).to include(
-        "rel=\"canonical\" href=\"#{Discourse.base_url}/editors-picks/#{year}\"",
+        "rel=\"canonical\" href=\"#{Discourse.base_url}/editors-picks\"",
       )
+    end
+  end
+
+  describe "the topic the page replaces" do
+    before { SiteSetting.npn_editors_picks_replaced_topic_id = announcement.id }
+
+    it "goes to the page from every address the topic has" do
+      [
+        announcement.relative_url,
+        "#{announcement.relative_url}/1",
+        "/t/#{announcement.id}",
+      ].each do |address|
+        get address
+        expect(response.status).to eq(302)
+        expect(response).to redirect_to("/editors-picks")
+      end
+    end
+
+    it "leaves other topics, and the topic itself once the setting is cleared" do
+      get topic.relative_url
+      expect(response.status).to eq(200)
+
+      SiteSetting.npn_editors_picks_replaced_topic_id = 0
+      get announcement.relative_url
+      expect(response.status).to eq(200)
     end
   end
 
@@ -96,6 +188,18 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
       expect(response.status).to eq(200)
       expect(response.parsed_body["draft"]).to eq(true)
       expect(winner["title"]).to eq(topic.title)
+    end
+
+    it "gives search engines and link previews the winners" do
+      publish
+      get "/editors-picks/#{year}", headers: { "HTTP_USER_AGENT" => "Googlebot/2.1" }
+
+      expect(response.status).to eq(200)
+      expect(response.body).to include("#{topic.title}” by #{photographer.name}")
+      expect(response.body).to include(upload.url)
+      expect(response.body).to include(
+        "rel=\"canonical\" href=\"#{Discourse.base_url}/editors-picks/#{year}\"",
+      )
     end
 
     it "returns 404 for a year with no picks" do
