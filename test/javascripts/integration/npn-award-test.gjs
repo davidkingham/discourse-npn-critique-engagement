@@ -358,10 +358,15 @@ module(
       pretender.get("/posts/42.json", () => given);
       await click(award);
       assert.verifySteps(["closed"]);
+      // Newer Discourse versions also announce the message above, assertively.
+      const lost = i18n("npn_critique_engagement.awards.no_answer.not_saved");
       assert.deepEqual(
         this.owner
           .lookup("service:a11y")
-          .announcementHistory.map(({ text }) => text),
+          .announcementHistory.filter(
+            ({ text, type }) => text !== lost || type !== "assertive"
+          )
+          .map(({ text }) => text),
         [i18n("npn_critique_engagement.awards.saved")]
       );
     });
