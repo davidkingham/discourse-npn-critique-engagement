@@ -294,12 +294,17 @@ module DiscourseNpnCritiqueEngagement
           place: entry["place"],
           title: entry["title"],
           photographer: former ? nil : entry["photographer"],
-          username: former ? nil : user&.username,
+          username: former ? nil : linked_username(user),
           url: members_only ? nil : visible_topic_url(entry["topic_id"]),
           challenge_title: challenge_titles[entry["topic_id"]],
           members_only: members_only,
           image: former || members_only ? nil : image_json(entry),
         }
+      end
+
+      # Without it the page shows a name that isn't a link.
+      def linked_username(user)
+        user.username if guardian.can_see_profile?(user)
       end
 
       def recognition_json
@@ -312,7 +317,7 @@ module DiscourseNpnCritiqueEngagement
         {
           heading: recognition["heading"],
           photographer: recognition["photographer"],
-          username: user&.username,
+          username: linked_username(user),
           text: recognition["text"],
           images:
             (recognition["images"] || []).map do |entry|

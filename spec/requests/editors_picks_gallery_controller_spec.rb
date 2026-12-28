@@ -216,6 +216,8 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
     end
 
     it "shows a published year's winners with resized images and the topic to comment on" do
+      SiteSetting.hide_user_profiles_from_public = false
+      photographer.user_stat.update!(post_count: 1)
       Fabricate(:optimized_image, upload: upload, width: 800, height: 400)
       Fabricate(:optimized_image, upload: upload, width: 500, height: 500)
       Fabricate(:optimized_image, upload: upload, width: 1600, height: 800)
@@ -270,6 +272,18 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
 
       get "/editors-picks/#{year}.json"
       expect(winner["image"]["src"]).to end_with(upload.url)
+    end
+
+    it "links to profiles only for people who can open them" do
+      SiteSetting.hide_user_profiles_from_public = true
+      publish
+
+      get "/editors-picks/#{year}.json"
+      expect(winner).to include("photographer" => photographer.name, "username" => nil)
+
+      sign_in(moderator)
+      get "/editors-picks/#{year}.json"
+      expect(winner["username"]).to eq(photographer.username)
     end
 
     it "keeps the published titles when a topic is renamed" do
