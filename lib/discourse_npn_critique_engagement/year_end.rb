@@ -120,6 +120,7 @@ module DiscourseNpnCritiqueEngagement
       admin_ids = filter ? ::User.where(admin: true).pluck(:id).to_set : Set.new
       members_by_group = filter ? group_members(categories.map(&:group_name)) : {}
       category_moderator_ids = members_by_group.values.reduce(Set.new, :|)
+      moderated = moderated_categories(categories, members_by_group)
 
       cats.to_h do |cat|
         members = members_by_group[cat.group_name]
@@ -128,7 +129,9 @@ module DiscourseNpnCritiqueEngagement
           topics.select do |topic|
             tag_names = topic.tags.map(&:name)
             next false if !cat.matches?(tag_names)
-            if other_category_pick?(picked_by[topic.id], members, category_moderator_ids, admin_ids)
+            picker_id = picked_by[topic.id]
+            if other_category_pick?(picker_id, members, category_moderator_ids, admin_ids) &&
+                 Array(moderated[picker_id]).any? { |own| own.matches?(tag_names) }
               next false
             end
 
@@ -145,11 +148,19 @@ module DiscourseNpnCritiqueEngagement
     # this category's moderators, by admins, by people who moderate no
     # category now (former moderators), or with no record of who made them
     # stay. Categories with no moderator group (Black and White) take every
-    # pick.
+    # pick. picks_by_category only drops it when it also fits one of the
+    # picker's own categories, so no pick ends up on nobody's list.
     def other_category_pick?(picker_id, members, category_moderator_ids, admin_ids)
       return false if members.nil? || picker_id.nil?
       return false if members.include?(picker_id) || admin_ids.include?(picker_id)
       category_moderator_ids.include?(picker_id)
+    end
+
+    # {user id => [AwardCategory]} for the categories each moderator covers.
+    def moderated_categories(cats, members_by_group)
+      cats.each_with_object({}) do |cat, result|
+        Array(members_by_group[cat.group_name]).each { |id| (result[id] ||= []) << cat }
+      end
     end
 
     # {group name => Set of user ids} for the groups that exist and have

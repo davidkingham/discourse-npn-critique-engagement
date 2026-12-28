@@ -111,19 +111,26 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
 
       by_landscape_mod = pick_topic(photographer, [landscape_tag], genre: "landscape")
       by_bird_mod =
-        pick_topic(photographer, [landscape_tag], genre: "landscape", picker: other_moderator)
+        pick_topic(
+          photographer,
+          [landscape_tag, birds_tag],
+          genre: "landscape",
+          picker: other_moderator,
+        )
+      only_fits_here =
+        pick_topic(other_photographer, [landscape_tag], genre: "landscape", picker: other_moderator)
       by_admin = pick_topic(photographer, [landscape_tag], genre: "landscape", picker: admin)
       by_former =
         pick_topic(photographer, [landscape_tag], genre: "landscape", picker: former_moderator)
       unknown = pick_topic(photographer, [landscape_tag])
 
-      tagged_by_bird_mod = pick_topic(other_photographer, [landscape_tag])
+      tagged_by_bird_mod = pick_topic(other_photographer, [landscape_tag, birds_tag])
       PostRevision.create!(
         user: other_moderator,
         post: tagged_by_bird_mod.first_post,
         number: 2,
         modifications: {
-          "tags" => [%w[landscape], %w[editors-pick landscape]],
+          "tags" => [%w[birds landscape], %w[birds editors-pick landscape]],
         },
       )
 
@@ -133,6 +140,7 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
         by_admin.id,
         by_former.id,
         unknown.id,
+        only_fits_here.id,
       )
 
       SiteSetting.npn_year_end_filter_by_picker = false
