@@ -74,8 +74,51 @@ export default class NpnEditorsPicksGallery extends Component {
         />
       {{/if}}
 
+      {{#if @model.categories.length}}
+        <nav
+          class="npn-editors-picks-gallery__categories"
+          aria-label={{i18n
+            "npn_critique_engagement.editors_picks_gallery.categories"
+          }}
+        >
+          {{#each @model.categories as |category|}}
+            <a href={{concat "#" category.id}}>{{category.label}}</a>
+          {{/each}}
+          {{#if @model.recognition}}
+            <a href="#recognition">{{@model.recognition.heading}}</a>
+          {{/if}}
+        </nav>
+      {{else}}
+        <p>{{i18n
+            "npn_critique_engagement.editors_picks_gallery.no_winners"
+          }}</p>
+      {{/if}}
+
+      {{#each @model.categories as |category|}}
+        <section id={{category.id}} class="npn-editors-picks-gallery__category">
+          <h2 class="npn-editors-picks-gallery__category-title">
+            {{category.label}}
+          </h2>
+          <div class="npn-editors-picks-gallery__winners">
+            {{#each category.winners as |winner index|}}
+              <NpnEditorsPicksWinner
+                @eager={{if
+                  (eq category.id this.firstCategoryId)
+                  (eq index 0)
+                  false
+                }}
+                @winner={{winner}}
+              />
+            {{/each}}
+          </div>
+        </section>
+      {{/each}}
+
       {{#if @model.recognition}}
-        <section class="npn-editors-picks-gallery__recognition">
+        <section
+          id="recognition"
+          class="npn-editors-picks-gallery__recognition"
+        >
           <h2>{{@model.recognition.heading}}</h2>
           <p class="npn-editors-picks-gallery__recognition-name">
             {{#if @model.recognition.username}}
@@ -117,43 +160,6 @@ export default class NpnEditorsPicksGallery extends Component {
           {{/if}}
         </section>
       {{/if}}
-
-      {{#if @model.categories.length}}
-        <nav
-          class="npn-editors-picks-gallery__categories"
-          aria-label={{i18n
-            "npn_critique_engagement.editors_picks_gallery.categories"
-          }}
-        >
-          {{#each @model.categories as |category|}}
-            <a href={{concat "#" category.id}}>{{category.label}}</a>
-          {{/each}}
-        </nav>
-      {{else}}
-        <p>{{i18n
-            "npn_critique_engagement.editors_picks_gallery.no_winners"
-          }}</p>
-      {{/if}}
-
-      {{#each @model.categories as |category|}}
-        <section id={{category.id}} class="npn-editors-picks-gallery__category">
-          <h2 class="npn-editors-picks-gallery__category-title">
-            {{category.label}}
-          </h2>
-          <div class="npn-editors-picks-gallery__winners">
-            {{#each category.winners as |winner index|}}
-              <NpnEditorsPicksWinner
-                @eager={{if
-                  (eq category.id this.firstCategoryId)
-                  (eq index 0)
-                  false
-                }}
-                @winner={{winner}}
-              />
-            {{/each}}
-          </div>
-        </section>
-      {{/each}}
 
       <footer class="npn-editors-picks-gallery__footer">
         {{#if @model.topic_url}}

@@ -21,13 +21,6 @@
   <%= raw @gallery[:intro] %>
 <% end %>
 
-<% if (recognition = @gallery[:recognition]) %>
-  <h2><%= recognition[:heading] %>: <%= recognition[:photographer] %></h2>
-  <% recognition[:text].each do |paragraph| %>
-    <p><%= paragraph %></p>
-  <% end %>
-<% end %>
-
 <% @gallery[:categories].each do |category| %>
   <h2><%= category[:label] %></h2>
   <% category[:winners].each do |winner| %>
@@ -48,5 +41,12 @@
         <%= caption %>
       <% end %>
     </p>
+  <% end %>
+<% end %>
+
+<% if (recognition = @gallery[:recognition]) %>
+  <h2><%= recognition[:heading] %>: <%= recognition[:photographer] %></h2>
+  <% recognition[:text].each do |paragraph| %>
+    <p><%= paragraph %></p>
   <% end %>
 <% end %>

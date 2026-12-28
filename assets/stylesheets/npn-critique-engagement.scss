@@ -2164,6 +2164,10 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
 
   &__category {
     margin-block: 3em;
+  }
+
+  &__category,
+  &__recognition {
     scroll-margin-block-start: calc(var(--header-offset) + 1em);
   }
 
@@ -2200,8 +2204,8 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
 
   &__recognition-images {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14em), 1fr));
-    gap: 1.5em;
+    grid-template-columns: repeat(auto-fill, minmax(9em, 1fr));
+    gap: 1.5em 1em;
     align-items: end;
     margin-block: 1.5em;
 
