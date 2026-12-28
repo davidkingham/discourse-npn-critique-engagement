@@ -1,0 +1,2016 @@
+{
+  "years": [
+    {
+      "year": 2025,
+      "topic_id": 49226,
+      "categories": [
+        {
+          "label": "Abstract Nature",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Ripples and Lichen and Repost",
+              "photographer": "Dennis Plank",
+              "username": "Dennis_Plank",
+              "topic_id": 44558,
+              "image": "b9c5331fd5e15499d6c1800a8c031f9f0e03e816"
+            },
+            {
+              "place": 2,
+              "title": "In the Jungle",
+              "photographer": "Bonnie Lampley",
+              "username": "Bonnie_Lampley",
+              "topic_id": 45431,
+              "image": "91633acc141f3b3accc6f715796bb52ac5533d9c"
+            },
+            {
+              "place": 3,
+              "title": "Ephemeral Currents",
+              "photographer": "Ronja Linssen",
+              "username": "Ronja_Linssen",
+              "topic_id": 48196,
+              "image": "d95db7e81fa10b0222781c156a7814a5aa35e489"
+            }
+          ]
+        },
+        {
+          "label": "Avian",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Owl",
+              "photographer": "Don Peters",
+              "username": "Don_Peters",
+              "topic_id": 46646,
+              "image": "fdaa456d08e11247713edb3a61d962c680a594bb"
+            },
+            {
+              "place": 2,
+              "title": "Bushtit",
+              "photographer": "Allen Brooks",
+              "username": "Allen_Brooks",
+              "topic_id": 45532,
+              "image": "86226e184eadab78a2515484ed07413a8eef13cf"
+            },
+            {
+              "place": 3,
+              "title": "Female Western Bluebird with Praying Mantis",
+              "photographer": "Diane Miller",
+              "username": "Diane_Miller",
+              "topic_id": 47334,
+              "image": "e48900e872880b6bd33e01250b1cfe00bfc810f0"
+            }
+          ]
+        },
+        {
+          "label": "Flora",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Birch Constellation",
+              "photographer": "Dick Knudson",
+              "username": "Dick_Knudson",
+              "topic_id": 48935,
+              "image": "5baefbb9831f99e16e0baed580018af5feb1d3b0"
+            },
+            {
+              "place": 2,
+              "title": "Reflecting on a Clear Goal",
+              "photographer": "Patrick Krohn",
+              "username": "Patrick_Krohn",
+              "topic_id": 48128,
+              "image": "9928c3df2f3264ac2b0e7ba8cb11db6c5d597d17"
+            },
+            {
+              "place": 3,
+              "title": "Oregon Sunshine",
+              "photographer": "John Williams",
+              "username": "John_Williams",
+              "topic_id": 48317,
+              "image": "a46dd3fb1b6034533fe4dddd78de707e30090f6d"
+            }
+          ]
+        },
+        {
+          "label": "Landscape",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Heart of Darkness",
+              "photographer": "Igor Doncov",
+              "username": "Igor_Doncov",
+              "topic_id": 46311,
+              "image": "93969c95ebc8011c686d02243c9c317fc12b88c2"
+            },
+            {
+              "place": 2,
+              "title": "Angel Fish",
+              "photographer": "Ian Cameron",
+              "username": "Ian_Cameron",
+              "topic_id": 45097,
+              "image": "691f1df296894fd2878f4beb926295ec927b400e"
+            },
+            {
+              "place": 3,
+              "title": "Clef Notes or Caligraphy?",
+              "photographer": "Lon Overacker",
+              "username": "Lon_Overacker",
+              "topic_id": 47047,
+              "image": "868a24d13d5e729975047646950220b4ab9ccb16"
+            }
+          ]
+        },
+        {
+          "label": "Macro/Close-up",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Bees at the Bird Bath",
+              "photographer": "Glenys Passier",
+              "username": "Glenys_Passier",
+              "topic_id": 48786,
+              "image": "7ca5f0bea10802791325595e070f605f375f1c23"
+            },
+            {
+              "place": 2,
+              "title": "Never Let Me Go",
+              "photographer": "Mike Friel",
+              "username": "Mike_Friel",
+              "topic_id": 46555,
+              "image": "a19d516413cb1b7cb26e44620bd320379d3cde91"
+            },
+            {
+              "place": 3,
+              "title": "Eight Wings, One Insect",
+              "photographer": "Russ Carpenter",
+              "username": "Russ_Carpenter",
+              "topic_id": 48216,
+              "image": "c2bef515ab2c89328de2fec69a031eb8b06c891c"
+            }
+          ]
+        },
+        {
+          "label": "Nightscape & Astro",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Orion and The Shark",
+              "photographer": "Youssef Ismail",
+              "username": "Youssef_Ismail",
+              "topic_id": 45070,
+              "image": "807e25c81e7819955db192788950a48f5be4ae0e"
+            },
+            {
+              "place": 2,
+              "title": "Buena Vista",
+              "photographer": "Paul Holdorf",
+              "username": "Paul_Holdorf",
+              "topic_id": 47191,
+              "image": "ae363df59f800caecfe836dae642d06d4f42105c"
+            },
+            {
+              "place": 3,
+              "title": "Machete Ridge and Milky Way",
+              "photographer": "Paul Dileanis",
+              "username": "Paul_Dileanis",
+              "topic_id": 47405,
+              "image": "f6cd6d78333cef23c867510b3a9bb4f72834083c"
+            }
+          ]
+        },
+        {
+          "label": "Wildlife",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Lady of the night",
+              "photographer": "Ingrid Vekemans",
+              "username": "Ingrid_Vekemans",
+              "topic_id": 46932,
+              "image": "343dda3ea328f745dedb58712036803fb0dd2d25"
+            },
+            {
+              "place": 2,
+              "title": "Marine Iguana and Lava Lizard",
+              "photographer": "Max Waugh",
+              "username": "Max_Waugh",
+              "topic_id": 49036,
+              "image": "7f6434146c99d6445205925971038b351924c84a"
+            },
+            {
+              "place": 3,
+              "title": "Hurry, I’m Thirsty",
+              "photographer": "Richard Sandor",
+              "username": "Richard_Sandor",
+              "topic_id": 45733,
+              "image": "f9bde1b321fd591acbc44c133a785d95abef446a"
+            }
+          ]
+        },
+        {
+          "label": "Everything Else",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Shades",
+              "photographer": "Jim Gavin",
+              "username": "Jim_Gavin",
+              "topic_id": 47524,
+              "image": "6d14905d6153b75feb9d096b3bb6b3f4ddf881f5"
+            },
+            {
+              "place": 2,
+              "title": "Reflected Light",
+              "photographer": "David Bostock",
+              "username": "David_Bostock",
+              "topic_id": 47738,
+              "image": "66b253595f50821a29e84b18a32c24b3bb390754"
+            },
+            {
+              "place": 3,
+              "title": "To Cross the Waters",
+              "photographer": "Gill Vanderlip",
+              "username": "Gill_Vanderlip",
+              "topic_id": 46701,
+              "image": "9533f81e9b1a2581917678c2de667db50c0ec6ce"
+            }
+          ]
+        },
+        {
+          "label": "Weekly Challenge",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Listen to the Wind",
+              "photographer": "Bill Fach",
+              "username": "Bill_Fach",
+              "topic_id": 48330,
+              "image": "82cd003e5d0991be404b1421034dca7653c43902"
+            },
+            {
+              "place": 2,
+              "title": "Standing On The Edge",
+              "photographer": "Ed Lowe",
+              "username": "Ed_Lowe",
+              "topic_id": 48532,
+              "image": "7cdc941c18f03e372602024ed30c333a40dd3d25"
+            },
+            {
+              "place": 3,
+              "title": "Frosty Mt Burgess Morning",
+              "photographer": "Marylynne Diggs",
+              "username": "Marylynne_Diggs",
+              "topic_id": 48753,
+              "image": "8293e1c8bb3d580260112f1de113e10f5c21c1bd"
+            }
+          ]
+        }
+      ],
+      "recognition": {
+        "heading": "Editors’ Special Recognition",
+        "photographer": "Glenys Passier",
+        "username": "Glenys_Passier",
+        "text": [
+          "Congratulations to Glenys Passier, whose work was selected for Editor’s Pick an incredible 27 times this year across seven categories. Beyond the sheer quality of the images, what really stands out is the consistency and range of vision she brings across so many different disciplines of nature photography.",
+          "Glenys has been a steady, engaged presence on NPN, and this recognition reflects both the strength of her work and her ongoing participation in the community. A well-earned honor, congratulations, Glenys!"
+        ],
+        "images": [
+          {
+            "title": "Desert Oaks",
+            "topic_id": 45757,
+            "image": "cee560141c1797ffa5525d732494262508dd6c94"
+          },
+          {
+            "title": "The Gift",
+            "image": "142a6dffff9f7a71138eda46581ce58d55193db5"
+          },
+          {
+            "title": "Glossy Ibis",
+            "topic_id": 48533,
+            "image": "30a2f69c4001c5a91bd3cfcaf2905dc1bbcb4b58"
+          },
+          {
+            "title": "Yumbarra Desert Reserve",
+            "topic_id": 47959,
+            "image": "71742fa0da7738a66dcdb49d084f6c11e3c0db47"
+          },
+          {
+            "title": "Yellow-headed Snail Parasite Blowfly",
+            "topic_id": 47017,
+            "image": "acc1b4a0ed85d714b9b33bf6192e9c1c88e135f1"
+          },
+          {
+            "title": "Lace Monitor",
+            "topic_id": 45043,
+            "image": "b9535195a50503a2ad7e8a78c7d1a67b29c709c4"
+          }
+        ]
+      }
+    },
+    {
+      "year": 2024,
+      "topic_id": 44688,
+      "categories": [
+        {
+          "label": "Abstract Nature",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Extinction Event",
+              "photographer": "Bonnie Lampley",
+              "username": "Bonnie_Lampley",
+              "topic_id": 42087,
+              "image": "e3002ffa0d8e483cf9a82f9e5e12b7403ace9f62"
+            },
+            {
+              "place": 2,
+              "title": "Enigma",
+              "photographer": "Chris Baird",
+              "username": "Chris_Baird",
+              "topic_id": 42853,
+              "image": "00c082e679edcc786fca5762046e83736c85ee35"
+            },
+            {
+              "place": 3,
+              "title": "Desert Sunrise",
+              "photographer": "Don Peters",
+              "username": "Don_Peters",
+              "topic_id": 39672,
+              "image": "d7adf0ae0f0b34033f813a7459ea2d9cd20c5d28"
+            }
+          ]
+        },
+        {
+          "label": "Avian",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Surprise!",
+              "photographer": "David Haynes",
+              "username": "David_Haynes",
+              "topic_id": 40493,
+              "image": "a7ed061b7ebf7af23afe035339643aa82f8a331f"
+            },
+            {
+              "place": 2,
+              "title": "Festive Coquettes, male and female",
+              "photographer": "Sandy Richards-Brown",
+              "topic_id": 43886,
+              "image": "59c04d2dff88dfa0372bde69b4664b25ee93f5d4"
+            },
+            {
+              "place": 3,
+              "title": "Bushtit",
+              "photographer": "Allen Brooks",
+              "username": "Allen_Brooks",
+              "topic_id": 44088,
+              "image": "9fa0b4c3be12fcc51632d16e3bf430b5ebb4acc0"
+            }
+          ]
+        },
+        {
+          "label": "Flora",
+          "winners": [
+            {
+              "place": 1,
+              "title": "A White Orchid Blooms Again",
+              "photographer": "Diane Miller",
+              "username": "Diane_Miller",
+              "topic_id": 39113,
+              "image": "962678b14debb0efa8bcd55d24fe148fd3a26ddf"
+            },
+            {
+              "place": 2,
+              "title": "Wildcat in more ways than one!",
+              "photographer": "Jim Zablotny",
+              "username": "Jim_Zablotny",
+              "topic_id": 43448,
+              "image": "3dbe8a46e6e189a3c262af780e1432bfbaf34987"
+            },
+            {
+              "place": 3,
+              "title": "Gathering Light I",
+              "photographer": "Susanna Euston",
+              "username": "Susanna_Euston",
+              "topic_id": 42666,
+              "image": "2eca01754ee300a91e2944e4b93f08b3f4efc8f7"
+            }
+          ]
+        },
+        {
+          "label": "Landscape",
+          "winners": [
+            {
+              "place": 1,
+              "title": "The Fortress",
+              "photographer": "Igor Doncov",
+              "username": "Igor_Doncov",
+              "topic_id": 43984,
+              "image": "8df6a93ecb8765cacd726ac13ffd16600d737cc3"
+            },
+            {
+              "place": 2,
+              "title": "Flooded meadow on a winter day"
+            },
+            {
+              "place": 3,
+              "title": "Mist-ical #7",
+              "photographer": "Michael Lowe",
+              "username": "Michael_Lowe",
+              "topic_id": 41195,
+              "image": "bc16d53294e4f97f55722cce14de1c3adbf08bc4"
+            }
+          ]
+        },
+        {
+          "label": "Macro/Close-up",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Bubbles, Ice and Birefringence",
+              "photographer": "Mark Seaver",
+              "username": "Mark_Seaver",
+              "topic_id": 44256,
+              "image": "9e17124ee1f93e522a88819d279ca91fc4fd919c"
+            },
+            {
+              "place": 2,
+              "title": "Dragonflies do it",
+              "photographer": "Kristen M Smith",
+              "username": "Kristen_M_Smith",
+              "topic_id": 41956,
+              "image": "942f0b5f5c2db64cf5e208fc160b5f78e054d117"
+            },
+            {
+              "place": 3,
+              "title": "Jewelwing Laying Eggs",
+              "photographer": "Mike Friel",
+              "username": "Mike_Friel",
+              "topic_id": 41370,
+              "image": "beb9b50d4c0164b8fa4254083a3f0a18db8a995d"
+            }
+          ]
+        },
+        {
+          "label": "Nightscape & Astro",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Speechless",
+              "photographer": "Paul Holdorf",
+              "username": "Paul_Holdorf",
+              "topic_id": 41278,
+              "image": "5af4e65430e4302da32e7416db6896ec6dfa3786"
+            },
+            {
+              "place": 2,
+              "title": "Surprise Wonder",
+              "photographer": "John Williams",
+              "username": "John_Williams",
+              "topic_id": 43621,
+              "image": "f83db63ba8a091c77e362f9111f6c6f01003153d"
+            },
+            {
+              "place": 3,
+              "title": "The Seven Sisters",
+              "photographer": "Youssef Ismail",
+              "username": "Youssef_Ismail",
+              "topic_id": 39741,
+              "image": "fd39dafc29cc1ba304953430fbd90dacbfc1ad90"
+            }
+          ]
+        },
+        {
+          "label": "Wildlife",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Impression in the rain",
+              "photographer": "Garnet Grosjean",
+              "username": "Garnet_Grosjean",
+              "topic_id": 42408,
+              "image": "65540b03bef649f908170b8186c3405ac55466d1"
+            },
+            {
+              "place": 2,
+              "title": "Snow Leopard",
+              "photographer": "Max Waugh",
+              "username": "Max_Waugh",
+              "topic_id": 44377,
+              "image": "d3d53361e35807ca7a0eeef3109799f221aa01ec"
+            },
+            {
+              "place": 3,
+              "title": "At the Waterhole",
+              "photographer": "Richard Sandor",
+              "username": "Richard_Sandor",
+              "topic_id": 42718,
+              "image": "917cd9dcbc56702857f6d0393aa6cc13891865e3"
+            }
+          ]
+        },
+        {
+          "label": "Everything Else",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Rail at Sunset",
+              "photographer": "Jim Gavin",
+              "username": "Jim_Gavin",
+              "topic_id": 39145,
+              "image": "026d1e35e6c7fbd33f520d176b085d42fbe24078"
+            },
+            {
+              "place": 2,
+              "title": "Sideways Glance",
+              "photographer": "Bill Fach",
+              "username": "Bill_Fach",
+              "topic_id": 41395,
+              "image": "85c035e46ca56ad2a1552da652a75a4b5f575d02"
+            },
+            {
+              "place": 3,
+              "title": "Curiosity or wonder?",
+              "photographer": "Giuseppe Guadagno",
+              "username": "Giuseppe_Guadagno",
+              "topic_id": 42238,
+              "image": "b040def0fe83a631ab9d5f28bd63cbcbf8874fd1"
+            }
+          ]
+        },
+        {
+          "label": "Weekly Challenge",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Tiny Guys",
+              "photographer": "Youssef Ismail",
+              "username": "Youssef_Ismail",
+              "topic_id": 41040,
+              "image": "63e11cb83266ddc7d88e0645ba0ce25069c84178"
+            },
+            {
+              "place": 2,
+              "title": "Shore Still Life",
+              "photographer": "Dick Knudson",
+              "username": "Dick_Knudson",
+              "topic_id": 44000,
+              "image": "be86ff27e50f1f77cf291e34628a936676d22f90"
+            },
+            {
+              "place": 3,
+              "title": "You’re In My Space",
+              "photographer": "Barbara Djordjevic",
+              "username": "Barbara_Djordjevic",
+              "topic_id": 40417,
+              "image": "a2863e7c8fb0962e10c11597fd2ce9bb3cda93f9"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "year": 2023,
+      "topic_id": 38680,
+      "categories": [
+        {
+          "label": "Abstract Nature",
+          "winners": [
+            {
+              "place": 1,
+              "title": "As Fall Fades",
+              "photographer": "Bonnie Lampley",
+              "username": "Bonnie_Lampley",
+              "topic_id": 38099,
+              "image": "c68b9998e74b9385fa7a7009bb50abac19e378e3"
+            },
+            {
+              "place": 2,
+              "title": "The Ibex",
+              "photographer": "Tom Nevesely",
+              "username": "Tom_Nevesely",
+              "topic_id": 32557,
+              "image": "499bb4703183cb89f7d9fb4b052979134ee900c1"
+            },
+            {
+              "place": 3,
+              "title": "Pond Reflections",
+              "photographer": "Don Peters",
+              "username": "Don_Peters",
+              "topic_id": 38530,
+              "image": "3c0e9dee2989c90d2dc85f8c2bc6e88f874d3e13"
+            }
+          ]
+        },
+        {
+          "label": "Avian",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Sunrise Bosque",
+              "photographer": "Karl Zuzarte",
+              "username": "Karl_Zuzarte",
+              "topic_id": 35944,
+              "image": "6d2a270f32d87929c581133037a0e7f9944a4125"
+            },
+            {
+              "place": 2,
+              "title": "Cara Cara With Meal",
+              "photographer": "Kurt Bowman",
+              "username": "Kurt_Bowman",
+              "topic_id": 38051,
+              "image": "40eeb7303e98b16e7ad776cb48fcb88656d8c83c"
+            },
+            {
+              "place": 3,
+              "title": "Light Flight",
+              "photographer": "Mark Muller",
+              "username": "Mark_Muller",
+              "topic_id": 35789,
+              "image": "7a0f30df24e79c7aeb688de7d9df6a551b002bde"
+            }
+          ]
+        },
+        {
+          "label": "Flora",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Oak Cluster",
+              "photographer": "Dennis Plank",
+              "username": "Dennis_Plank",
+              "topic_id": 37198,
+              "image": "292474417e28e836b94edb453f7a739c407329ae"
+            },
+            {
+              "place": 2,
+              "title": "Pastel Explosion",
+              "photographer": "Chris Baird",
+              "username": "Chris_Baird",
+              "topic_id": 34473,
+              "image": "b0e4a4b1ada6947e4fbfad27e1295f01173d4f76"
+            },
+            {
+              "place": 3,
+              "title": "Dahlia Dancing",
+              "photographer": "Susanna Euston",
+              "username": "Susanna_Euston",
+              "topic_id": 36951,
+              "image": "5f3556b8547520c124bdf4a054793674406679f8"
+            }
+          ]
+        },
+        {
+          "label": "Landscape",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Ship Passing",
+              "photographer": "John Williams",
+              "username": "John_Williams",
+              "topic_id": 38426,
+              "image": "a89623704f8a67b483a98999f75d760e97bd471b"
+            },
+            {
+              "place": 2,
+              "title": "Ephemeral Dunes",
+              "photographer": "Trevor Vellinga",
+              "username": "Trevor_Vellinga",
+              "topic_id": 38259,
+              "image": "5face3786fea618e2be192f31c20ca00a313f96f"
+            },
+            {
+              "place": 3,
+              "title": "Of Bats and Cats",
+              "photographer": "Igor Doncov",
+              "username": "Igor_Doncov",
+              "topic_id": 36943,
+              "image": "ea708813da254d4528ea4cfce9ff51db83219565"
+            }
+          ]
+        },
+        {
+          "label": "Macro/Close-up",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Wolf Spider and Dinner Guest",
+              "photographer": "Mervin Rosenquist",
+              "username": "Mervin_Rosenquist",
+              "topic_id": 36483,
+              "image": "f46fb612ae008705352f9fb7f5b59f9cd9ae72a7"
+            },
+            {
+              "place": 2,
+              "title": "Floating Leaf #1",
+              "photographer": "Mark Seaver",
+              "username": "Mark_Seaver",
+              "topic_id": 38351,
+              "image": "84eef8a4c3eae6c9d62e4c317f682717048439dd"
+            },
+            {
+              "place": 3,
+              "title": "Your first clues",
+              "photographer": "Kristen M Smith",
+              "username": "Kristen_M_Smith",
+              "topic_id": 38211,
+              "image": "8aab28bb45cfdbf946e7cfc9448867ccf4045820"
+            }
+          ]
+        },
+        {
+          "label": "Nightscape & Astro",
+          "winners": [
+            {
+              "place": 1,
+              "title": "A Night in the Quiver Tree Forest",
+              "photographer": "Jens Ober",
+              "username": "Jens_Ober",
+              "topic_id": 37162,
+              "image": "0e21876667061771e52b8f593fa56696d4175106"
+            },
+            {
+              "place": 2,
+              "title": "Perseid Meteor Shower",
+              "photographer": "Keith Lisk",
+              "username": "Keith_Lisk",
+              "topic_id": 36782,
+              "image": "00c565499faca781a83db74d5ad745ddc884e389"
+            },
+            {
+              "place": 3,
+              "title": "Heart and Soul Nebula - IC 1805 IC 1848",
+              "photographer": "Brett Joslin",
+              "username": "brett_joslin",
+              "topic_id": 35883,
+              "image": "2ecd81260cdb850c91bd5944aa8a1107c201f069"
+            }
+          ]
+        },
+        {
+          "label": "Wildlife",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Wolf on the Prowl",
+              "photographer": "Charles Bell",
+              "username": "Charles_Bell",
+              "topic_id": 35315,
+              "image": "dea3df7b48fe93d35f35a4b6d4a327b906ba5ca7"
+            },
+            {
+              "place": 2,
+              "title": "Bubble Net feeding Whales",
+              "photographer": "Richard Sandor",
+              "username": "Richard_Sandor",
+              "topic_id": 37451,
+              "image": "eb38fe438e3783d89dbc750485eff98df7dc8776"
+            },
+            {
+              "place": 3,
+              "title": "Bear in a “Sand Storm”",
+              "photographer": "Max Waugh",
+              "username": "Max_Waugh",
+              "topic_id": 32455,
+              "image": "9daef5729f3d96cc6f8007046030dd18c549abf4"
+            }
+          ]
+        },
+        {
+          "label": "Everything Else",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Birds of Darkness",
+              "photographer": "Gill Vanderlip",
+              "username": "Gill_Vanderlip",
+              "topic_id": 37956,
+              "image": "b3281c1432a36d0eb3f90eb8345a6a708d927aa7"
+            },
+            {
+              "place": 2,
+              "title": "Ship wreck",
+              "photographer": "Ola Jovall",
+              "username": "Ola_Jovall",
+              "topic_id": 38418,
+              "image": "e078585a4b9b12f2fb853dd03da2b9a7925dfaea"
+            },
+            {
+              "place": 3,
+              "title": "Pond Pleasantries",
+              "photographer": "Gary Minish",
+              "username": "Gary_Minish",
+              "topic_id": 32445,
+              "image": "0493662113d4fd7e3554a15064abca54f3892b93"
+            }
+          ]
+        },
+        {
+          "label": "Weekly Challenge",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Set in Stone",
+              "photographer": "Fritz Rumpf",
+              "username": "Fritz_Rumpf",
+              "topic_id": 36804,
+              "image": "fe2af3650a0175d365474b4875223551cd3f4a28"
+            },
+            {
+              "place": 2,
+              "title": "Frosty Frame",
+              "photographer": "Jens Ober",
+              "username": "Jens_Ober",
+              "topic_id": 34086,
+              "image": "b9f757da0f6c56214c7a819a9a0a103a08e4851c"
+            },
+            {
+              "place": 3,
+              "title": "The Multiverse",
+              "photographer": "Glenn Tunaley",
+              "username": "Glenn_Tunaley",
+              "topic_id": 33465,
+              "image": "212993c160fe56057e7d4257f187113b7b7cd5a6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "year": 2022,
+      "topic_id": 32558,
+      "categories": [
+        {
+          "label": "Abstract Nature",
+          "winners": [
+            {
+              "place": 1,
+              "title": "See The Light",
+              "photographer": "Ingrid Vekemans",
+              "username": "Ingrid_Vekemans",
+              "topic_id": 31678,
+              "image": "7a71f9f57d3864c0a3946367731c6ec745423333"
+            },
+            {
+              "place": 2,
+              "title": "Flow",
+              "photographer": "Ola Jovall",
+              "username": "Ola_Jovall",
+              "topic_id": 31545,
+              "image": "4c567dbf64f5a28cf21ac70d7d68fce4ad2bf0ad"
+            },
+            {
+              "place": 3,
+              "title": "Raw Ingredients",
+              "photographer": "Jeff La Frenierre",
+              "username": "Jeff_La_Frenierre",
+              "topic_id": 30779,
+              "image": "f83a5f89d0839912bbc4246c8f430887fbdb1217"
+            }
+          ]
+        },
+        {
+          "label": "Avian",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Corn Bunting",
+              "photographer": "Hans Overduin",
+              "username": "Hans_Overduin",
+              "topic_id": 28229,
+              "image": "6e9063edd8951ed83a075269c821e4a57d5f878f"
+            },
+            {
+              "place": 2,
+              "title": "Red-and-green Macaws",
+              "photographer": "Max Waugh",
+              "username": "Max_Waugh",
+              "topic_id": 30442,
+              "image": "bf91aec788aab856ad0c1f1f146aee92281367ad"
+            },
+            {
+              "place": 3,
+              "title": "Hoodie in Flight",
+              "photographer": "David Haynes",
+              "username": "David_Haynes",
+              "topic_id": 30101,
+              "image": "62393accd6b27f9d7b01428bd48963e0a238ec05"
+            }
+          ]
+        },
+        {
+          "label": "Flora",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Magnolia Shadowplay",
+              "photographer": "Phil Greenwood",
+              "username": "Phil_Greenwood",
+              "topic_id": 31102,
+              "image": "a9ce1e1babf711ef36329d050d9110570f09a5a1"
+            },
+            {
+              "place": 2,
+              "title": "Redhead with Freckles",
+              "photographer": "Andre Donawa",
+              "username": "AndreDonawa",
+              "topic_id": 29841,
+              "image": "734ad16285152b76c23394619d14ee62831471f6"
+            },
+            {
+              "place": 3,
+              "title": "Cape Fuchsia (Phygelius X Rectus var. Devil’s Tears)",
+              "photographer": "Jim Zablotny",
+              "username": "Jim_Zablotny",
+              "topic_id": 27227,
+              "image": "75f1804dd64174b944c3905bc9188a3bbdb3b7df"
+            }
+          ]
+        },
+        {
+          "label": "Human & Fauna",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Acorn Defugalty",
+              "photographer": "Dave Douglass",
+              "username": "Dave_Douglass",
+              "topic_id": 30161,
+              "image_url": "https://www.naturephotographers.network/media/2022/12/HF1-1560.jpg",
+              "width": 1560,
+              "height": 1112
+            },
+            {
+              "place": 2,
+              "title": "Ocelot Stalking breakfast",
+              "photographer": "Charlie Chaffee",
+              "username": "Charlie_Chaffee",
+              "topic_id": 27774,
+              "image": "7e92e4e19859895a85e8b0957168b239004796a1"
+            },
+            {
+              "place": 3,
+              "title": "Above and Beyond",
+              "photographer": "Gary Minish",
+              "username": "Gary_Minish",
+              "topic_id": 31738,
+              "image": "b16942d20c6b2b08a088b48b836def61f875f90f"
+            }
+          ]
+        },
+        {
+          "label": "Landscape",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Eden",
+              "photographer": "Igor Doncov",
+              "username": "Igor_Doncov",
+              "topic_id": 29712,
+              "image": "5d7e63bcc172b6ade86a58354b43d51964895576"
+            },
+            {
+              "place": 2,
+              "title": "Baby Lake",
+              "photographer": "Cameron Wilcox",
+              "username": "Cameron_Wilcox",
+              "topic_id": 30449,
+              "image": "ba9613d9a6451f073e3bc2906faf948a4d042ce4"
+            },
+            {
+              "place": 3,
+              "title": "Above and Below",
+              "photographer": "David Haynes",
+              "username": "David_Haynes",
+              "topic_id": 31403,
+              "image": "98776042ded2e65bca0f171c6211f2865694badd"
+            }
+          ]
+        },
+        {
+          "label": "Macro",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Through Thin Ice #10",
+              "photographer": "Mark Seaver",
+              "username": "Mark_Seaver",
+              "topic_id": 32090,
+              "image": "6e2cafe6e65cf13a1ed7dfcec423ea67c7ccf29c"
+            },
+            {
+              "place": 2,
+              "title": "Blue-eyed Darners mating",
+              "photographer": "Diane Miller",
+              "username": "Diane_Miller",
+              "topic_id": 29965,
+              "image": "4d35ce74e161f7b02b0108f1d67bcf58d710f73c"
+            },
+            {
+              "place": 3,
+              "title": "Eight Dozen for the Autumn",
+              "photographer": "Mike Friel",
+              "username": "Mike_Friel",
+              "topic_id": 29455,
+              "image": "647e82eaf974e4481db25187617fa1df7a561c86"
+            }
+          ]
+        },
+        {
+          "label": "Astro & Nightscapes",
+          "winners": [
+            {
+              "place": 1,
+              "title": "The Wizard Nebula",
+              "photographer": "Dan Kearl",
+              "username": "Dan_Kearl",
+              "image_url": "https://www.naturephotographers.network/media/2022/12/Astro1-2400.jpg",
+              "width": 2400,
+              "height": 2400
+            },
+            {
+              "place": 2,
+              "title": "Space X Falcon 9",
+              "photographer": "Karl Zuzarte",
+              "username": "Karl_Zuzarte",
+              "topic_id": 31817,
+              "image": "bd065ba2123e6b29b8856d8b99e2c9080411f303"
+            },
+            {
+              "place": 3,
+              "title": "Desolate Galaxy Road",
+              "photographer": "Mark Muller",
+              "username": "Mark_Muller",
+              "topic_id": 29672,
+              "image": "f965e35895043f0cf6e45867f92c053851affac6"
+            }
+          ]
+        },
+        {
+          "label": "Wildlife",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Beariscope",
+              "photographer": "John Pedersen",
+              "username": "John_Pedersen",
+              "topic_id": 30699,
+              "image": "2d283aae3a03d9f0d804c4f38ab3be77d2c465a1"
+            },
+            {
+              "place": 2,
+              "title": "White-tailed deer in fog",
+              "photographer": "Allen Sparks",
+              "username": "Allen_Sparks",
+              "topic_id": 31864,
+              "image": "692605e535cd6f8ad47e8c433d38e28dd6420813"
+            },
+            {
+              "place": 3,
+              "title": "Red Fox Running in the snow",
+              "photographer": "Keith Bauer",
+              "username": "Keith_Bauer",
+              "topic_id": 27569,
+              "image": "22be98fe7fb00fb51254e54a4f6a309e45a9c49a"
+            }
+          ]
+        },
+        {
+          "label": "Weekly Challenge",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Field of Dreams",
+              "photographer": "Fritz Rumpf",
+              "username": "Fritz_Rumpf",
+              "topic_id": 28579,
+              "image": "ec97e53119781e5028445b2e0d3df33dde5c19c5"
+            },
+            {
+              "place": 2,
+              "title": "Driftwood Patterns",
+              "photographer": "Matt Payne",
+              "username": "Matt_Payne",
+              "topic_id": 28835,
+              "image": "e4739c20f6fd25d719a874bed0e5c5fb33eacaa6"
+            },
+            {
+              "place": 3,
+              "title": "Snow in Ponderosas",
+              "photographer": "Chris Baird",
+              "username": "Chris_Baird",
+              "topic_id": 26607,
+              "image": "c1e433c9399ff2628d095730020caef86951b808"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "year": 2021,
+      "topic_id": 26254,
+      "categories": [
+        {
+          "label": "Avian",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Youngsters",
+              "photographer": "Hans Overduin",
+              "username": "Hans_Overduin",
+              "topic_id": 22813,
+              "image": "395aba1b99ce038b097c71154e9d1d39593dba29"
+            },
+            {
+              "place": 2,
+              "title": "Focused",
+              "photographer": "Johan Lennartsson",
+              "username": "Johan_Lennartsson",
+              "topic_id": 22050,
+              "image": "cbf4672b382771c66dfd21397eeb87e5dfa9e73e"
+            },
+            {
+              "place": 3,
+              "title": "Simplicity",
+              "photographer": "Mark Muller",
+              "username": "Mark_Muller",
+              "topic_id": 25239,
+              "image": "00e6b857481bcae1c54da357fdff5bb705757c59"
+            }
+          ]
+        },
+        {
+          "label": "Flora",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Sanguinaria canadensis (bloodroot)",
+              "photographer": "Paul Wiegman",
+              "topic_id": 20928,
+              "image_url": "https://www.naturephotographers.network/media/2021/12/Flora-01-2400.jpg",
+              "width": 2400,
+              "height": 3038
+            },
+            {
+              "place": 2,
+              "title": "Unknown Succulent",
+              "photographer": "Jim Zablotny",
+              "username": "Jim_Zablotny",
+              "topic_id": 20371,
+              "image": "52508d66119fc9cbb651c4f502f83832adb94870"
+            },
+            {
+              "place": 3,
+              "title": "Bougainvillea and window",
+              "photographer": "Diane Miller",
+              "username": "Diane_Miller",
+              "topic_id": 24811,
+              "image": "8229c002406172f0b343f0a499affdcace9b8ca3"
+            }
+          ]
+        },
+        {
+          "label": "Human & Fauna",
+          "winners": [
+            {
+              "place": 1,
+              "title": "On the rocks",
+              "photographer": "David Schoen",
+              "username": "David_Schoen",
+              "topic_id": 22534,
+              "image": "c26960f61e2ed553502faeb75f30d3b69cc16f0c"
+            },
+            {
+              "place": 2,
+              "title": "Rattlesnake",
+              "photographer": "Tony Kuyper",
+              "username": "Tony_Kuyper",
+              "topic_id": 23837,
+              "image": "244aad90cb56b79a4b30a636fdfff0c55358b4de"
+            },
+            {
+              "place": 3,
+              "title": "Dune Dog",
+              "photographer": "Harley Goldman",
+              "username": "Harley_Goldman",
+              "topic_id": 18793,
+              "image": "e586b0f0da799bf72627406f792fb40ebfb06d81"
+            }
+          ]
+        },
+        {
+          "label": "Landscape",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Blueberry Meringue",
+              "photographer": "John Williams",
+              "username": "John_Williams",
+              "topic_id": 20264,
+              "image": "1c04468f8997f1a5b35fb566189030b70f5b46fd"
+            },
+            {
+              "place": 2,
+              "title": "Submerged Fire",
+              "photographer": "Bonnie Lampley",
+              "username": "Bonnie_Lampley",
+              "topic_id": 22345,
+              "image": "b8ae0f5a1bbe5a3167ba3ab937e4923836e8b5af"
+            },
+            {
+              "place": 3,
+              "title": "What’s it all about, Alvord?",
+              "photographer": "Igor Doncov",
+              "username": "Igor_Doncov",
+              "topic_id": 22457,
+              "image": "29372bb9ea92505ecb6d6d59115cae03095c82b5"
+            }
+          ]
+        },
+        {
+          "label": "Macro",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Long Legged Fly",
+              "photographer": "Balan Vinod",
+              "username": "Balan_Vinod",
+              "topic_id": 23479,
+              "image": "344e73d62b2858f296a8ef06be69eae643e390ee"
+            },
+            {
+              "place": 2,
+              "title": "At the Hub of Diffraction",
+              "photographer": "Mike Friel",
+              "username": "Mike_Friel",
+              "topic_id": 24902,
+              "image": "17f351fdcf3eb22243137d30be881e2f1229d815"
+            },
+            {
+              "place": 3,
+              "title": "Whitetail metamorphosis",
+              "photographer": "Mark Seaver",
+              "username": "Mark_Seaver",
+              "topic_id": 21306,
+              "image": "51c0cacb94ecbca301c6997947d10c873043e434"
+            }
+          ]
+        },
+        {
+          "label": "Wildlife",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Best Friends",
+              "photographer": "Ingrid Vekemans",
+              "username": "Ingrid_Vekemans",
+              "topic_id": 18941,
+              "image": "5e4cc5aab5e75884d97fb5ccb6d122e7dffb6ea9"
+            },
+            {
+              "place": 2,
+              "title": "Poke!",
+              "photographer": "Max Waugh",
+              "username": "Max_Waugh",
+              "topic_id": 20027,
+              "image": "c9c41cfcc777b2a20391e705cc8175cc979ba566"
+            },
+            {
+              "place": 3,
+              "title": "Violence at the Hatchery",
+              "photographer": "Gary Minish",
+              "username": "Gary_Minish",
+              "topic_id": 23140,
+              "image": "b431b6eb0833169c88cd15d8274e6e94a3e7c8b5"
+            }
+          ]
+        },
+        {
+          "label": "Weekly Challenge",
+          "winners": [
+            {
+              "place": 1,
+              "title": "The Kiss of Death",
+              "photographer": "Kristen Smith",
+              "username": "Kristen_M_Smith",
+              "topic_id": 19953,
+              "image": "1133497b756e222c7022d704041ef3976742c941"
+            },
+            {
+              "place": 2,
+              "title": "Driftwood Abstract",
+              "photographer": "Dick Knudson",
+              "username": "Dick_Knudson",
+              "topic_id": 24359,
+              "image": "128b8e403c847f7b8eb38aabbc30e55057dfde22"
+            },
+            {
+              "place": 3,
+              "title": "Eternal Embrace",
+              "photographer": "David Haynes",
+              "username": "David_Haynes",
+              "topic_id": 21856,
+              "image": "999749e15cafa92f5d1f7b6d6fc74829f3620749"
+            }
+          ]
+        }
+      ],
+      "recognition": {
+        "heading": "Nature Photographer of the Year",
+        "photographer": "Ed McGuirk",
+        "username": "Ed_McGuirk",
+        "text": [
+          "This year’s pick for Nature Photographer of the Year is one of our very own moderators, Ed McGuirk. Ed is incredibly talented with a knack for intimate landscapes. Ed’s consistent quality and creativity earned him the top spot this year. Ed has proven that despite limits on travel this year, you can create incredible imagery no matter where you are."
+        ]
+      }
+    },
+    {
+      "year": 2020,
+      "topic_id": 19005,
+      "categories": [
+        {
+          "label": "Avian",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Bald Eagle Lift Off",
+              "photographer": "Allen Sparks",
+              "username": "Allen_Sparks",
+              "topic_id": 17571,
+              "image": "080a2d58329ceb801dfce6196f7db35422c3e085"
+            },
+            {
+              "place": 2,
+              "title": "Close Moorhen of the 3rd Kind",
+              "photographer": "Hans Overduin",
+              "username": "Hans_Overduin",
+              "topic_id": 16252,
+              "image": "457ce8183be63621f0c20d8fbfb780f259b52744"
+            },
+            {
+              "place": 3,
+              "title": "Contact!",
+              "photographer": "Mark Muller",
+              "username": "Mark_Muller",
+              "topic_id": 13964,
+              "image": "2ae303bb6e8aeb3b39c897362ebec0a9d60bedc7"
+            }
+          ]
+        },
+        {
+          "label": "Flora",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Purple Iris",
+              "photographer": "Kathy Snead",
+              "username": "Kathy_Snead",
+              "topic_id": 12033,
+              "image": "d760b86862f34332d1702a0187cd1184ad31df4f"
+            },
+            {
+              "place": 2,
+              "title": "Spray",
+              "photographer": "Ian Wolfenden",
+              "username": "Ian_Wolfenden",
+              "topic_id": 14268,
+              "image": "d3314f224a3f79914a82afd8426ab0ff722868bf"
+            },
+            {
+              "place": 3,
+              "title": "Fuji Hybrid Tea",
+              "photographer": "Larry Lynch",
+              "username": "Larry_Lynch",
+              "topic_id": 18696,
+              "image": "1a4d5f2747e0bf86b1f385c912d8870846c8eccf"
+            }
+          ]
+        },
+        {
+          "label": "Human & Fauna",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Southern Bald Ibis",
+              "photographer": "Marc Brawer",
+              "username": "Marc_Brawer",
+              "topic_id": 17714,
+              "image": "8359d7d15b94045201708a2000aa0ae9580ca994"
+            },
+            {
+              "place": 2,
+              "title": "Left Behind",
+              "photographer": "Jenaya Launstein",
+              "username": "Jenaya_Launstein",
+              "topic_id": 11799,
+              "image": "affd56763882d299e3da9eb1e1108d74ad2a0476"
+            },
+            {
+              "place": 3,
+              "title": "Guard Cat",
+              "photographer": "David Schoen",
+              "username": "David_Schoen",
+              "topic_id": 13638,
+              "image": "89a44e590504abd3a0f7007ff03267e324436600"
+            }
+          ]
+        },
+        {
+          "label": "Landscape",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Startle",
+              "photographer": "Eugene Theron",
+              "username": "Eugene_Theron",
+              "topic_id": 18036,
+              "image": "0f6c7488f6dacda80bf11ac5f17f4bbc6e90f666"
+            },
+            {
+              "place": 2,
+              "title": "Ghosts of Forests Past",
+              "photographer": "Bonnie Lampley",
+              "username": "Bonnie_Lampley",
+              "topic_id": 17200,
+              "image": "519a995197ab491ca8e8d4740aab67ff4c847005"
+            },
+            {
+              "place": 3,
+              "title": "Snow and Fog Arches NP",
+              "photographer": "Ed McGuirk",
+              "username": "Ed_McGuirk",
+              "topic_id": 11185,
+              "image": "613f7696ee7d0172f91a7deddfd514e47002f0b0"
+            }
+          ]
+        },
+        {
+          "label": "Macro",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Zoanthids",
+              "photographer": "Jim Zablotny",
+              "username": "Jim_Zablotny",
+              "topic_id": 10521,
+              "image": "a676f0584919aa3a9f9da6e0406f8efb1f2e15bd"
+            },
+            {
+              "place": 2,
+              "title": "Carolina Mantis with prey",
+              "photographer": "Mark Seaver",
+              "username": "Mark_Seaver",
+              "topic_id": 16465,
+              "image": "9b2d5025a8305a0be1670debb3143206b654511a"
+            },
+            {
+              "place": 3,
+              "title": "Butterfly Canvas",
+              "photographer": "Balan Vinod",
+              "username": "Balan_Vinod",
+              "topic_id": 11074,
+              "image": "b90321b3b97cd6621085ba4920c66413bcd071c2"
+            }
+          ]
+        },
+        {
+          "label": "Wildlife",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Tayra",
+              "photographer": "Max Waugh",
+              "username": "Max_Waugh",
+              "topic_id": 17397,
+              "image": "4e369d3c0d784a5fae0596d2ccffe3295db87aa4"
+            },
+            {
+              "place": 2,
+              "title": "Head Shake",
+              "photographer": "Cheryl Kuhl",
+              "username": "Cheryl_Kuhl",
+              "topic_id": 16660,
+              "image": "cde49ae956b7cbe78a0c26afd247790461083e14"
+            },
+            {
+              "place": 3,
+              "title": "Yellowstone Coyote",
+              "photographer": "Jenaya Launstein",
+              "username": "Jenaya_Launstein",
+              "topic_id": 11661,
+              "image": "089bd494bec0a9bd609acc967e64db1c7329c62b"
+            }
+          ]
+        },
+        {
+          "label": "Weekly Challenge",
+          "winners": [
+            {
+              "place": 1,
+              "title": "The Lone Cirio",
+              "photographer": "Igor Doncov",
+              "username": "Igor_Doncov",
+              "topic_id": 16860,
+              "image": "169302ef9dc90b6a796b32aae07aee33b37adb23"
+            },
+            {
+              "place": 2,
+              "title": "Hope Rising",
+              "photographer": "Mark Muller",
+              "username": "Mark_Muller",
+              "topic_id": 15347,
+              "image": "0da140bb2e1308041568135a5e593a462b1d373b"
+            },
+            {
+              "place": 3,
+              "title": "Captured by the Wind",
+              "photographer": "Patricia Brundage",
+              "username": "Patricia_Brundage",
+              "topic_id": 17715,
+              "image": "31d340f216c184df7f690c9ea4de1a5f3ebf13a9"
+            }
+          ]
+        }
+      ],
+      "recognition": {
+        "heading": "Nature Photographer of the Year",
+        "photographer": "Bonnie Lampley",
+        "username": "Bonnie_Lampley",
+        "text": [
+          "Bonnie’s incredible body of work this year is nothing short of astounding. She embodies the essence of creative nature photography that we encourage here at NPN."
+        ]
+      }
+    },
+    {
+      "year": 2019,
+      "topic_id": 10652,
+      "categories": [
+        {
+          "label": "Avian",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Brown Pelican Fishing",
+              "photographer": "Cheryl Kuhl",
+              "username": "Cheryl_Kuhl",
+              "topic_id": 9748,
+              "image": "bc6c3dafa073366fd9206236b2a62c165d14f962"
+            },
+            {
+              "place": 2,
+              "title": "Reddish Egret After Fish",
+              "photographer": "Allen Sparks",
+              "username": "Allen_Sparks",
+              "topic_id": 4197,
+              "image": "5e1fc815fc2c8fefd60d1b4336ca956c22a8de40"
+            },
+            {
+              "place": 3,
+              "title": "Spring Has Arrived",
+              "photographer": "Hans Overduin",
+              "username": "Hans_Overduin",
+              "topic_id": 5127,
+              "image": "2b822646e74128a90ed429e23ba2ca2a632dbeb2"
+            }
+          ]
+        },
+        {
+          "label": "Flora",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Inside the Poppy",
+              "photographer": "Kathy Barnhart",
+              "username": "Kathy_Barnhart",
+              "topic_id": 5629,
+              "image": "bac27b86f537cbf37473b8eaff1367a3c23c0df6"
+            },
+            {
+              "place": 2,
+              "title": "Coneflower Fantasy",
+              "photographer": "Kathy Snead",
+              "username": "Kathy_Snead",
+              "topic_id": 6576,
+              "image": "9f0574cc2d95c3582175c22d78131e7612cfae4e"
+            },
+            {
+              "place": 3,
+              "title": "New Growth",
+              "photographer": "Jim Gavin",
+              "username": "Jim_Gavin",
+              "topic_id": 8681,
+              "image": "832ccdb935923272a13a0f9e44ae9ab3a951a369"
+            }
+          ]
+        },
+        {
+          "label": "Human & Fauna",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Memphis Zoo Giraffes",
+              "photographer": "Michael Pachis",
+              "username": "Michael_Pachis",
+              "topic_id": 3505,
+              "image": "03e3315b0a1f00a10611b8ae0a8906cdef8b359a"
+            },
+            {
+              "place": 2,
+              "title": "All for Science",
+              "photographer": "Jim Zablotny",
+              "username": "Jim_Zablotny",
+              "topic_id": 9355,
+              "image": "39530a006743c1d5d8e74522fb0ec22cf42bd3b1"
+            },
+            {
+              "place": 3,
+              "title": "Hidden Fish",
+              "photographer": "Frank Forward",
+              "username": "Frank_Forward",
+              "topic_id": 5694,
+              "image": "2f01321731bd96f9fba034c4635486f1e3375199"
+            }
+          ]
+        },
+        {
+          "label": "Landscape",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Forest as Stained Glass",
+              "photographer": "Bonnie Lampley",
+              "username": "Bonnie_Lampley",
+              "topic_id": 8350,
+              "image": "4a3fa7348dd1d921b75bf52899b7004781e246c6"
+            },
+            {
+              "place": 2,
+              "title": "Better Days",
+              "photographer": "Lon Overacker",
+              "username": "Lon_Overacker",
+              "topic_id": 10032,
+              "image": "dde818e87964ac07e2975425761e3991e1905db9"
+            },
+            {
+              "place": 3,
+              "title": "Wind Sculpture",
+              "photographer": "Dave Dillemuth",
+              "username": "Dave_Dillemuth",
+              "topic_id": 4656,
+              "image": "f975b06945fcb4918e6d2ab71df6e26f315e1dbd"
+            }
+          ]
+        },
+        {
+          "label": "Macro",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Compound Eyes",
+              "photographer": "Ed McGuirk",
+              "username": "Ed_McGuirk",
+              "topic_id": 7860,
+              "image": "a933d0811011acafda5a99042e6393e8613bb1b1"
+            },
+            {
+              "place": 2,
+              "title": "Splitting Light",
+              "photographer": "Balan Vinod",
+              "username": "Balan_Vinod",
+              "topic_id": 9963,
+              "image": "df550bb8b75f8d722b65a6aad3cf8c547056cd6f"
+            },
+            {
+              "place": 3,
+              "title": "Tide Bubbles",
+              "photographer": "Doug Blunt",
+              "username": "Doug_Blunt",
+              "topic_id": 10347,
+              "image": "75df61bd19dc6e8af2773303f4ea56ba8ef12ef1"
+            }
+          ]
+        },
+        {
+          "label": "Wildlife",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Humpback Whales",
+              "photographer": "Max Waugh",
+              "username": "Max_Waugh",
+              "topic_id": 8490,
+              "image": "b558d9c89e9353654aa3fa71188e37f728135102"
+            },
+            {
+              "place": 2,
+              "title": "Crusher Walking the Beach",
+              "photographer": "Ed Cordes",
+              "username": "Ed_Cordes",
+              "topic_id": 2872,
+              "image": "d2fa8a09174ba3264a1b1d1c9c791080886958b0"
+            },
+            {
+              "place": 3,
+              "title": "Dangerous",
+              "photographer": "EJ Jewett",
+              "username": "EJ_Jewett",
+              "topic_id": 7793,
+              "image": "a96eef4a046267cb6a2c98414afb8f0ab676cc0f"
+            }
+          ]
+        },
+        {
+          "label": "Weekly Challenge",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Crimson Kayaker",
+              "photographer": "Gary Minish",
+              "username": "Gary_Minish",
+              "topic_id": 6116,
+              "image": "1354cda1f3e5f621eb87bae8b9c2dfdbca867555"
+            },
+            {
+              "place": 2,
+              "title": "Death Valley Mud Mosaic",
+              "photographer": "Cameron Miller",
+              "username": "Cameron_Miller",
+              "topic_id": 5030,
+              "image": "26c681e5da85303170e0b19b497e5a9e58e3069f"
+            },
+            {
+              "place": 3,
+              "title": "The Sun Always Set in the West",
+              "photographer": "David Schoen",
+              "username": "David_Schoen",
+              "topic_id": 5652,
+              "image": "189f4d3bf24c2b68057c68ed1a13683fe0bced29"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "year": 2018,
+      "topic_id": 3444,
+      "categories": [
+        {
+          "label": "Avian",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Take Out at Tide Flats",
+              "photographer": "Gary Minish",
+              "username": "Gary_Minish",
+              "topic_id": 3093,
+              "image": "ec457425bcf2b71dfe860eecfa116d1b97beda24"
+            },
+            {
+              "place": 2,
+              "title": "Great Egret in Caddo Lake, TX",
+              "photographer": "Terri Barnett",
+              "username": "Terri_Barnett",
+              "topic_id": 1306,
+              "image": "7e95969ec50f4d4af26820b9cdad8a1c57299e97"
+            },
+            {
+              "place": 3,
+              "title": "Grebe with Snack",
+              "photographer": "Dan Kearl",
+              "username": "Dan_Kearl",
+              "topic_id": 2790,
+              "image": "90e9f620f9c84fec8976c2730cdc6856f55df1f5"
+            }
+          ]
+        },
+        {
+          "label": "Flora",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Draft Drawing",
+              "photographer": "Giuseppe Guadagno",
+              "username": "Giuseppe_Guadagno",
+              "topic_id": 3316,
+              "image": "6a46eefb930fe38588eb8408ce4acdb71d92c738"
+            },
+            {
+              "place": 2,
+              "title": "Poinsettia & Elephant Ears",
+              "photographer": "Michael Lowe",
+              "username": "Michael_Lowe",
+              "topic_id": 2442,
+              "image": "bb3f664fadb6dddae1c56993e9c08643c0adb41a"
+            },
+            {
+              "place": 3,
+              "title": "Arrangement #1",
+              "photographer": "Kathy Snead",
+              "username": "Kathy_Snead",
+              "topic_id": 1792,
+              "image_url": "https://www.naturephotographers.network/media/2019/01/Flora-3-727.jpg",
+              "width": 727,
+              "height": 950
+            }
+          ]
+        },
+        {
+          "label": "Human & Fauna",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Town Pump",
+              "photographer": "Dennis Plank",
+              "username": "Dennis_Plank",
+              "topic_id": 3095,
+              "image": "620eac327a55f2c87ca1a42e14692cc87439bff4"
+            },
+            {
+              "place": 2,
+              "title": "Great Horned Owlet",
+              "photographer": "Jim Hansen",
+              "image": "702f254efb6e925bc4a3f022fdfc6a83cc996db4"
+            },
+            {
+              "place": 3,
+              "title": "Painted Turtle on Plank",
+              "photographer": "Norma Tareila Matley",
+              "username": "Norma_Tareila-Matley",
+              "topic_id": 3090,
+              "image": "954d2066a0bda9b6d8a978b29da77a2cfff6474f"
+            }
+          ]
+        },
+        {
+          "label": "Landscape",
+          "winners": [
+            {
+              "place": 1,
+              "title": "A glacier in the Clouds",
+              "photographer": "Tom Nevesely",
+              "username": "Tom_Nevesely",
+              "topic_id": 435,
+              "image": "9b96aa88b15557f32d2196dffd367647cbc7c032"
+            },
+            {
+              "place": 2,
+              "title": "Northeast Kingdom Tapestry",
+              "photographer": "Ed McGuirk",
+              "username": "Ed_McGuirk",
+              "topic_id": 1562,
+              "image": "e9fd944108ea5bf67fad5d05a5dba9530e5fc99c"
+            },
+            {
+              "place": 3,
+              "title": "Drumrunie Sublime",
+              "photographer": "Ian Cameron",
+              "username": "Ian_Cameron",
+              "topic_id": 3439,
+              "image": "ef498d8c4a7a11771d5c3f8f333880dede3a3782"
+            }
+          ]
+        },
+        {
+          "label": "Macro",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Golden Brown Brahma Hen",
+              "photographer": "Bruce King",
+              "topic_id": 1735,
+              "image": "cc7ae84b39e08e6b1f5c91e5e97e18c06e5f9af9"
+            },
+            {
+              "place": 2,
+              "title": "Hairy",
+              "photographer": "Igor Hoveijn",
+              "username": "Igor_Hoveijn",
+              "topic_id": 1468,
+              "image": "ff52caf6a9fb6e70a6eaed78a25c1fc578e85013"
+            },
+            {
+              "place": 3,
+              "title": "Golden Lady",
+              "photographer": "Bill Leggett",
+              "username": "Bill_Leggett",
+              "topic_id": 3275,
+              "image": "87656ff31b344d46b942332827fe02a650fc1d30"
+            }
+          ]
+        },
+        {
+          "label": "Non-Nature",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Orthodox Priest",
+              "photographer": "Richard Sandor",
+              "username": "Richard_Sandor",
+              "topic_id": 2227,
+              "image": "89a6f5faf939080ff43947abd36a9ed325945da7"
+            },
+            {
+              "place": 2,
+              "title": "Seattle Center",
+              "photographer": "Reno DiTullio",
+              "username": "Reno_DiTullio",
+              "topic_id": 3091,
+              "image": "2fd6cf6c6af50fc14a2b9a79a2bc9443942d0f7c"
+            },
+            {
+              "place": 3,
+              "title": "In Need Of A Tow",
+              "photographer": "Paul Breitkreuz",
+              "topic_id": 3092,
+              "image": "12c3be22af25d2776f0c83a1f6dedaa1df58834f"
+            }
+          ]
+        },
+        {
+          "label": "Photo Art",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Tree",
+              "photographer": "Danny Laureys",
+              "topic_id": 3324,
+              "image": "4e9433f34207ffcd1dadf57e74bea79a914de86c"
+            },
+            {
+              "place": 2,
+              "title": "Maples In Oil",
+              "photographer": "Dan Kearl",
+              "username": "Dan_Kearl",
+              "topic_id": 1901,
+              "image": "8cfe3c909b7637d6a2c07643859887522f447f4e"
+            },
+            {
+              "place": 3,
+              "title": "Egret Impression",
+              "photographer": "Sandy Richards-Brown",
+              "topic_id": 3337,
+              "image_url": "https://www.naturephotographers.network/media/2019/01/PA-3rd-1024.jpg",
+              "width": 1024,
+              "height": 1024
+            }
+          ]
+        },
+        {
+          "label": "Wildlife",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Pumas in Snow",
+              "photographer": "Max Waugh",
+              "username": "Max_Waugh",
+              "topic_id": 3280,
+              "image": "3e5a9509ed0d42625a84dc70b11b0c98f5410525"
+            },
+            {
+              "place": 2,
+              "title": "Yellowstone Serenity",
+              "photographer": "Sandy Richards-Brown",
+              "topic_id": 2756,
+              "image": "52577fe54fb5201b75a60620b05e0c87cf4c200a"
+            },
+            {
+              "place": 3,
+              "title": "Mobula_Devil Ray",
+              "photographer": "Charles Gangas",
+              "username": "Charles_Gangas",
+              "topic_id": 3283,
+              "image": "bc6af2ee4e1765377cd6b6af7247e9b6604771d1"
+            }
+          ]
+        },
+        {
+          "label": "Weekly Challenge",
+          "winners": [
+            {
+              "place": 1,
+              "title": "Green Violetear",
+              "photographer": "Jim DeWitt",
+              "image": "b2c0f48b8b65467d0f19433c5474769b1fc266f4"
+            },
+            {
+              "place": 2,
+              "title": "Soft Niagara Sunrise – Iconic Niagara Falls",
+              "photographer": "James Johnston",
+              "username": "James_Johnston",
+              "topic_id": 1733,
+              "image": "d225e24be2f25f860a115ab30a2f4c8af3145dc2"
+            },
+            {
+              "place": 3,
+              "title": "Cape Sebastian",
+              "photographer": "Jordan Inglee",
+              "username": "Jordan_Inglee",
+              "topic_id": 2376,
+              "image": "3732dbbfb23cd0956995f2ff9c4e3483bc2ee463"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

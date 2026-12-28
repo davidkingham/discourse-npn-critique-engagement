@@ -1,0 +1,52 @@
+<% cover = @gallery[:categories].flat_map { |category| category[:winners] }.find { |winner| winner[:image] } %>
+<% content_for :title do %><%= @title %> - <%= SiteSetting.title %><% end %>
+<% content_for :head do %>
+  <%= raw crawlable_meta_data(
+    title: @title,
+    description: @description_meta,
+    image: cover&.dig(:image, :src),
+    url: "#{Discourse.base_url}/editors-picks/#{@gallery[:year]}"
+  ) %>
+<% end %>
+
+<h1><%= @title %></h1>
+<p><%= @description_meta %></p>
+<ul>
+  <% @gallery[:years].each do |year| %>
+    <li><a href="<%= Discourse.base_path %>/editors-picks/<%= year %>"><%= year %></a></li>
+  <% end %>
+</ul>
+
+<% if @gallery[:intro] %>
+  <%= raw @gallery[:intro] %>
+<% end %>
+
+<% if (recognition = @gallery[:recognition]) %>
+  <h2><%= recognition[:heading] %>: <%= recognition[:photographer] %></h2>
+  <% recognition[:text].each do |paragraph| %>
+    <p><%= paragraph %></p>
+  <% end %>
+<% end %>
+
+<% @gallery[:categories].each do |category| %>
+  <h2><%= category[:label] %></h2>
+  <% category[:winners].each do |winner| %>
+    <h3><%= I18n.t("npn_critique_engagement.editors_picks_gallery.places.#{winner[:place]}") %></h3>
+    <% caption =
+      I18n.t(
+        "npn_critique_engagement.editors_picks_gallery.caption",
+        title: winner[:title],
+        photographer: winner[:photographer] || I18n.t("npn_critique_engagement.editors_picks_gallery.former_member"),
+      ) %>
+    <% if winner[:image] %>
+      <img src="<%= winner[:image][:src] %>" alt="<%= caption %>" width="<%= winner[:image][:width] %>" height="<%= winner[:image][:height] %>" loading="lazy">
+    <% end %>
+    <p>
+      <% if winner[:url] %>
+        <a href="<%= winner[:url] %>"><%= caption %></a>
+      <% else %>
+        <%= caption %>
+      <% end %>
+    </p>
+  <% end %>
+<% end %>

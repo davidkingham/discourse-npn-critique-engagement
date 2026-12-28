@@ -1,0 +1,197 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
+  fab!(:admin)
+  fab!(:moderator)
+  fab!(:photographer) { Fabricate(:user, name: "Ansel Example") }
+  fab!(:category)
+  fab!(:birds_tag) { Fabricate(:tag, name: "birds") }
+  fab!(:pick_tag) { Fabricate(:tag, name: "editors-pick") }
+  fab!(:upload) { Fabricate(:image_upload, user: photographer, width: 2000, height: 1000) }
+  fab!(:topic) do
+    Fabricate(
+      :topic,
+      category: category,
+      user: photographer,
+      title: "Heron at first light",
+      tags: [pick_tag, birds_tag],
+      image_upload: upload,
+      created_at: Time.zone.parse("2026-06-15 18:00"),
+    )
+  end
+  fab!(:announcement, :topic)
+
+  let(:year) { 2026 }
+
+  before do
+    SiteSetting.npn_critique_engagement_enabled = true
+    SiteSetting.npn_critique_category = category.id.to_s
+    SiteSetting.npn_year_end_categories = "birds:Birds:birds:"
+    Discourse.redis.del("npn-editors-picks-copies-#{year}")
+    DiscourseNpnCritiqueEngagement::YearEndPlace.create!(
+      year: year,
+      category: "birds",
+      topic: topic,
+      user: admin,
+      place: 1,
+    )
+  end
+
+  def publish(attrs = {})
+    gallery =
+      DiscourseNpnCritiqueEngagement::YearEndGallery.new(
+        year: year,
+        user: admin,
+        topic: announcement,
+        published_at: Time.zone.now,
+        **attrs,
+      )
+    gallery.snapshot!
+    gallery
+  end
+
+  def winner
+    response.parsed_body["categories"].first["winners"].first
+  end
+
+  describe "GET /editors-picks" do
+    it "opens on the newest published year for visitors" do
+      get "/editors-picks.json"
+      expect(response.status).to eq(200)
+      expect(response.parsed_body["year"]).to eq(2025)
+      expect(response.parsed_body["years"]).to eq((2018..2025).to_a.reverse)
+
+      publish
+      get "/editors-picks.json"
+      expect(response.parsed_body["year"]).to eq(year)
+      expect(response.parsed_body["years"].first).to eq(year)
+    end
+
+    it "gives search engines and link previews the winners" do
+      publish
+      get "/editors-picks", headers: { "HTTP_USER_AGENT" => "Googlebot/2.1" }
+
+      expect(response.status).to eq(200)
+      expect(response.body).to include("#{topic.title}” by #{photographer.name}")
+      expect(response.body).to include(upload.url)
+      expect(response.body).to include(
+        "rel=\"canonical\" href=\"#{Discourse.base_url}/editors-picks/#{year}\"",
+      )
+    end
+  end
+
+  describe "GET /editors-picks/:year" do
+    it "keeps an unpublished year to admins" do
+      get "/editors-picks/#{year}.json"
+      expect(response.status).to eq(404)
+
+      sign_in(moderator)
+      get "/editors-picks/#{year}.json"
+      expect(response.status).to eq(404)
+
+      sign_in(admin)
+      get "/editors-picks/#{year}.json"
+      expect(response.status).to eq(200)
+      expect(response.parsed_body["draft"]).to eq(true)
+      expect(winner["title"]).to eq(topic.title)
+    end
+
+    it "returns 404 for a year with no picks" do
+      get "/editors-picks/2001.json"
+      expect(response.status).to eq(404)
+    end
+
+    it "shows a published year's winners with resized images and the topic to comment on" do
+      Fabricate(:optimized_image, upload: upload, width: 800, height: 400)
+      Fabricate(:optimized_image, upload: upload, width: 500, height: 500)
+      publish(intro: "Thank you **everyone**")
+
+      get "/editors-picks/#{year}.json"
+
+      expect(response.status).to eq(200)
+      expect(response.parsed_body).to include(
+        "draft" => false,
+        "topic_url" => announcement.relative_url,
+      )
+      expect(response.parsed_body["intro"]).to include("<strong>everyone</strong>")
+      expect(winner).to include(
+        "place" => 1,
+        "photographer" => photographer.name,
+        "username" => photographer.username,
+        "url" => topic.relative_url,
+        "members_only" => false,
+      )
+      expect(winner["image"]).to include("width" => 2000, "height" => 1000)
+      expect(winner["image"]["srcset"].scan(%r{ (\d+)w}).flatten).to eq(%w[800 2000])
+    end
+
+    it "keeps the published titles when a topic is renamed" do
+      published_title = topic.title
+      publish
+      topic.update!(title: "A completely different title")
+
+      get "/editors-picks/#{year}.json"
+      expect(winner["title"]).to eq(published_title)
+    end
+
+    it "doesn't link to a topic the viewer can't open" do
+      publish
+      topic.update!(category: Fabricate(:private_category, group: Fabricate(:group)))
+
+      get "/editors-picks/#{year}.json"
+      expect(winner["url"]).to eq(nil)
+      expect(winner["image"]).to be_present
+    end
+
+    it "keeps photographs from visitors when the member shares with members only" do
+      publish
+      UserCustomField.create!(
+        user: photographer,
+        name: DiscourseNpnCritiqueEngagement::EditorsPicksGallery::HIDDEN_FROM_VISITORS_FIELD,
+        value: "true",
+      )
+
+      get "/editors-picks/#{year}.json"
+      expect(winner).to include("members_only" => true, "image" => nil, "url" => nil)
+
+      sign_in(moderator)
+      get "/editors-picks/#{year}.json"
+      expect(winner["members_only"]).to eq(false)
+      expect(winner["image"]).to be_present
+    end
+
+    it "takes down the name and photograph of an anonymized member" do
+      publish
+      UserAnonymizer.new(photographer, admin).make_anonymous
+
+      get "/editors-picks/#{year}.json"
+      expect(winner).to include("photographer" => nil, "username" => nil, "image" => nil)
+    end
+
+    it "asks for resized copies once" do
+      publish
+
+      expect_enqueued_with(job: :npn_editors_picks_copies, args: { upload_ids: [upload.id] }) do
+        get "/editors-picks/#{year}.json"
+      end
+
+      expect { get "/editors-picks/#{year}.json" }.not_to change {
+        Jobs::NpnEditorsPicksCopies.jobs.size
+      }
+    end
+  end
+
+  describe "the announcement topic" do
+    it "points to its year in the gallery" do
+      Fabricate(:post, topic: announcement)
+      get "/t/#{announcement.id}.json"
+      expect(response.parsed_body).not_to have_key("npn_editors_picks_year")
+
+      publish
+      get "/t/#{announcement.id}.json"
+      expect(response.parsed_body["npn_editors_picks_year"]).to eq(year)
+    end
+  end
+end

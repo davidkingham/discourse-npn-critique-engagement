@@ -62,6 +62,7 @@ after_initialize do
   require_relative "lib/discourse_npn_critique_engagement/pick_week"
   require_relative "lib/discourse_npn_critique_engagement/editors_pick"
   require_relative "lib/discourse_npn_critique_engagement/year_end"
+  require_relative "lib/discourse_npn_critique_engagement/editors_picks_gallery"
   require_relative "lib/discourse_npn_critique_engagement/reworks"
   require_relative "lib/discourse_npn_critique_engagement/monthly_recognition"
   require_relative "app/models/discourse_npn_critique_engagement/score"
@@ -73,6 +74,7 @@ after_initialize do
   require_relative "app/models/discourse_npn_critique_engagement/year_end_entry"
   require_relative "app/models/discourse_npn_critique_engagement/year_end_status"
   require_relative "app/models/discourse_npn_critique_engagement/year_end_place"
+  require_relative "app/models/discourse_npn_critique_engagement/year_end_gallery"
   require_relative "app/serializers/discourse_npn_critique_engagement/leaderboard_entry_serializer"
   require_relative "app/serializers/discourse_npn_critique_engagement/impact_row_serializer"
   require_relative "app/serializers/discourse_npn_critique_engagement/snapshot_row_serializer"
@@ -83,9 +85,11 @@ after_initialize do
   require_relative "app/controllers/discourse_npn_critique_engagement/editors_picks_controller"
   require_relative "app/controllers/discourse_npn_critique_engagement/moderate_controller"
   require_relative "app/controllers/discourse_npn_critique_engagement/year_end_controller"
+  require_relative "app/controllers/discourse_npn_critique_engagement/editors_picks_gallery_controller"
   require_relative "app/controllers/discourse_npn_critique_engagement/fair_feed_controller"
   require_relative "app/controllers/discourse_npn_critique_engagement/admin/reports_controller"
   require_relative "app/controllers/discourse_npn_critique_engagement/admin/outreach_controller"
+  require_relative "app/jobs/regular/npn_editors_picks_copies"
   require_relative "app/jobs/regular/npn_finalize_editors_pick"
   require_relative "app/jobs/scheduled/npn_critique_scores_refresh"
   require_relative "app/jobs/scheduled/npn_discussion_prompt"
@@ -221,6 +225,24 @@ after_initialize do
         DiscourseNpnCritiqueEngagement::Reworks.ask_who_helped?(object.topic, scope.user)
     end,
   ) { true }
+
+  # The yearly announcement topics point members to that year's page in the
+  # Editors' Picks gallery.
+  add_to_class(:topic_view_serializer, :npn_editors_picks_gallery_year) do
+    if !defined?(@npn_editors_picks_gallery_year)
+      @npn_editors_picks_gallery_year =
+        DiscourseNpnCritiqueEngagement::EditorsPicksGallery.year_for_topic(object.topic.id)
+    end
+    @npn_editors_picks_gallery_year
+  end
+
+  add_to_serializer(
+    :topic_view,
+    :npn_editors_picks_year,
+    include_condition: -> do
+      SiteSetting.npn_critique_engagement_enabled && npn_editors_picks_gallery_year.present?
+    end,
+  ) { npn_editors_picks_gallery_year }
 
   # Composer nudge data: only present when the member is past grace and below
   # the healthy give-and-take ratio in the rolling window. The client decides

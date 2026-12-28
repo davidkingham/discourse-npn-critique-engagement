@@ -338,7 +338,8 @@ module DiscourseNpnCritiqueEngagement
           lines.join("\n")
         end
 
-      intro = I18n.t("npn_critique_engagement.year_end.winners_intro", year: year)
+      intro =
+        I18n.t("npn_critique_engagement.year_end.winners_intro", year: year, url: gallery_url(year))
       ["<div data-theme-toc=\"true\"> </div>", intro, *sections].join("\n\n---\n\n")
     end
 
@@ -373,6 +374,10 @@ module DiscourseNpnCritiqueEngagement
 
     def one_award_exempt_keys
       SiteSetting.npn_year_end_one_award_exempt.to_s.split("|").map(&:strip).reject(&:blank?)
+    end
+
+    def gallery_url(year)
+      "#{Discourse.base_url}/editors-picks/#{year}"
     end
 
     def winners_title(year)

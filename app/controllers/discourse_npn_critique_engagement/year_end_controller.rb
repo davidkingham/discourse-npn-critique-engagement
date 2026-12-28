@@ -15,7 +15,7 @@ module DiscourseNpnCritiqueEngagement
     requires_plugin DiscourseNpnCritiqueEngagement::PLUGIN_NAME
     requires_login
     before_action :ensure_staff
-    before_action :ensure_admin, only: %i[overview place winners]
+    before_action :ensure_admin, only: %i[overview place winners save_gallery unpublish_gallery]
 
     # GET /moderate/year-end?year=2026&category=avian
     def show
@@ -176,12 +176,59 @@ module DiscourseNpnCritiqueEngagement
         end
       end
 
+      YearEndGallery.published.find_by(year: year)&.snapshot!
+
       render json: { topic_id: topic_id, category: cat.key, place: place }
     end
 
     # GET /moderate/year-end/winners.json?year=2026
     def winners
       render json: { title: YearEnd.winners_title(year), raw: YearEnd.winners_markdown(year) }
+    end
+
+    # PUT /moderate/year-end/gallery  year, topic_url, intro, publish=true|false
+    # Saves what goes with the winners on the year's gallery page, and with
+    # publish makes the page public.
+    def save_gallery
+      raise Discourse::InvalidParameters.new(:year) if EditorsPicksGallery.archive.key?(year)
+
+      if params[:topic_url].present? && announcement_topic.nil?
+        return(
+          render_json_error(I18n.t("npn_critique_engagement.year_end.topic_not_found"), status: 422)
+        )
+      end
+
+      gallery = YearEndGallery.find_or_initialize_by(year: year)
+      gallery.assign_attributes(
+        user: current_user,
+        topic: announcement_topic,
+        intro: params[:intro].to_s.strip.presence,
+      )
+      gallery.published_at ||= Time.zone.now if params[:publish].to_s == "true"
+
+      if gallery.published?
+        gallery.categories = EditorsPicksGallery.categories_from_places(year)
+        if gallery.categories.blank?
+          return(
+            render_json_error(I18n.t("npn_critique_engagement.year_end.no_winners"), status: 422)
+          )
+        end
+      end
+
+      if gallery.save
+        render json: gallery_json(gallery)
+      else
+        render_json_error(gallery)
+      end
+    end
+
+    # DELETE /moderate/year-end/gallery?year=2026
+    def unpublish_gallery
+      gallery = YearEndGallery.find_by(year: year)
+      raise Discourse::NotFound if gallery.nil?
+
+      gallery.update!(published_at: nil)
+      render json: gallery_json(gallery)
     end
 
     private
@@ -207,6 +254,18 @@ module DiscourseNpnCritiqueEngagement
 
     def top_count
       SiteSetting.npn_year_end_top_count
+    end
+
+    # Accepts a pasted topic address or a bare topic id.
+    def announcement_topic
+      return @announcement_topic if defined?(@announcement_topic)
+
+      id = params[:topic_url].to_s[%r{(?:\A|/t/(?:[^/]+/)?)(\d+)}, 1]
+      @announcement_topic = id && Topic.find_by(id: id, archetype: Archetype.default)
+    end
+
+    def gallery_json(gallery)
+      { published_at: gallery&.published_at, topic_url: gallery&.topic&.url, intro: gallery&.intro }
     end
 
     def window_json
@@ -333,6 +392,12 @@ module DiscourseNpnCritiqueEngagement
         year: year,
         window: window_json,
         top_count: top_count,
+        gallery:
+          (
+            if !EditorsPicksGallery.archive.key?(year)
+              gallery_json(YearEndGallery.find_by(year: year))
+            end
+          ),
         categories:
           YearEnd.categories.map do |cat|
             {

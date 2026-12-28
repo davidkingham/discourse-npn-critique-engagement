@@ -10,6 +10,10 @@ DiscourseNpnCritiqueEngagement::Engine.routes.draw do
   get "/critique-engagement/feed" => "fair_feed#index"
   get "/critique-engagement/feed/latest" => "fair_feed#latest"
 
+  # The public Editors' Picks gallery, one page per year.
+  get "/editors-picks" => "editors_picks_gallery#show"
+  get "/editors-picks/:year" => "editors_picks_gallery#show", :constraints => { year: /\d{4}/ }
+
   # Moderator tools live under /moderate — the dashboard at the root, the
   # work surfaces beneath it.
   get "/moderate" => "moderate#show"
@@ -29,6 +33,8 @@ DiscourseNpnCritiqueEngagement::Engine.routes.draw do
   put "/moderate/year-end/order" => "year_end#order"
   put "/moderate/year-end/submit" => "year_end#submit"
   put "/moderate/year-end/place" => "year_end#place"
+  put "/moderate/year-end/gallery" => "year_end#save_gallery"
+  delete "/moderate/year-end/gallery" => "year_end#unpublish_gallery"
   get "/moderate/report" => "editors_picks#page_shell"
 
   # The tools briefly shipped under /critique-engagement — keep early
