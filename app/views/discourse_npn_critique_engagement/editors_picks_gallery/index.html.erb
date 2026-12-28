@@ -1,0 +1,35 @@
+<% cover = @overview[:categories].filter_map { |category| category.dig(:pick, :image) }.first %>
+<% content_for :title do %><%= @title %> - <%= SiteSetting.title %><% end %>
+<% content_for :head do %>
+  <%= raw crawlable_meta_data(
+    title: @title,
+    description: @description_meta,
+    image: cover&.dig(:src),
+    url: "#{Discourse.base_url}/editors-picks"
+  ) %>
+<% end %>
+
+<h1><%= @title %></h1>
+<p><%= @description_meta %></p>
+
+<h2><%= I18n.t("npn_critique_engagement.editors_picks_gallery.latest") %></h2>
+<ul>
+  <% @overview[:categories].each do |category| %>
+    <li>
+      <a href="<%= category[:url] %>"><%= category[:label] %></a>
+      <% if category.dig(:pick, :image) %>
+        <br>
+        <img src="<%= category[:pick][:image][:src] %>" alt="<%= category[:pick][:title] %>" width="<%= category[:pick][:image][:width] %>" height="<%= category[:pick][:image][:height] %>" loading="lazy">
+        <br>
+        <a href="<%= category[:pick][:url] %>"><%= category[:pick][:title] %></a>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+
+<h2><%= I18n.t("npn_critique_engagement.editors_picks_gallery.yearly") %></h2>
+<ul>
+  <% @overview[:years].each do |entry| %>
+    <li><a href="<%= Discourse.base_path %>/editors-picks/<%= entry[:year] %>"><%= I18n.t("npn_critique_engagement.editors_picks_gallery.title", year: entry[:year]) %></a></li>
+  <% end %>
+</ul>

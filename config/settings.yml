@@ -323,6 +323,16 @@ plugins:
   npn_year_end_filter_by_picker:
     default: true
 
+  # The public Editors' Picks page at /editors-picks.
+  npn_editors_picks_criteria_url:
+    default: "/t/faq-guidelines/6431#p-38010-editors-picks-18"
+  npn_editors_picks_archive_url:
+    default: "http://www.naturephotographers.net/imagecritique/"
+  npn_editors_picks_replaced_topic_id:
+    default: 0
+    min: 0
+    client: true
+
   # --- Fair feed ranking --------------------------------------------------
   # The weights behind `order:fair` and the homepage feed. Four independent
   # terms: how fast a neglected topic climbs, the new-member boost, ordinary

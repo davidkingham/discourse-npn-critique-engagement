@@ -2,7 +2,6 @@ import Component from "@glimmer/component";
 import { concat, hash } from "@ember/helper";
 import { LinkTo } from "@ember/routing";
 import { trustHTML } from "@ember/template";
-import getURL from "discourse/lib/get-url";
 import { eq } from "discourse/truth-helpers";
 import DDecoratedHtml from "discourse/ui-kit/d-decorated-html";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
@@ -12,11 +11,6 @@ import NpnEditorsPicksWinner from "./npn-editors-picks-winner";
 import NpnGalleryImage from "./npn-gallery-image";
 
 export default class NpnEditorsPicksGallery extends Component {
-  get weeklyPicksUrl() {
-    const query = `tag:${this.args.model.weekly_tag} order:created`;
-    return getURL(`/filter?q=${encodeURIComponent(query)}`);
-  }
-
   get firstCategoryId() {
     return this.args.model.categories[0]?.id;
   }
@@ -38,6 +32,10 @@ export default class NpnEditorsPicksGallery extends Component {
       {{/if}}
 
       <header class="npn-editors-picks-gallery__header">
+        <LinkTo @route="npn-editors-picks.index">
+          {{dIcon "chevron-left"}}
+          {{i18n "npn_critique_engagement.editors_picks_gallery.back"}}
+        </LinkTo>
         <h1 class="npn-editors-picks-gallery__title">
           {{i18n
             "npn_critique_engagement.editors_picks_gallery.title"
@@ -172,14 +170,14 @@ export default class NpnEditorsPicksGallery extends Component {
             </span>
           </a>
         {{/if}}
-        <a href={{this.weeklyPicksUrl}} class="btn btn-default">
+        <LinkTo @route="npn-editors-picks.index" class="btn btn-default">
           {{dIcon "star"}}
           <span class="d-button-label">
             {{i18n
               "npn_critique_engagement.editors_picks_gallery.weekly_picks"
             }}
           </span>
-        </a>
+        </LinkTo>
       </footer>
     </section>
   </template>

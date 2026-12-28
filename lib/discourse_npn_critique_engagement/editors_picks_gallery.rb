@@ -12,6 +12,8 @@ module DiscourseNpnCritiqueEngagement
 
     # Longest side, in pixels, of the resized copies the page asks for.
     COPY_SIZES = [800, 1600].freeze
+    # How many of the newest picks to look through for each category's latest.
+    LATEST_CANDIDATES = 300
     HIDDEN_FROM_VISITORS_FIELD = "npn_hide_from_visitors"
 
     def archive
@@ -55,14 +57,7 @@ module DiscourseNpnCritiqueEngagement
           "winners" =>
             entries.map do |entry|
               topic = entry.topic
-              {
-                "place" => entry.place,
-                "title" => topic.title,
-                "photographer" => topic.user && display_name(topic.user),
-                "username" => topic.user&.username,
-                "topic_id" => topic.id,
-                "image" => (revised[topic.id] || topic.image_upload)&.sha1,
-              }.compact
+              topic_entry(topic, revised[topic.id]).merge("place" => entry.place)
             end,
         }
       end
@@ -74,14 +69,86 @@ module DiscourseNpnCritiqueEngagement
       return nil if visible_years(guardian).exclude?(year)
 
       gallery = YearEndGallery.find_by(year: year)
-      source =
-        archive[year] ||
-          {
-            "topic_id" => gallery&.topic_id,
-            "categories" => gallery&.published? ? gallery.categories : categories_from_places(year),
-          }
+      Page.new(
+        year: year,
+        source: source_for(year, gallery),
+        gallery: gallery,
+        guardian: guardian,
+      ).as_json
+    end
 
-      Page.new(year: year, source: source, gallery: gallery, guardian: guardian).as_json
+    # The front page: each category's latest weekly pick, then the years.
+    def overview(guardian)
+      Overview.new(guardian).as_json
+    end
+
+    def source_for(year, gallery)
+      archive[year] ||
+        {
+          "topic_id" => gallery&.topic_id,
+          "categories" => gallery&.published? ? gallery.categories : categories_from_places(year),
+        }
+    end
+
+    # {genre slug => topic} with the newest pick in each genre the viewer can
+    # see. A pick counts for the genre its moderator declared, or for the first
+    # configured genre it is tagged with when none was recorded.
+    def latest_picks(guardian)
+      category_ids = YearEnd.critique_category_ids
+      return {} if category_ids.empty?
+
+      topics =
+        ::Topic
+          .where(category_id: category_ids, archetype: ::Archetype.default, visible: true)
+          .where("topics.user_id > 0")
+          .where.not(image_upload_id: nil)
+          .where(
+            id: ::TopicTag.joins(:tag).where(tags: { name: GenreTags.pick_tag }).select(:topic_id),
+          )
+          .includes(:tags, :user, :category, :image_upload)
+          .order(created_at: :desc, id: :desc)
+          .limit(LATEST_CANDIDATES)
+      if guardian.anonymous?
+        # Members who keep their topics from visitors aren't shown to them, so
+        # the category's next pick stands in.
+        topics =
+          topics.where.not(
+            user_id:
+              ::UserCustomField.where(name: HIDDEN_FROM_VISITORS_FIELD, value: %w[t true]).select(
+                :user_id,
+              ),
+          )
+      end
+      topics = topics.to_a
+      declared = Feed.declared_pick_genres(topics.map(&:id))
+      configured = Feed.pick_genre_order
+
+      topics.each_with_object({}) do |topic, latest|
+        genre = declared[topic.id] || (configured & topic.tags.map(&:name)).first
+        next if genre.blank? || latest.key?(genre) || !guardian.can_see?(topic)
+        latest[genre] = topic
+      end
+    end
+
+    def weekly_picks_url(genre = nil)
+      category = ::Category.find_by(id: SiteSetting.npn_critique_category)
+      query = [
+        ("category:#{category.slug}" if category),
+        "tag:#{[genre, GenreTags.pick_tag].compact.join("+")}",
+        "order:created",
+      ].compact.join(" ")
+      "#{Discourse.base_path}/filter?q=#{ERB::Util.url_encode(query)}"
+    end
+
+    # A topic in the archive file's winner shape, showing its latest revision.
+    def topic_entry(topic, revised_upload)
+      {
+        "title" => topic.title,
+        "photographer" => topic.user && display_name(topic.user),
+        "username" => topic.user&.username,
+        "topic_id" => topic.id,
+        "image" => (revised_upload || topic.image_upload)&.sha1,
+      }.compact
     end
 
     def display_name(user)
@@ -130,7 +197,6 @@ module DiscourseNpnCritiqueEngagement
           draft: EditorsPicksGallery.published_years.exclude?(year),
           intro: intro,
           topic_url: visible_topic_url(source["topic_id"]),
-          weekly_tag: GenreTags.pick_tag,
           categories:
             source["categories"].map.with_index do |category, index|
               {
@@ -304,6 +370,67 @@ module DiscourseNpnCritiqueEngagement
         if ::Discourse.redis.set(key, 1, nx: true, ex: 1.day.to_i)
           ::Jobs.enqueue(:npn_editors_picks_copies, upload_ids: ids)
         end
+      end
+    end
+
+    class Overview < Page
+      def initialize(guardian)
+        @galleries = YearEndGallery.all.index_by(&:year)
+        @visible_years = EditorsPicksGallery.visible_years(guardian)
+        @latest = EditorsPicksGallery.latest_picks(guardian)
+        revised = YearEnd.revised_uploads(@latest.values.map(&:id))
+        @picks =
+          @latest.transform_values do |topic|
+            EditorsPicksGallery.topic_entry(topic, revised[topic.id])
+          end
+        @first_places = @visible_years.index_with { |year| first_places(year) }
+
+        winners = @picks.values + @first_places.values.flatten
+        super(
+          year: "overview",
+          source: {
+            "categories" => [{ "winners" => winners }],
+          },
+          gallery: nil,
+          guardian: guardian,
+        )
+      end
+
+      def as_json
+        published = EditorsPicksGallery.published_years
+        json = {
+          criteria_url: SiteSetting.npn_editors_picks_criteria_url.presence,
+          archive_url: SiteSetting.npn_editors_picks_archive_url.presence,
+          all_picks_url: EditorsPicksGallery.weekly_picks_url,
+          categories:
+            Feed.pick_genre_config.map do |genre|
+              pick = @picks[genre[:slug]]
+              {
+                label: genre[:label],
+                url: EditorsPicksGallery.weekly_picks_url(genre[:slug]),
+                pick: pick && winner_json(pick),
+              }
+            end,
+          years:
+            @visible_years.map do |year|
+              {
+                year: year,
+                draft: published.exclude?(year),
+                cover:
+                  @first_places[year].lazy.filter_map { |entry| winner_json(entry)[:image] }.first,
+              }
+            end,
+        }
+        enqueue_missing_copies
+        json
+      end
+
+      private
+
+      def first_places(year)
+        EditorsPicksGallery.source_for(year, @galleries[year])[
+          "categories"
+        ].filter_map { |category| category["winners"].find { |winner| winner["place"] == 1 } }
       end
     end
   end

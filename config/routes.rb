@@ -11,7 +11,7 @@ DiscourseNpnCritiqueEngagement::Engine.routes.draw do
   get "/critique-engagement/feed/latest" => "fair_feed#latest"
 
   # The public Editors' Picks gallery, one page per year.
-  get "/editors-picks" => "editors_picks_gallery#show"
+  get "/editors-picks" => "editors_picks_gallery#index"
   get "/editors-picks/:year" => "editors_picks_gallery#show", :constraints => { year: /\d{4}/ }
 
   # Moderator tools live under /moderate — the dashboard at the root, the

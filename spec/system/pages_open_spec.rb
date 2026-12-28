@@ -67,6 +67,9 @@ describe "NPN critique engagement | every page opens" do
   context "for a visitor" do
     it "opens the Editors' Picks gallery and moves between years" do
       visit "/editors-picks"
+      expect(page).to have_css(".npn-editors-picks-overview__label", text: "Landscape")
+
+      click_link "2025"
       expect(page).to have_css(".npn-editors-picks-gallery__title", text: "2025")
       expect(page).to have_css(".npn-editors-picks-winner", count: 27)
 
