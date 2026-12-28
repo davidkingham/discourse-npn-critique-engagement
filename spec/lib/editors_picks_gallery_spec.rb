@@ -36,7 +36,7 @@ describe Jobs::NpnEditorsPicksCopies do
 
     expect(OptimizedImage.where(upload: upload).pluck(:width, :height)).to contain_exactly(
       [800, 400],
-      [1600, 800],
+      [1200, 600],
     )
   end
 end
