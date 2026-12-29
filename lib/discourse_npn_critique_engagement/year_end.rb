@@ -119,7 +119,9 @@ module DiscourseNpnCritiqueEngagement
       picked_by = filter ? picker_ids(topics.map(&:id)) : {}
       admin_ids = filter ? ::User.where(admin: true).pluck(:id).to_set : Set.new
       members_by_group = filter ? group_members(categories.map(&:group_name)) : {}
+      add_former_moderators(members_by_group, categories) if filter
       category_moderator_ids = members_by_group.values.reduce(Set.new, :|)
+      moderated = moderated_categories(categories, members_by_group)
 
       cats.to_h do |cat|
         members = members_by_group[cat.group_name]
@@ -128,7 +130,9 @@ module DiscourseNpnCritiqueEngagement
           topics.select do |topic|
             tag_names = topic.tags.map(&:name)
             next false if !cat.matches?(tag_names)
-            if other_category_pick?(picked_by[topic.id], members, category_moderator_ids, admin_ids)
+            picker_id = picked_by[topic.id]
+            if other_category_pick?(picker_id, members, category_moderator_ids, admin_ids) &&
+                 Array(moderated[picker_id]).any? { |own| own.matches?(tag_names) }
               next false
             end
 
@@ -145,11 +149,43 @@ module DiscourseNpnCritiqueEngagement
     # this category's moderators, by admins, by people who moderate no
     # category now (former moderators), or with no record of who made them
     # stay. Categories with no moderator group (Black and White) take every
-    # pick.
+    # pick. picks_by_category only drops it when it also fits one of the
+    # picker's own categories, so no pick ends up on nobody's list.
     def other_category_pick?(picker_id, members, category_moderator_ids, admin_ids)
       return false if members.nil? || picker_id.nil?
       return false if members.include?(picker_id) || admin_ids.include?(picker_id)
       category_moderator_ids.include?(picker_id)
+    end
+
+    # Former moderators are in no group now, so without this their picks
+    # would turn up in every category their tags fit. The setting names the
+    # category each one picked for (username:category key).
+    def add_former_moderators(members_by_group, cats)
+      by_key = cats.index_by(&:key)
+      pairs =
+        SiteSetting
+          .npn_year_end_former_moderators
+          .to_s
+          .split("|")
+          .filter_map do |entry|
+            username, key = entry.split(":", 2).map(&:strip)
+            cat = by_key[key]
+            [username.downcase, cat] if username.present? && cat&.group_name.present?
+          end
+      return if pairs.empty?
+
+      ids = ::User.where(username_lower: pairs.map(&:first)).pluck(:username_lower, :id).to_h
+      pairs.each do |username, cat|
+        id = ids[username]
+        (members_by_group[cat.group_name] ||= Set.new) << id if id
+      end
+    end
+
+    # {user id => [AwardCategory]} for the categories each moderator covers.
+    def moderated_categories(cats, members_by_group)
+      cats.each_with_object({}) do |cat, result|
+        Array(members_by_group[cat.group_name]).each { |id| (result[id] ||= []) << cat }
+      end
     end
 
     # {group name => Set of user ids} for the groups that exist and have
