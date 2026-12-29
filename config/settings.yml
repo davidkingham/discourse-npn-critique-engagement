@@ -322,6 +322,10 @@ plugins:
     list_type: compact
   npn_year_end_filter_by_picker:
     default: true
+  npn_year_end_former_moderators:
+    default: "Don_Peters:abstract|Shirley_Freeman:macro"
+    type: list
+    list_type: simple
 
   # The public Editors' Picks page at /editors-picks.
   npn_editors_picks_criteria_url:

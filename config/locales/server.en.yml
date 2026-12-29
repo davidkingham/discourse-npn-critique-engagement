@@ -27,6 +27,7 @@ en:
     npn_year_end_window_start: "Month and day (MM-DD) the Editors' Picks year starts, in the previous calendar year. 12-15 makes the 2026 year Dec 15, 2025 to Dec 14, 2026."
     npn_year_end_eligible_groups: "Only members of these groups can be chosen for year-end Editors' Picks (for example, active members). Leave empty to allow everyone."
     npn_year_end_filter_by_picker: "Leave a pick off a category's list when another category's moderator made it (someone in another category's group and not this one's), so overlapping tags don't put it in front of two sets of moderators. Picks by admins, by former moderators, or with no record of who made them stay, and categories with no group take every pick."
+    npn_year_end_former_moderators: "Former moderators as username:category key (for example Don_Peters:abstract). Their picks count as that category's picks for the year-end lists, the same as a current moderator's."
     npn_year_end_top_count: "How many picks each moderator ranks on their year-end shortlist for a category."
     npn_year_end_one_award_exempt: "Year-end award category keys that don't count toward the one-award-per-member rule (for example black-and-white). A member can place in these and in one other category."
     npn_editors_picks_criteria_url: "Where the Editors' Picks page links for how images are chosen. Leave empty for no link."

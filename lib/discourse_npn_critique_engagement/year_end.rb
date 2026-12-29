@@ -119,6 +119,7 @@ module DiscourseNpnCritiqueEngagement
       picked_by = filter ? picker_ids(topics.map(&:id)) : {}
       admin_ids = filter ? ::User.where(admin: true).pluck(:id).to_set : Set.new
       members_by_group = filter ? group_members(categories.map(&:group_name)) : {}
+      add_former_moderators(members_by_group, categories) if filter
       category_moderator_ids = members_by_group.values.reduce(Set.new, :|)
       moderated = moderated_categories(categories, members_by_group)
 
@@ -154,6 +155,30 @@ module DiscourseNpnCritiqueEngagement
       return false if members.nil? || picker_id.nil?
       return false if members.include?(picker_id) || admin_ids.include?(picker_id)
       category_moderator_ids.include?(picker_id)
+    end
+
+    # Former moderators are in no group now, so without this their picks
+    # would turn up in every category their tags fit. The setting names the
+    # category each one picked for (username:category key).
+    def add_former_moderators(members_by_group, cats)
+      by_key = cats.index_by(&:key)
+      pairs =
+        SiteSetting
+          .npn_year_end_former_moderators
+          .to_s
+          .split("|")
+          .filter_map do |entry|
+            username, key = entry.split(":", 2).map(&:strip)
+            cat = by_key[key]
+            [username.downcase, cat] if username.present? && cat&.group_name.present?
+          end
+      return if pairs.empty?
+
+      ids = ::User.where(username_lower: pairs.map(&:first)).pluck(:username_lower, :id).to_h
+      pairs.each do |username, cat|
+        id = ids[username]
+        (members_by_group[cat.group_name] ||= Set.new) << id if id
+      end
     end
 
     # {user id => [AwardCategory]} for the categories each moderator covers.

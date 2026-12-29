@@ -148,6 +148,31 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       expect(listed_topic_ids).to include(by_bird_mod.id, tagged_by_bird_mod.id)
     end
 
+    it "counts a former moderator's picks for the category named in the setting" do
+      Fabricate(:group, name: "Bird_Moderators").add(other_moderator)
+      SiteSetting.npn_year_end_categories =
+        "grand-landscape:Grand Landscape:landscape,-intimate;landscape,grand:Landscape_Moderators|" \
+          "avian:Avian:birds:Bird_Moderators"
+      former_moderator = Fabricate(:user)
+      SiteSetting.npn_year_end_former_moderators = "#{former_moderator.username}:avian"
+
+      fits_both = pick_topic(photographer, [landscape_tag, birds_tag], picker: former_moderator)
+      PostRevision.create!(
+        user: former_moderator,
+        post: fits_both.first_post,
+        number: 2,
+        modifications: {
+          "tags" => [%w[birds landscape], %w[birds editors-pick landscape]],
+        },
+      )
+
+      get "/moderate/year-end.json", params: { year: year, category: "grand-landscape" }
+      expect(listed_topic_ids).not_to include(fits_both.id)
+
+      get "/moderate/year-end.json", params: { year: year, category: "avian" }
+      expect(listed_topic_ids).to include(fits_both.id)
+    end
+
     it "keeps attribute categories like black and white across genres" do
       bw_bird = pick_topic(photographer, [birds_tag, bw_tag], genre: "birds")
 
