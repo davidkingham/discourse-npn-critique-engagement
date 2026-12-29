@@ -125,7 +125,8 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
     end
 
     it "lists the published years, and unpublished ones for admins" do
-      Fabricate(:optimized_image, upload: upload, width: 1200, height: 600)
+      Fabricate(:optimized_image, upload: upload, width: 800, height: 400)
+      copy = Fabricate(:optimized_image, upload: upload, width: 1200, height: 600)
       get "/editors-picks.json"
       expect(response.parsed_body["years"].map { |entry| entry["year"] }).to eq(
         (2018..2025).to_a.reverse,
@@ -135,6 +136,8 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
       get "/editors-picks.json"
       expect(response.parsed_body["years"].first).to include("year" => year, "draft" => true)
       expect(response.parsed_body["years"].first["cover"]["width"]).to eq(2000)
+      expect(response.parsed_body["years"].first["cover"]["src"]).to end_with(copy.url)
+      expect(response.body).not_to include(upload.url)
 
       publish
       sign_out
