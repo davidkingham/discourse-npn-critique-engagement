@@ -62,6 +62,7 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
     end
 
     it "shows each category's latest pick and links to all of its picks" do
+      copy = Fabricate(:optimized_image, upload: upload, width: 1200, height: 600)
       older =
         Fabricate(
           :topic,
@@ -88,6 +89,8 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
         "url" => topic.relative_url,
       )
       expect(birds["pick"]["image"]["width"]).to eq(2000)
+      expect(birds["pick"]["image"]["src"]).to end_with(copy.url)
+      expect(response.body).not_to include(upload.url)
       expect(birds["url"]).to eq(
         "/filter?q=category%3A#{category.slug}%20tag%3Abirds%2Beditors-pick%20order%3Acreated",
       )
@@ -122,6 +125,8 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
     end
 
     it "lists the published years, and unpublished ones for admins" do
+      Fabricate(:optimized_image, upload: upload, width: 800, height: 400)
+      copy = Fabricate(:optimized_image, upload: upload, width: 1200, height: 600)
       get "/editors-picks.json"
       expect(response.parsed_body["years"].map { |entry| entry["year"] }).to eq(
         (2018..2025).to_a.reverse,
@@ -131,6 +136,8 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
       get "/editors-picks.json"
       expect(response.parsed_body["years"].first).to include("year" => year, "draft" => true)
       expect(response.parsed_body["years"].first["cover"]["width"]).to eq(2000)
+      expect(response.parsed_body["years"].first["cover"]["src"]).to end_with(copy.url)
+      expect(response.body).not_to include(upload.url)
 
       publish
       sign_out
@@ -139,10 +146,12 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
     end
 
     it "gives search engines the picks and the years" do
+      copy = Fabricate(:optimized_image, upload: upload, width: 1200, height: 600)
       get "/editors-picks", headers: { "HTTP_USER_AGENT" => "Googlebot/2.1" }
 
       expect(response.status).to eq(200)
-      expect(response.body).to include(topic.title, upload.url, "/editors-picks/2025")
+      expect(response.body).to include(topic.title, copy.url, "/editors-picks/2025")
+      expect(response.body).not_to include(upload.url)
       expect(response.body).to include(
         "rel=\"canonical\" href=\"#{Discourse.base_url}/editors-picks\"",
       )
@@ -191,12 +200,14 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
     end
 
     it "gives search engines and link previews the winners" do
+      copy = Fabricate(:optimized_image, upload: upload, width: 1200, height: 600)
       publish
       get "/editors-picks/#{year}", headers: { "HTTP_USER_AGENT" => "Googlebot/2.1" }
 
       expect(response.status).to eq(200)
       expect(response.body).to include("#{topic.title}” by #{photographer.name}")
-      expect(response.body).to include(upload.url)
+      expect(response.body).to include(copy.url)
+      expect(response.body).not_to include(upload.url)
       expect(response.body).to include(
         "rel=\"canonical\" href=\"#{Discourse.base_url}/editors-picks/#{year}\"",
       )
@@ -208,8 +219,11 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
     end
 
     it "shows a published year's winners with resized images and the topic to comment on" do
+      SiteSetting.hide_user_profiles_from_public = false
+      photographer.user_stat.update!(post_count: 1)
       Fabricate(:optimized_image, upload: upload, width: 800, height: 400)
       Fabricate(:optimized_image, upload: upload, width: 500, height: 500)
+      Fabricate(:optimized_image, upload: upload, width: 1600, height: 800)
       publish(intro: "Thank you **everyone**")
 
       get "/editors-picks/#{year}.json"
@@ -228,7 +242,51 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
         "members_only" => false,
       )
       expect(winner["image"]).to include("width" => 2000, "height" => 1000)
-      expect(winner["image"]["srcset"].scan(%r{ (\d+)w}).flatten).to eq(%w[800 2000])
+      expect(winner["image"]["srcset"].scan(%r{ (\d+)w}).flatten).to eq(%w[800])
+    end
+
+    it "waits for a copy of a large photograph" do
+      publish
+
+      get "/editors-picks/#{year}.json"
+      expect(winner["image"]).to eq(nil)
+      expect(response.body).not_to include(upload.url)
+
+      sign_in(admin)
+      copy = Fabricate(:optimized_image, upload: upload, width: 1200, height: 600)
+      get "/editors-picks/#{year}.json"
+      expect(winner["image"]["src"]).to end_with(copy.url)
+      expect(response.body).not_to include(upload.url)
+    end
+
+    it "shows a very tall photograph" do
+      upload.update!(width: 600, height: 6000)
+      copy = Fabricate(:optimized_image, upload: upload, width: 120, height: 1200)
+      publish
+
+      get "/editors-picks/#{year}.json"
+      expect(winner["image"]["src"]).to end_with(copy.url)
+      expect(response.body).not_to include(upload.url)
+    end
+
+    it "uses a small photograph as it is" do
+      upload.update!(width: 1000, height: 1200)
+      publish
+
+      get "/editors-picks/#{year}.json"
+      expect(winner["image"]["src"]).to end_with(upload.url)
+    end
+
+    it "links to profiles only for people who can open them" do
+      SiteSetting.hide_user_profiles_from_public = true
+      publish
+
+      get "/editors-picks/#{year}.json"
+      expect(winner).to include("photographer" => photographer.name, "username" => nil)
+
+      sign_in(moderator)
+      get "/editors-picks/#{year}.json"
+      expect(winner["username"]).to eq(photographer.username)
     end
 
     it "keeps the published titles when a topic is renamed" do
@@ -241,6 +299,7 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
     end
 
     it "doesn't link to a topic the viewer can't open" do
+      Fabricate(:optimized_image, upload: upload, width: 1200, height: 600)
       publish
       topic.update!(category: Fabricate(:private_category, group: Fabricate(:group)))
 
@@ -250,6 +309,7 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
     end
 
     it "keeps photographs from visitors when the member shares with members only" do
+      Fabricate(:optimized_image, upload: upload, width: 1200, height: 600)
       publish
       UserCustomField.create!(
         user: photographer,

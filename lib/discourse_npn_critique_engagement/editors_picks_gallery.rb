@@ -10,8 +10,9 @@ module DiscourseNpnCritiqueEngagement
 
     ARCHIVE_PATH = File.expand_path("../../config/editors_picks_archive.json", __dir__)
 
-    # Longest side, in pixels, of the resized copies the page asks for.
-    COPY_SIZES = [800, 1600].freeze
+    # Longest side, in pixels, of the resized copies the page asks for. It uses
+    # nothing larger than the last one. The full-size photograph is in the critique.
+    COPY_SIZES = [800, 1200].freeze
     # How many of the newest picks to look through for each category's latest.
     LATEST_CANDIDATES = 300
     HIDDEN_FROM_VISITORS_FIELD = "npn_hide_from_visitors"
@@ -155,6 +156,11 @@ module DiscourseNpnCritiqueEngagement
       (SiteSetting.enable_names? && user.name.presence) || user.username
     end
 
+    def small_enough?(image)
+      image.width.present? && image.height.present? &&
+        [image.width, image.height].max <= COPY_SIZES.last
+    end
+
     # Copies of an upload the page can use at each size, keeping only those
     # that show the whole image.
     def whole_copies(upload, copies)
@@ -163,7 +169,8 @@ module DiscourseNpnCritiqueEngagement
       ratio = upload.width.to_f / upload.height
       copies
         .select do |copy|
-          copy.url.present? && copy.height.positive? && copy.width >= 300 &&
+          copy.url.present? && small_enough?(copy) && copy.height.positive? &&
+            [copy.width, copy.height].max >= 300 &&
             (copy.width.to_f / copy.height / ratio - 1).abs < 0.02
         end
         .uniq(&:width)
@@ -175,7 +182,7 @@ module DiscourseNpnCritiqueEngagement
 
       whole = whole_copies(upload, copies)
       COPY_SIZES.select do |size|
-        [upload.width, upload.height].max > size * 1.25 &&
+        [upload.width, upload.height].max > size &&
           whole.none? { |copy| [copy.width, copy.height].max.between?(size * 0.7, size * 1.3) }
       end
     end
@@ -287,12 +294,17 @@ module DiscourseNpnCritiqueEngagement
           place: entry["place"],
           title: entry["title"],
           photographer: former ? nil : entry["photographer"],
-          username: former ? nil : user&.username,
+          username: former ? nil : linked_username(user),
           url: members_only ? nil : visible_topic_url(entry["topic_id"]),
           challenge_title: challenge_titles[entry["topic_id"]],
           members_only: members_only,
           image: former || members_only ? nil : image_json(entry),
         }
+      end
+
+      # Without it the page shows a name that isn't a link.
+      def linked_username(user)
+        user.username if guardian.can_see_profile?(user)
       end
 
       def recognition_json
@@ -305,7 +317,7 @@ module DiscourseNpnCritiqueEngagement
         {
           heading: recognition["heading"],
           photographer: recognition["photographer"],
-          username: user&.username,
+          username: linked_username(user),
           text: recognition["text"],
           images:
             (recognition["images"] || []).map do |entry|
@@ -339,12 +351,15 @@ module DiscourseNpnCritiqueEngagement
 
         copies = EditorsPicksGallery.whole_copies(upload, upload.optimized_images)
         sources = copies.map { |copy| [cook(copy.url, upload), copy.width] }
-        sources << [cook(upload.url, upload), upload.width] if upload.width
-        fallback = sources.reverse.find { |_, width| width <= COPY_SIZES.last } || sources.first
+        if EditorsPicksGallery.small_enough?(upload)
+          sources << [cook(upload.url, upload), upload.width]
+        end
+        # No picture until the job below has made the copies.
+        return nil if sources.empty?
 
         {
-          src: fallback ? fallback.first : cook(upload.url, upload),
-          srcset: sources.map { |url, width| "#{url} #{width}w" }.join(", ").presence,
+          src: sources.last.first,
+          srcset: sources.map { |url, width| "#{url} #{width}w" }.join(", "),
           width: upload.width,
           height: upload.height,
         }
