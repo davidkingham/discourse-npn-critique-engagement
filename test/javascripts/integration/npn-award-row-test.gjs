@@ -1,10 +1,20 @@
 import { trackedObject } from "@ember/reactive/collections";
-import { click, render } from "@ember/test-helpers";
+import {
+  click,
+  find,
+  focus,
+  render,
+  settled,
+  triggerEvent,
+  triggerKeyEvent,
+  waitUntil,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
 import { i18n } from "discourse-i18n";
 import NpnAwardRow from "discourse/plugins/discourse-npn-critique-engagement/discourse/components/npn-award-row";
+import loseConnection from "../helpers/lose-connection";
 
 const CRITIQUE_CATEGORY_ID = 87;
 const VIEWER_ID = 12;
@@ -220,6 +230,88 @@ module(
       assert
         .dom(".npn-award-row__message")
         .hasText(i18n("npn_critique_engagement.awards.row.given"));
+    });
+
+    test("an award is read aloud, and the keyboard stays on its button", async function (assert) {
+      const post = critique();
+      let answer;
+      let asked = 0;
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        () => {
+          asked++;
+          return new Promise((resolve) => {
+            answer = (current_user_reaction) =>
+              resolve(response({ reactions: [], current_user_reaction }));
+          });
+        }
+      );
+      const heard = () =>
+        this.owner
+          .lookup("service:a11y")
+          .announcementHistory.map(({ text }) => text);
+
+      await render(<template><NpnAwardRow @post={{post}} /></template>);
+      const chip = find("[data-award='award-critique']");
+      await focus(chip);
+
+      const pressed = triggerKeyEvent(chip, "keydown", "Enter");
+      await waitUntil(() => asked);
+      assert.dom(chip).hasClass("disabled", "it looks off while it saves");
+      assert.dom(chip).isFocused("but it still has the keyboard");
+      assert.deepEqual(heard(), [], "nothing is said before it is saved");
+      answer({ id: "award-critique", type: "emoji", can_undo: true });
+      await pressed;
+
+      assert.dom(chip).isFocused().hasAria("pressed", "true");
+      assert.dom(chip).doesNotHaveClass("disabled");
+      assert.deepEqual(heard(), [
+        i18n("npn_critique_engagement.awards.row.given"),
+      ]);
+
+      await triggerEvent(chip, "keydown", { key: "Enter", repeat: true });
+      assert.strictEqual(asked, 1, "a key held down doesn't take it back");
+
+      const takenBack = click(chip);
+      await waitUntil(() => asked === 2);
+      answer(null);
+      await takenBack;
+      assert.dom(chip).isFocused().hasAria("pressed", "false");
+      assert.strictEqual(
+        heard().at(-1),
+        i18n("npn_critique_engagement.awards.taken_back")
+      );
+    });
+
+    test("after a lost connection the buttons come back and say so", async function (assert) {
+      const post = critique();
+      pretender.put(
+        "/discourse-reactions/posts/42/custom-reactions/award-critique/toggle.json",
+        loseConnection
+      );
+      pretender.get("/posts/42.json", loseConnection);
+
+      await render(<template><NpnAwardRow @post={{post}} /></template>);
+      const chip = find("[data-award='award-critique']");
+      await focus(chip);
+      await click(chip);
+
+      assert
+        .dom(".npn-award-chips__note.--error")
+        .hasText(
+          i18n("npn_critique_engagement.awards.no_answer.maybe_not_saved")
+        )
+        .hasAttribute("role", "alert", "it is read aloud");
+      assert.dom(chip).isFocused().doesNotHaveClass("disabled");
+      assert.dom(chip).hasAria("pressed", "false");
+
+      // The forum tells the page about every change once it is connected again.
+      post.current_user_reaction = { id: "award-critique", can_undo: true };
+      await settled();
+      assert.dom(chip).hasAria("pressed", "true");
+      assert
+        .dom(".npn-award-chips__note")
+        .doesNotExist("nothing is left to try again");
     });
   }
 );

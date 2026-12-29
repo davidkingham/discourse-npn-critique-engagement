@@ -1,9 +1,9 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import { extractError } from "discourse/lib/ajax-error";
 import KeyValueStore from "discourse/lib/key-value-store";
 import DButton from "discourse/ui-kit/d-button";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
@@ -11,11 +11,13 @@ import dEmoji from "discourse/ui-kit/helpers/d-emoji";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import {
+  AwardFailure,
   awardMenu,
   canChangeAward,
   critiqueLength,
   toggleAward,
 } from "../lib/awards";
+import pressOnce from "../lib/press-once";
 
 const STORE_NAMESPACE = "npn_critique_";
 
@@ -32,14 +34,18 @@ const STORE_NAMESPACE = "npn_critique_";
 // This component lists the critics and gives the award. It keeps showing
 // after an award is given so several critics can be thanked, and is gone on
 // the next visit because the question has then been answered.
+//
+// As in NpnAwardChips, a chip stays the same button while the award is saved, so
+// that the keyboard stays on it.
 export default class NpnReworkPrompt extends Component {
+  @service a11y;
   @service appEvents;
   @service currentUser;
   @service siteSettings;
 
   @tracked dismissed = false;
   @tracked savingPostId = null;
-  @tracked error;
+  @tracked failure;
 
   store = new KeyValueStore(STORE_NAMESPACE);
 
@@ -101,7 +107,8 @@ export default class NpnReworkPrompt extends Component {
           post,
           name,
           given,
-          disabled: this.savingPostId !== null || !canChangeAward(post),
+          key: post.user_id,
+          locked: !canChangeAward(post),
           title: i18n(
             `npn_critique_engagement.awards.rework.${given ? "remove" : "give"}`,
             { name, award: award.label }
@@ -129,17 +136,28 @@ export default class NpnReworkPrompt extends Component {
 
   @action
   async toggle(critic) {
-    if (critic.disabled) {
+    if (this.savingPostId !== null || critic.locked) {
       return;
     }
 
     this.savingPostId = critic.post.id;
-    this.error = null;
+    this.failure = null;
 
     try {
-      await toggleAward(critic.post, this.award.id, this.appEvents);
+      const { current_user_reaction } = await toggleAward(
+        critic.post,
+        this.award.id,
+        this.appEvents
+      );
+      this.a11y.announce(
+        current_user_reaction?.id === this.award.id
+          ? i18n("npn_critique_engagement.awards.prompt.given", {
+              name: critic.name,
+            })
+          : i18n("npn_critique_engagement.awards.taken_back")
+      );
     } catch (error) {
-      this.error = extractError(error);
+      this.failure = new AwardFailure(error, critic.post);
     } finally {
       this.savingPostId = null;
     }
@@ -170,18 +188,20 @@ export default class NpnReworkPrompt extends Component {
         </div>
 
         <ul class="npn-award-chips npn-rework-prompt__critics">
-          {{#each this.critics as |critic|}}
+          {{#each this.critics key="key" as |critic|}}
             <li>
               <DButton
                 class={{dConcatClass
                   "npn-award-chips__award"
                   (if critic.given "--given")
+                  (if this.savingPostId "disabled")
                 }}
                 data-post-id={{critic.post.id}}
                 aria-pressed={{if critic.given "true" "false"}}
                 @action={{fn this.toggle critic}}
-                @disabled={{critic.disabled}}
+                @disabled={{critic.locked}}
                 @translatedTitle={{critic.title}}
+                {{on "keydown" pressOnce capture=true}}
               >
                 <span class="npn-award-chips__label">{{critic.name}}</span>
                 {{#if critic.given}}
@@ -192,9 +212,9 @@ export default class NpnReworkPrompt extends Component {
           {{/each}}
         </ul>
 
-        {{#if this.error}}
+        {{#if this.failure.message}}
           <p class="npn-award-chips__note --error" role="alert">
-            {{this.error}}
+            {{this.failure.message}}
           </p>
         {{/if}}
       </div>

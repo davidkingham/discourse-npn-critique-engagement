@@ -1,10 +1,12 @@
 import { trackedObject } from "@ember/reactive/collections";
-import { click, render } from "@ember/test-helpers";
+import { click, find, focus, render } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import KeyValueStore from "discourse/lib/key-value-store";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
+import { i18n } from "discourse-i18n";
 import NpnReworkPrompt from "discourse/plugins/discourse-npn-critique-engagement/discourse/components/npn-rework-prompt";
+import loseConnection from "../helpers/lose-connection";
 
 const TOPIC_ID = 9001;
 const VIEWER_ID = 12;
@@ -134,16 +136,49 @@ module(
       );
 
       await render(<template><NpnReworkPrompt @topic={{topic}} /></template>);
-      await click("[data-post-id='2']");
+      const chip = find("[data-post-id='2']");
+      await focus(chip);
+      await click(chip);
 
       assert.strictEqual(
         alice.current_user_reaction.id,
         "award-helped-my-work"
       );
+      assert.dom(chip).isFocused("the keyboard stays on the button");
+      assert.deepEqual(
+        this.owner
+          .lookup("service:a11y")
+          .announcementHistory.map(({ text }) => text),
+        [
+          i18n("npn_critique_engagement.awards.prompt.given", {
+            name: "Alice Example",
+          }),
+        ],
+        "it is read aloud"
+      );
       assert.dom("[data-post-id='2']").hasClass("--given");
       assert
         .dom("[data-post-id='4']")
         .doesNotHaveClass("--given", "another critic can still be thanked");
+    });
+
+    test("a lost connection is told, and the names can be pressed again", async function (assert) {
+      const topic = reworkedTopic([post({ id: 2 })]);
+      pretender.put(
+        "/discourse-reactions/posts/2/custom-reactions/award-helped-my-work/toggle.json",
+        loseConnection
+      );
+      pretender.get("/posts/2.json", () =>
+        response({ reactions: [], current_user_reaction: null })
+      );
+
+      await render(<template><NpnReworkPrompt @topic={{topic}} /></template>);
+      await click("[data-post-id='2']");
+
+      assert
+        .dom(".npn-rework-prompt [role='alert']")
+        .hasText(i18n("npn_critique_engagement.awards.no_answer.not_saved"));
+      assert.dom("[data-post-id='2']").doesNotHaveClass("disabled");
     });
 
     test("'Not now' hides it and keeps it hidden for that topic", async function (assert) {

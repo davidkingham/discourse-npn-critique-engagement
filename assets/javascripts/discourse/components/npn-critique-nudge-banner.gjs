@@ -16,6 +16,7 @@ const STORE_NAMESPACE = "npn_critique_";
 // eligibility, copy, dismissal, and the once-per-day suppression — shared
 // across every surface via one store key.
 export default class NpnCritiqueNudgeBanner extends Component {
+  @service a11y;
   @service currentUser;
   @service siteSettings;
 
@@ -59,12 +60,17 @@ export default class NpnCritiqueNudgeBanner extends Component {
         .replaceAll("%{shared}", shared)
         .replaceAll("%{critiqued}", critiqued);
     }
-    return i18n("npn_critique_engagement.nudge.copy", { shared, critiqued });
+    return i18n("npn_critique_engagement.nudge.copy", {
+      count: shared,
+      critiqued,
+    });
   }
 
   @action
   markShown() {
     this.store.set({ key: this.storeKey, value: this.todayKey });
+    // For a member who has the page read aloud: the keyboard is already past it.
+    this.a11y.announce(this.message);
   }
 
   @action

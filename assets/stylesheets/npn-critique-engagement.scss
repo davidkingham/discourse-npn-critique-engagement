@@ -137,6 +137,12 @@
   }
 }
 
+// With a touch screen the keyboard goes here when the prompt is hidden, see
+// NpnAwardPrompt. There is nothing to press.
+#reply-control .action-title:focus {
+  outline: none;
+}
+
 // Above the editor on desktop, the prompt comes out of the typing area: a
 // reply opens 255px tall, and that left the photographer one line to write
 // in. So a reply showing the prompt opens taller by the prompt's height, and
@@ -178,7 +184,7 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
       height: 1.5em;
     }
 
-    &:hover:not(:disabled),
+    &:hover:not(:disabled, .disabled),
     &:focus-visible {
       border-color: var(--tertiary);
       background: var(--secondary);
@@ -311,7 +317,7 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
     text-align: left;
     border: 1px solid transparent;
 
-    &:hover:not(:disabled),
+    &:hover:not(:disabled, .disabled),
     &:focus-visible {
       border-color: var(--primary-low);
     }

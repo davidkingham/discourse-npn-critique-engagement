@@ -1,6 +1,8 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
+import didInsert from "@ember/render-modifiers/modifiers/did-insert";
+import didUpdate from "@ember/render-modifiers/modifiers/did-update";
 import { service } from "@ember/service";
 import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
@@ -36,6 +38,8 @@ import NpnAwardChips from "./npn-award-chips";
 // given earlier doesn't count: a photographer who already gave it and now
 // opens Reply has come to write.
 export default class NpnAwardPrompt extends Component {
+  @service a11y;
+  @service capabilities;
   @service composer;
   @service currentUser;
   @service site;
@@ -116,14 +120,52 @@ export default class NpnAwardPrompt extends Component {
     return this.givenHere && !!model && !(model.replyLength > 0);
   }
 
+  // The photographer starts in the writing box, so one who has the page read
+  // aloud wouldn't learn that there is a question beside it.
   @action
-  awardChanged() {
-    this.changedHere = this.post.id;
+  askAloud() {
+    if (!this.given) {
+      this.a11y.announce(this.message);
+    }
+  }
+
+  @action
+  awardChanged(post) {
+    this.changedHere = post.id;
+    if (post === this.post) {
+      this.a11y.announce(
+        this.given
+          ? this.message
+          : i18n("npn_critique_engagement.awards.taken_back")
+      );
+    }
   }
 
   @action
   dismiss() {
+    this.keepKeyboardInReply();
     this.dismissed = true;
+  }
+
+  // The button that hides the prompt goes with it, and the keyboard would be
+  // back at the top of the page. It goes on to the writing box. With a touch
+  // screen that would open the on-screen keyboard, so there it goes to the heading
+  // of the reply.
+  keepKeyboardInReply() {
+    const { activeElement } = document;
+    if (
+      activeElement === document.body ||
+      activeElement?.closest(".npn-award-prompt")
+    ) {
+      const { touchFirst } = this.capabilities;
+      const target = document.querySelector(
+        `#reply-control ${touchFirst ? ".action-title" : ".d-editor-input"}`
+      );
+      if (touchFirst && target) {
+        target.tabIndex = -1;
+      }
+      target?.focus({ preventScroll: true });
+    }
   }
 
   // Closing an empty reply discards nothing. If anything was typed after
@@ -135,7 +177,13 @@ export default class NpnAwardPrompt extends Component {
 
   <template>
     {{#if this.shown}}
-      <div class="npn-award-prompt" role="group" aria-label={{this.message}}>
+      <div
+        class="npn-award-prompt"
+        role="group"
+        aria-label={{this.message}}
+        {{didInsert this.askAloud}}
+        {{didUpdate this.askAloud this.post.id}}
+      >
         <div class="npn-award-prompt__header">
           {{dIcon "award"}}
           <p class="npn-award-prompt__message">{{this.message}}</p>

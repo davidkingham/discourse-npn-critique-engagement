@@ -1,9 +1,9 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import { extractError } from "discourse/lib/ajax-error";
 import DButton from "discourse/ui-kit/d-button";
 import DModal from "discourse/ui-kit/d-modal";
 import DModalCancel from "discourse/ui-kit/d-modal-cancel";
@@ -12,6 +12,7 @@ import dEmoji from "discourse/ui-kit/helpers/d-emoji";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import {
+  AwardFailure,
   awardMenu,
   awardReactionIds,
   awardReplacesReaction,
@@ -21,6 +22,7 @@ import {
   reactionCount,
   toggleAward,
 } from "../lib/awards";
+import pressOnce from "../lib/press-once";
 
 // The "Give an award" modal behind the post-menu award button.
 //
@@ -29,12 +31,13 @@ import {
 // giver has to make, and they can only make it if they know what the
 // awards mean.
 export default class NpnAwardModal extends Component {
+  @service a11y;
   @service appEvents;
   @service currentUser;
   @service siteSettings;
 
   @tracked saving = false;
-  @tracked flash;
+  @tracked failure;
 
   get post() {
     return this.args.model.post;
@@ -91,24 +94,38 @@ export default class NpnAwardModal extends Component {
     return canChangeAward(this.post);
   }
 
-  get disabled() {
-    return this.saving || !this.canAct;
+  get locked() {
+    return !this.canAct;
   }
 
   @action
   async toggle(award) {
-    if (this.disabled) {
+    if (this.saving || this.locked) {
       return;
     }
 
     this.saving = true;
-    this.flash = null;
+    this.failure = null;
 
     try {
-      await toggleAward(this.post, award.id, this.appEvents);
-      this.args.closeModal();
+      const { current_user_reaction } = await toggleAward(
+        this.post,
+        award.id,
+        this.appEvents
+      );
+      // The member may have closed it while the forum took its time. Another
+      // window could be open by now.
+      if (!this.isDestroying) {
+        this.args.closeModal();
+      }
+      // For a member who has the page read aloud: the window just went away.
+      this.a11y.announce(
+        i18n(
+          `npn_critique_engagement.awards.${current_user_reaction?.id === award.id ? "saved" : "taken_back"}`
+        )
+      );
     } catch (error) {
-      this.flash = extractError(error);
+      this.failure = new AwardFailure(error, this.post);
     } finally {
       this.saving = false;
     }
@@ -118,7 +135,7 @@ export default class NpnAwardModal extends Component {
     <DModal
       @closeModal={{@closeModal}}
       @title={{i18n "npn_critique_engagement.awards.modal.title"}}
-      @flash={{this.flash}}
+      @flash={{this.failure.message}}
       class="npn-award-modal"
     >
       <:body>
@@ -139,18 +156,20 @@ export default class NpnAwardModal extends Component {
         {{/if}}
 
         <ul class="npn-award-modal__list">
-          {{#each this.awards as |award|}}
+          {{#each this.awards key="id" as |award|}}
             <li class="npn-award-modal__item">
               <DButton
                 class={{dConcatClass
                   "npn-award-modal__award"
                   "btn-flat"
                   (if award.given "--given")
+                  (if this.saving "disabled")
                 }}
                 data-award={{award.id}}
                 @action={{fn this.toggle award}}
-                @disabled={{this.disabled}}
+                @disabled={{this.locked}}
                 @translatedTitle={{award.title}}
+                {{on "keydown" pressOnce capture=true}}
               >
                 <span class="npn-award-modal__emoji">{{dEmoji award.id}}</span>
                 <span class="npn-award-modal__text">
