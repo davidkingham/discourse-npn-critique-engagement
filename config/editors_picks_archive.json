@@ -1907,7 +1907,8 @@
               "photographer": "Richard Sandor",
               "username": "Richard_Sandor",
               "topic_id": 2227,
-              "image": "89a6f5faf939080ff43947abd36a9ed325945da7"
+              "image": "89a6f5faf939080ff43947abd36a9ed325945da7",
+              "skip_tile": true
             },
             {
               "place": 2,

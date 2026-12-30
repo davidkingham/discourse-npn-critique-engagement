@@ -473,11 +473,12 @@ module DiscourseNpnCritiqueEngagement
       private
 
       # First places from every category, then second and third places to fill
-      # the grid. A few extra stand in for photographs that can't be shown.
+      # the grid. skip_tile marks a photograph the crop would spoil. A few extra
+      # stand in for photographs that can't be shown.
       def tile_entries(year)
         EditorsPicksGallery.source_for(year, @galleries[year])["categories"]
           .flat_map { |category| category["winners"] }
-          .select { |winner| winner["image"] }
+          .select { |winner| winner["image"] && !winner["skip_tile"] }
           .sort_by
           .with_index { |winner, index| [winner["place"], index] }
           .first(TILES_PER_YEAR + 5)

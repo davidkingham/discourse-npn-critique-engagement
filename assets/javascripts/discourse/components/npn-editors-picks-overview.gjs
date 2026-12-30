@@ -83,13 +83,15 @@ export default <template>
             >
               <span class="npn-editors-picks-overview__tiles">
                 {{#each entry.tiles as |src|}}
-                  <img
-                    src={{src}}
-                    alt=""
-                    width="300"
-                    height="300"
-                    loading="lazy"
-                  />
+                  <span class="npn-editors-picks-overview__tile">
+                    <img
+                      src={{src}}
+                      alt=""
+                      width="300"
+                      height="300"
+                      loading="lazy"
+                    />
+                  </span>
                 {{/each}}
               </span>
               <span class="npn-editors-picks-overview__label">
