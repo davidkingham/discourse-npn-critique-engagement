@@ -30,6 +30,7 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
     SiteSetting.npn_critique_category = category.id.to_s
     SiteSetting.npn_year_end_categories = "birds:Birds:birds:"
     Discourse.redis.del("npn-editors-picks-copies-#{year}")
+    Discourse.redis.del("npn-editors-picks-copies-front-page")
     DiscourseNpnCritiqueEngagement::YearEndPlace.create!(
       year: year,
       category: "birds",
@@ -135,14 +136,44 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
       sign_in(admin)
       get "/editors-picks.json"
       expect(response.parsed_body["years"].first).to include("year" => year, "draft" => true)
-      expect(response.parsed_body["years"].first["cover"]["width"]).to eq(2000)
-      expect(response.parsed_body["years"].first["cover"]["src"]).to end_with(copy.url)
+      expect(response.parsed_body["years"].first["tiles"]).to contain_exactly(end_with(copy.url))
       expect(response.body).not_to include(upload.url)
 
       publish
       sign_out
       get "/editors-picks.json"
       expect(response.parsed_body["years"].first).to include("year" => year, "draft" => false)
+    end
+
+    it "shows a year as square copies of its winners and asks for the missing ones" do
+      Fabricate(:optimized_image, upload: upload, width: 1200, height: 600)
+      Fabricate(:optimized_image, upload: upload, width: 800, height: 400)
+      publish
+
+      expect_enqueued_with(
+        job: :npn_editors_picks_copies,
+        args: {
+          upload_ids: [],
+          square_upload_ids: [upload.id],
+        },
+      ) { get "/editors-picks.json" }
+
+      square = Fabricate(:optimized_image, upload: upload, width: 300, height: 300)
+      get "/editors-picks.json"
+      expect(response.parsed_body["years"].first["tiles"]).to contain_exactly(end_with(square.url))
+    end
+
+    it "leaves photographs visitors can't see out of the year's grid" do
+      Fabricate(:optimized_image, upload: upload, width: 300, height: 300)
+      publish
+      UserCustomField.create!(user: photographer, name: "npn_hide_from_visitors", value: "true")
+
+      get "/editors-picks.json"
+      expect(response.parsed_body["years"].first["tiles"]).to eq([])
+
+      sign_in(moderator)
+      get "/editors-picks.json"
+      expect(response.parsed_body["years"].first["tiles"].size).to eq(1)
     end
 
     it "gives search engines the picks and the years" do

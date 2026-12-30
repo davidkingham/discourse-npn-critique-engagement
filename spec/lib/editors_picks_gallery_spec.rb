@@ -39,4 +39,15 @@ describe Jobs::NpnEditorsPicksCopies do
       [1200, 600],
     )
   end
+
+  it "makes the square copies the front page is missing" do
+    upload = Fabricate(:image_upload, width: 4000, height: 2000)
+    upload.save!
+
+    described_class.new.execute(upload_ids: [], square_upload_ids: [upload.id])
+
+    expect(OptimizedImage.where(upload: upload).pluck(:width, :height)).to contain_exactly(
+      [300, 300],
+    )
+  end
 end

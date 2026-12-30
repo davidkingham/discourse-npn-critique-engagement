@@ -13,6 +13,9 @@ module DiscourseNpnCritiqueEngagement
     # Longest side, in pixels, of the resized copies the page asks for. It uses
     # nothing larger than the last one. The full-size photograph is in the critique.
     COPY_SIZES = [800, 1200].freeze
+    # Each year on the front page is a 3x3 grid of its winners, cropped square.
+    TILES_PER_YEAR = 9
+    TILE_SIZE = 300
     # How many of the newest picks to look through for each category's latest.
     LATEST_CANDIDATES = 300
     HIDDEN_FROM_VISITORS_FIELD = "npn_hide_from_visitors"
@@ -177,6 +180,20 @@ module DiscourseNpnCritiqueEngagement
         .sort_by(&:width)
     end
 
+    def square_copy(copies)
+      copies
+        .select do |copy|
+          copy.url.present? && copy.width == copy.height && copy.width.between?(200, 600)
+        end
+        .min_by(&:width)
+    end
+
+    def missing_square?(upload, copies)
+      return false if upload.width.blank? || upload.height.blank?
+
+      [upload.width, upload.height].min >= TILE_SIZE && square_copy(copies).nil?
+    end
+
     def missing_sizes(upload, copies)
       return [] if upload.width.blank? || upload.height.blank?
 
@@ -285,9 +302,13 @@ module DiscourseNpnCritiqueEngagement
         topics[entry["topic_id"]]&.user || users_by_username[entry["username"]&.downcase]
       end
 
+      def former_member?(entry, user)
+        entry["photographer"].blank? || (user.present? && anonymized_ids.include?(user.id))
+      end
+
       def winner_json(entry)
         user = photographer(entry)
-        former = entry["photographer"].blank? || (user && anonymized_ids.include?(user.id))
+        former = former_member?(entry, user)
         members_only = user.present? && hidden_ids.include?(user.id)
 
         {
@@ -379,11 +400,17 @@ module DiscourseNpnCritiqueEngagement
               EditorsPicksGallery.missing_sizes(upload, upload.optimized_images).any?
             end
             .map(&:id)
-        return if ids.empty?
+        enqueue_copies(upload_ids: ids)
+      end
+
+      # At most once a day, so a photograph that can't be resized isn't tried on
+      # every visit.
+      def enqueue_copies(args)
+        return if args.values.all?(&:empty?)
 
         key = "npn-editors-picks-copies-#{year}"
         if ::Discourse.redis.set(key, 1, nx: true, ex: 1.day.to_i)
-          ::Jobs.enqueue(:npn_editors_picks_copies, upload_ids: ids)
+          ::Jobs.enqueue(:npn_editors_picks_copies, args)
         end
       end
     end
@@ -398,11 +425,11 @@ module DiscourseNpnCritiqueEngagement
           @latest.transform_values do |topic|
             EditorsPicksGallery.topic_entry(topic, revised[topic.id])
           end
-        @first_places = @visible_years.index_with { |year| first_places(year) }
+        @tile_entries = @visible_years.index_with { |year| tile_entries(year) }
 
-        winners = @picks.values + @first_places.values.flatten
+        winners = @picks.values + @tile_entries.values.flatten
         super(
-          year: "overview",
+          year: "front-page",
           source: {
             "categories" => [{ "winners" => winners }],
           },
@@ -431,8 +458,11 @@ module DiscourseNpnCritiqueEngagement
               {
                 year: year,
                 draft: published.exclude?(year),
-                cover:
-                  @first_places[year].lazy.filter_map { |entry| winner_json(entry)[:image] }.first,
+                tiles:
+                  @tile_entries[year]
+                    .lazy
+                    .filter_map { |entry| tile_src(entry) }
+                    .first(TILES_PER_YEAR),
               }
             end,
         }
@@ -442,10 +472,50 @@ module DiscourseNpnCritiqueEngagement
 
       private
 
-      def first_places(year)
-        EditorsPicksGallery.source_for(year, @galleries[year])[
-          "categories"
-        ].filter_map { |category| category["winners"].find { |winner| winner["place"] == 1 } }
+      # First places from every category, then second and third places to fill
+      # the grid. skip_tile marks a photograph the crop would spoil. A few extra
+      # stand in for photographs that can't be shown.
+      def tile_entries(year)
+        EditorsPicksGallery.source_for(year, @galleries[year])["categories"]
+          .flat_map { |category| category["winners"] }
+          .select { |winner| winner["image"] && !winner["skip_tile"] }
+          .sort_by
+          .with_index { |winner, index| [winner["place"], index] }
+          .first(TILES_PER_YEAR + 5)
+      end
+
+      def tile_src(entry)
+        user = photographer(entry)
+        return nil if former_member?(entry, user) || (user && hidden_ids.include?(user.id))
+
+        upload = uploads[entry["image"]]
+        return nil if upload.nil?
+
+        square = EditorsPicksGallery.square_copy(upload.optimized_images)
+        square ? cook(square.url, upload) : image_json(entry)&.dig(:src)
+      end
+
+      def enqueue_missing_copies
+        return if ::Discourse.readonly_mode?
+
+        whole =
+          @picks
+            .values
+            .filter_map { |entry| uploads[entry["image"]] }
+            .select do |upload|
+              EditorsPicksGallery.missing_sizes(upload, upload.optimized_images).any?
+            end
+        square =
+          @tile_entries
+            .values
+            .flatten
+            .filter_map { |entry| uploads[entry["image"]] }
+            .uniq
+            .select do |upload|
+              EditorsPicksGallery.missing_square?(upload, upload.optimized_images)
+            end
+
+        enqueue_copies(upload_ids: whole.map(&:id), square_upload_ids: square.map(&:id))
       end
     end
   end

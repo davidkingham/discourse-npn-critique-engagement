@@ -81,13 +81,19 @@ export default <template>
               @model={{entry.year}}
               class="npn-editors-picks-overview__year"
             >
-              {{#if entry.cover}}
-                <NpnGalleryImage
-                  @alt=""
-                  @image={{entry.cover}}
-                  @maxWidth={{360}}
-                />
-              {{/if}}
+              <span class="npn-editors-picks-overview__tiles">
+                {{#each entry.tiles as |src|}}
+                  <span class="npn-editors-picks-overview__tile">
+                    <img
+                      src={{src}}
+                      alt=""
+                      width="300"
+                      height="300"
+                      loading="lazy"
+                    />
+                  </span>
+                {{/each}}
+              </span>
               <span class="npn-editors-picks-overview__label">
                 {{entry.year}}
                 {{#if entry.draft}}
