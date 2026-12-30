@@ -206,8 +206,8 @@ engagement standing beside them.
 ### Editors' Picks gallery (`/editors-picks`)
 
 The latest weekly pick in each category, with links to all of that category's
-picks, then every year's winners. Each year has its own address
-(`/editors-picks/2025`).
+picks, then every year's winners as a 3x3 grid of square crops, first places
+first. Each year has its own address (`/editors-picks/2025`).
 
 - **Categories** on the front page come from `npn_fair_feed_pick_genres`.
 - **Links** to the selection criteria and the older archive come from

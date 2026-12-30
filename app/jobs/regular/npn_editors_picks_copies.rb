@@ -21,6 +21,16 @@ module Jobs
               upload.get_optimized_image(width, height)
             end
         end
+
+      # Asking for a square crops the middle of the photograph.
+      ::Upload
+        .where(id: args[:square_upload_ids])
+        .includes(:optimized_images)
+        .find_each do |upload|
+          if gallery.missing_square?(upload, upload.optimized_images)
+            upload.get_optimized_image(gallery::TILE_SIZE, gallery::TILE_SIZE)
+          end
+        end
     end
   end
 end
