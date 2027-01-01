@@ -51,17 +51,17 @@ end
 #
 # Table name: npn_critique_year_end_galleries
 #
-#  id           :bigint           not null, primary key
-#  categories   :jsonb            not null
-#  intro        :text
-#  published_at :datetime
-#  recognition_text :text
+#  id                  :bigint           not null, primary key
+#  categories          :jsonb            not null
+#  intro               :text
+#  published_at        :datetime
+#  recognition_text    :text
+#  year                :integer          not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
 #  recognition_user_id :integer
-#  year         :integer          not null
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  topic_id     :integer
-#  user_id      :integer          not null
+#  topic_id            :integer
+#  user_id             :integer          not null
 #
 # Indexes
 #
