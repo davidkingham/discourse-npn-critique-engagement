@@ -237,9 +237,27 @@ en:
         no_picks: "No picks to show."
         overview_title: "Year-end overview"
         overview_heading: "%{year} Editors' Picks: all categories"
-        overview_description: "Each category's images from the moderators' lists, most chosen first. The number is how many moderators ranked it. Set First, Second, and Third, then build the winners topic. Only one award per person, so watch for photographers in more than one category."
+        overview_description: "Each category's images from the moderators' lists, most chosen first. The number is how many moderators ranked it."
+        guide:
+          title: "How year-end picks work"
+          steps_title: "Steps"
+          steps:
+            tags: "Early December: the Editors' Pick year runs Dec 15 to Dec 14. Before it closes, skim the year's picks and fix tags (black-and-white, grand, intimate), because the category lists come from the tags."
+            lists: 'Around Dec 15: message the moderators. Link them to the Year-end Editors'' Picks page and ask them to rank their top 5 in each of their categories and click "Mark my list done" by Dec 30. The names under each category below show who is done. Nudge anyone still in progress on Dec 29.'
+            places: "Dec 30 to Jan 1: set First, Second, and Third in every category below, using the rules underneath."
+            recognition: "In the Public gallery page panel, add the Nature Photographer of the Year's username and a paragraph about their year, plus an introduction if you want one. Preview the page to check it."
+            topic: 'Post a short congratulations topic that links to the %{year} page, and paste its address in the panel. The page lists the winners, so the topic doesn''t need to. "Draft a winners topic" is there if you''d rather post the full list.'
+            publish: "Jan 1: click Publish. The page goes public, the New Year banner shows on every page for two weeks, and each winner gets a personal message from you with their places and a link."
+            after: "After New Year, ask the moderators how it went and note any changes for %{next_year}."
+          rules_title: "Rules for choosing"
+          rules:
+            one_award: "One award per member. Black and White is the exception: a member can place there and in one other category."
+            moderators: "Moderators can win, but not in a category they moderate."
+            activity: "Activity counts. When images are close, favor members who give critiques and take part (the critiques and picks numbers on each entry)."
+            creative: "At year end, give a little extra weight to powerful, creative images."
         back_to_lists: "Category lists"
-        build_topic: "Build winners topic"
+        build_topic: "Draft a winners topic"
+        build_topic_title: "Opens a new topic listing every winner. Optional: the public page already lists them."
         place_label: "Award"
         no_place: "No award"
         also_listed: "Also on lists in %{category}"

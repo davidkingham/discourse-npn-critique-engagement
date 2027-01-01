@@ -1,6 +1,6 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { array, fn, hash } from "@ember/helper";
+import { array, concat, fn, hash } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { LinkTo } from "@ember/routing";
@@ -13,6 +13,16 @@ import { i18n } from "discourse-i18n";
 import NpnYearEndGalleryForm from "./npn-year-end-gallery-form";
 
 const PLACES = [1, 2, 3];
+const GUIDE_STEPS = [
+  "tags",
+  "lists",
+  "places",
+  "recognition",
+  "topic",
+  "publish",
+  "after",
+];
+const GUIDE_RULES = ["one_award", "moderators", "activity", "creative"];
 
 function placeLabel(place) {
   return i18n(`npn_critique_engagement.year_end.places.${place}`);
@@ -32,6 +42,15 @@ export default class NpnYearEndOverview extends Component {
   // Place changes applied locally, keyed to the model they were made on.
   @tracked placesOverride = null;
   @tracked building = false;
+
+  // Open until this year is published, so it's there when the work starts.
+  get guideOpen() {
+    return !this.args.model.gallery?.published_at;
+  }
+
+  get nextYear() {
+    return this.args.model.year + 1;
+  }
 
   get places() {
     if (this.placesOverride?.model === this.args.model) {
@@ -136,6 +155,29 @@ export default class NpnYearEndOverview extends Component {
         <p class="npn-year-end__description">
           {{i18n "npn_critique_engagement.year_end.overview_description"}}
         </p>
+        <details class="npn-year-end-overview__guide" open={{this.guideOpen}}>
+          <summary>{{i18n
+              "npn_critique_engagement.year_end.guide.title"
+            }}</summary>
+          <h3>{{i18n "npn_critique_engagement.year_end.guide.steps_title"}}</h3>
+          <ol>
+            {{#each GUIDE_STEPS as |step|}}
+              <li>{{i18n
+                  (concat "npn_critique_engagement.year_end.guide.steps." step)
+                  year=@model.year
+                  next_year=this.nextYear
+                }}</li>
+            {{/each}}
+          </ol>
+          <h3>{{i18n "npn_critique_engagement.year_end.guide.rules_title"}}</h3>
+          <ul>
+            {{#each GUIDE_RULES as |rule|}}
+              <li>{{i18n
+                  (concat "npn_critique_engagement.year_end.guide.rules." rule)
+                }}</li>
+            {{/each}}
+          </ul>
+        </details>
         <div class="npn-year-end__year">
           <LinkTo
             @route="critique-year-end"
@@ -146,10 +188,11 @@ export default class NpnYearEndOverview extends Component {
           </LinkTo>
           <DButton
             @action={{this.buildTopic}}
-            @icon="trophy"
+            @icon="pen"
             @label="npn_critique_engagement.year_end.build_topic"
+            @title="npn_critique_engagement.year_end.build_topic_title"
             @disabled={{if this.building true (eq this.placedCount 0)}}
-            class="btn-primary"
+            class="btn-default"
           />
         </div>
       </header>

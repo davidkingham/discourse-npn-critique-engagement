@@ -57,6 +57,7 @@ end
 #  intro               :text
 #  published_at        :datetime
 #  recognition_text    :text
+#  winners_notified_at :datetime
 #  year                :integer          not null
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null

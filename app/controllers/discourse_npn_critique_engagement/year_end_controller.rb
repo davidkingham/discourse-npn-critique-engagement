@@ -232,6 +232,9 @@ module DiscourseNpnCritiqueEngagement
       end
 
       if gallery.save
+        if gallery.published? && gallery.winners_notified_at.nil?
+          ::Jobs.enqueue(:npn_year_end_notify_winners, gallery_id: gallery.id)
+        end
         render json: gallery_json(gallery)
       else
         render_json_error(gallery)

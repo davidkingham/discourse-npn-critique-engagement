@@ -398,6 +398,40 @@ module DiscourseNpnCritiqueEngagement
       ["<div data-theme-toc=\"true\"> </div>", intro, *sections].join("\n\n---\n\n")
     end
 
+    # {User => message} for everyone who placed in the gallery's year or is
+    # its Nature Photographer of the Year.
+    def winner_messages(gallery)
+      year = gallery.year
+      places = YearEndPlace.where(year: year).includes(topic: :user).order(:place)
+      labels = categories.to_h { |cat| [cat.key, cat.label] }
+      url = gallery_url(year)
+      scope = "npn_critique_engagement.year_end.winner_message"
+
+      lines = Hash.new { |hash, user| hash[user] = [] }
+      places.each do |entry|
+        user = entry.topic&.user
+        next if user.nil? || labels[entry.category].nil?
+
+        lines[user] << I18n.t(
+          "#{scope}.place_line",
+          place: PLACES[entry.place],
+          category: labels[entry.category],
+          title: entry.topic.title,
+          url: entry.topic.url,
+        )
+      end
+      lines[gallery.recognition_user] << I18n.t("#{scope}.recognition_line") if gallery.recognition
+
+      lines.to_h do |user, user_lines|
+        raw = [
+          I18n.t("#{scope}.opening", name: user.name.presence || user.username, year: year),
+          *user_lines,
+          I18n.t("#{scope}.closing", url: url),
+        ].join("\n\n")
+        [user, raw]
+      end
+    end
+
     # Members can win in only one category. Categories listed in
     # npn_year_end_one_award_exempt don't count toward that, either way:
     # placing there is always allowed, and a place there doesn't block one
