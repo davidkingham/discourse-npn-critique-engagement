@@ -57,11 +57,11 @@ end
 #  intro               :text
 #  published_at        :datetime
 #  recognition_text    :text
+#  winners_notified_at :datetime
 #  year                :integer          not null
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  recognition_user_id :integer
-#  winners_notified_at :datetime
 #  topic_id            :integer
 #  user_id             :integer          not null
 #
