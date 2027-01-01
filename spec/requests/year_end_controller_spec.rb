@@ -584,6 +584,18 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
         sign_in(admin)
         place(bird, 1)
         winner = Fabricate(:user, name: "Pat Example")
+        ranked_photo = pick_topic(winner, [birds_tag], created_at: in_year - 2.days)
+        newer_photo = pick_topic(winner, [birds_tag], created_at: in_year)
+        [ranked_photo, newer_photo].each do |topic|
+          topic.update!(image_upload: Fabricate(:image_upload, user: winner))
+        end
+        DiscourseNpnCritiqueEngagement::YearEndEntry.create!(
+          year: year,
+          category: "avian",
+          topic: ranked_photo,
+          user: moderator,
+          rank: 3,
+        )
 
         put "/moderate/year-end/gallery.json",
             params: {
@@ -609,12 +621,16 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
           "username" => winner.username,
           "text" => ["First paragraph.", "Second paragraph."],
         )
+        expect(response.parsed_body["recognition"]["images"].map { |i| i["title"] }).to eq(
+          [ranked_photo.title, newer_photo.title],
+        )
 
         get "/moderate/year-end/winners.json", params: { year: year }
         expect(response.parsed_body["raw"]).to include(
           "## Nature Photographer of the Year: Pat Example",
           "@#{winner.username}",
           "Second paragraph.",
+          "![#{ranked_photo.title}",
         )
 
         put "/moderate/year-end/gallery.json", params: { year: year, recognition_username: "" }

@@ -20,6 +20,7 @@ module DiscourseNpnCritiqueEngagement
     ANNOUNCEMENT_CACHE_KEY = "npn-editors-picks-announcement"
     # How many of the newest picks to look through for each category's latest.
     LATEST_CANDIDATES = 300
+    RECOGNITION_IMAGE_LIMIT = 6
     HIDDEN_FROM_VISITORS_FIELD = "npn_hide_from_visitors"
 
     def archive
@@ -167,6 +168,28 @@ module DiscourseNpnCritiqueEngagement
     end
 
     # A topic in the archive file's winner shape, showing its latest revision.
+    # Up to six of the member's Editors' Picks from the year to show with
+    # Nature Photographer of the Year: the ones most moderators ranked in
+    # their year-end top lists first, then the newest.
+    def recognition_images(year, user)
+      topics = YearEnd.year_topics(year).where(user_id: user.id).includes(:image_upload).to_a
+      return [] if topics.empty?
+
+      revised = YearEnd.revised_uploads(topics.map(&:id))
+      votes =
+        YearEndEntry
+          .where(year: year, topic_id: topics.map(&:id))
+          .where.not(rank: nil)
+          .group(:topic_id)
+          .count
+
+      topics
+        .select { |topic| revised[topic.id] || topic.image_upload }
+        .sort_by { |topic| [-votes.fetch(topic.id, 0), -topic.created_at.to_i] }
+        .first(RECOGNITION_IMAGE_LIMIT)
+        .map { |topic| topic_entry(topic, revised[topic.id]).slice("title", "topic_id", "image") }
+    end
+
     def topic_entry(topic, revised_upload)
       {
         "title" => topic.title,

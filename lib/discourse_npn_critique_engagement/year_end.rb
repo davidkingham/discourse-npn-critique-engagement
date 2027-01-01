@@ -378,10 +378,20 @@ module DiscourseNpnCritiqueEngagement
         I18n.t("npn_critique_engagement.year_end.winners_intro", year: year, url: gallery_url(year))
       recognition = YearEndGallery.find_by(year: year)&.recognition
       if recognition
+        image_ids = recognition["images"].map { |entry| entry["topic_id"] }
+        image_topics = Topic.where(id: image_ids).includes(:image_upload).index_by(&:id)
+        image_revised = revised_uploads(image_ids)
+        images =
+          image_ids.filter_map do |id|
+            topic = image_topics[id]
+            image_markdown(topic, image_revised[id]) if topic
+          end
+
         sections << [
           "## #{recognition["heading"]}: #{recognition["photographer"]}",
           "@#{recognition["username"]}",
           *recognition["text"],
+          *images,
         ].join("\n\n")
       end
 
