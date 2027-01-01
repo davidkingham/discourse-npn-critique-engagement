@@ -672,6 +672,8 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
           "published_at" => nil,
           "topic_url" => announcement.url,
           "intro" => "Hello",
+          "recognition_username" => nil,
+          "recognition_text" => nil,
         )
 
         put "/moderate/year-end/gallery.json", params: { year: year, publish: true }
