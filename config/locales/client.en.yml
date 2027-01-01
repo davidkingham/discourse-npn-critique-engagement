@@ -243,10 +243,10 @@ en:
           steps_title: "Steps"
           steps:
             lists: 'Early December, ask the moderators to rank their top 5 in each of their categories on the Year-end Editors'' Picks page and click "Mark my list done" by Dec 30. The names under each category below show who is done.'
-            places: "Set First, Second, and Third in every category below, using the rules underneath."
+            places: "Dec 30 to Jan 1: set First, Second, and Third in every category below, using the rules underneath."
             recognition: "In the Public gallery page panel, add the Nature Photographer of the Year's username and a paragraph about their year, plus an introduction if you want one. Preview the page to check it."
             topic: 'Post a short congratulations topic that links to the %{year} page, and paste its address in the panel. The page lists the winners, so the topic doesn''t need to. "Draft a winners topic" is there if you''d rather post the full list.'
-            publish: "Click Publish. The page goes public, the New Year banner shows on every page for two weeks, and each winner gets a personal message from you with their places and a link."
+            publish: "Jan 1: click Publish. The page goes public, the New Year banner shows on every page for two weeks, and each winner gets a personal message from you with their places and a link."
             after: "After New Year, ask the moderators how it went and note any changes for %{next_year}."
           rules_title: "Rules for choosing"
           rules:
