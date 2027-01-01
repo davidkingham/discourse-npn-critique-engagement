@@ -172,7 +172,7 @@ module DiscourseNpnCritiqueEngagement
     # Nature Photographer of the Year: the ones most moderators ranked in
     # their year-end top lists first, then the newest.
     def recognition_images(year, user)
-      topics = YearEnd.year_topics(year).where(user_id: user.id).includes(:image_upload).to_a
+      topics = YearEnd.year_topics(year).select { |topic| topic.user_id == user.id }
       return [] if topics.empty?
 
       revised = YearEnd.revised_uploads(topics.map(&:id))
