@@ -242,7 +242,8 @@ en:
           title: "How year-end picks work"
           steps_title: "Steps"
           steps:
-            lists: 'Early December, ask the moderators to rank their top 5 in each of their categories on the Year-end Editors'' Picks page and click "Mark my list done" by Dec 30. The names under each category below show who is done.'
+            tags: "Early December: the Editors' Pick year runs Dec 15 to Dec 14. Before it closes, skim the year's picks and fix tags (black-and-white, grand, intimate), because the category lists come from the tags."
+            lists: 'Around Dec 15: message the moderators. Link them to the Year-end Editors'' Picks page and ask them to rank their top 5 in each of their categories and click "Mark my list done" by Dec 30. The names under each category below show who is done. Nudge anyone still in progress on Dec 29.'
             places: "Dec 30 to Jan 1: set First, Second, and Third in every category below, using the rules underneath."
             recognition: "In the Public gallery page panel, add the Nature Photographer of the Year's username and a paragraph about their year, plus an introduction if you want one. Preview the page to check it."
             topic: 'Post a short congratulations topic that links to the %{year} page, and paste its address in the panel. The page lists the winners, so the topic doesn''t need to. "Draft a winners topic" is there if you''d rather post the full list.'

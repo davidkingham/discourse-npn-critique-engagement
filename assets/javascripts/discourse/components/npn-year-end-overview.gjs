@@ -14,6 +14,7 @@ import NpnYearEndGalleryForm from "./npn-year-end-gallery-form";
 
 const PLACES = [1, 2, 3];
 const GUIDE_STEPS = [
+  "tags",
   "lists",
   "places",
   "recognition",
