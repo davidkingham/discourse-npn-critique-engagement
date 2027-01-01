@@ -2420,17 +2420,17 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
 
 // The new year's announcement keeps its night sky in light and dark mode.
 .npn-picks-announcement {
-  --pink: #ff5c9a;
-  --aqua: #45e3dc;
-  --violet: #ab8cff;
-  --coral: #ff7d5c;
+  --pink: #7fd6b4;
+  --aqua: #8fc7e0;
+  --violet: #b9b2e6;
+  --coral: #7fd6b4;
   position: relative;
   overflow: hidden;
   margin-block-end: 1.5em;
   color: #fff;
   background:
-    radial-gradient(ellipse at 80% 130%, #7a2a78 0%, transparent 60%),
-    linear-gradient(115deg, #0c1338 0%, #1a1a56 55%, #33206b 100%);
+    radial-gradient(ellipse at 80% 130%, #2f7d6d 0%, transparent 60%),
+    linear-gradient(115deg, #0d1d2b 0%, #12303b 55%, #1c4a4b 100%);
   border-radius: var(--d-border-radius-large);
 
   &__sky {
@@ -2515,7 +2515,7 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
   }
 
   &__greeting {
-    color: var(--aqua);
+    color: #9be0c5;
     font-weight: bold;
   }
 
@@ -2530,13 +2530,13 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
 
   &__action {
     padding: 0.4em 1em;
-    color: #0c1338;
+    color: #0d1d2b;
     font-weight: bold;
-    background: var(--pink);
+    background: #9be0c5;
     border-radius: 2em;
 
     .npn-picks-announcement__link:hover & {
-      background: #ff85b3;
+      background: #b9ecd8;
     }
   }
 
