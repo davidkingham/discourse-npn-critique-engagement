@@ -16,6 +16,8 @@ module DiscourseNpnCritiqueEngagement
     # Each year on the front page is a 3x3 grid of its winners, cropped square.
     TILES_PER_YEAR = 9
     TILE_SIZE = 300
+    ANNOUNCEMENT_PHOTOS = 5
+    ANNOUNCEMENT_CACHE_KEY = "npn-editors-picks-announcement"
     # How many of the newest picks to look through for each category's latest.
     LATEST_CANDIDATES = 300
     HIDDEN_FROM_VISITORS_FIELD = "npn_hide_from_visitors"
@@ -84,6 +86,25 @@ module DiscourseNpnCritiqueEngagement
     # The front page: each category's latest weekly pick, then the years.
     def overview(guardian)
       Overview.new(guardian).as_json
+    end
+
+    # {year:, photos:} while the newest published year is still news, else nil.
+    def announcement
+      days = SiteSetting.npn_editors_picks_banner_days
+      return nil if days.zero?
+
+      ::Discourse
+        .cache
+        .fetch(ANNOUNCEMENT_CACHE_KEY, expires_in: 10.minutes) do
+          gallery = YearEndGallery.where("published_at > ?", days.days.ago).order(year: :desc).first
+          gallery ? Announcement.new(gallery).as_json : {}
+        end
+        .presence
+    end
+
+    def clear_announcement_cache
+      ::Discourse.cache.delete(ANNOUNCEMENT_CACHE_KEY)
+      ::Site.clear_anon_cache!
     end
 
     def source_for(year, gallery)
@@ -403,6 +424,36 @@ module DiscourseNpnCritiqueEngagement
         enqueue_copies(upload_ids: ids)
       end
 
+      # First places from every category, then second and third places to fill
+      # the grid. skip_tile marks a photograph the crop would spoil. A few extra
+      # stand in for photographs that can't be shown.
+      def tile_entries(year, gallery)
+        EditorsPicksGallery.source_for(year, gallery)["categories"]
+          .flat_map { |category| category["winners"] }
+          .select { |winner| winner["image"] && !winner["skip_tile"] }
+          .sort_by
+          .with_index { |winner, index| [winner["place"], index] }
+          .first(TILES_PER_YEAR + 5)
+      end
+
+      def tile_src(entry)
+        user = photographer(entry)
+        return nil if former_member?(entry, user) || (user && hidden_ids.include?(user.id))
+
+        upload = uploads[entry["image"]]
+        return nil if upload.nil?
+
+        square = EditorsPicksGallery.square_copy(upload.optimized_images)
+        square ? cook(square.url, upload) : image_json(entry)&.dig(:src)
+      end
+
+      def missing_squares(entries)
+        entries
+          .filter_map { |entry| uploads[entry["image"]] }
+          .uniq
+          .select { |upload| EditorsPicksGallery.missing_square?(upload, upload.optimized_images) }
+      end
+
       # At most once a day, so a photograph that can't be resized isn't tried on
       # every visit.
       def enqueue_copies(args)
@@ -425,7 +476,7 @@ module DiscourseNpnCritiqueEngagement
           @latest.transform_values do |topic|
             EditorsPicksGallery.topic_entry(topic, revised[topic.id])
           end
-        @tile_entries = @visible_years.index_with { |year| tile_entries(year) }
+        @tile_entries = @visible_years.index_with { |year| tile_entries(year, @galleries[year]) }
 
         winners = @picks.values + @tile_entries.values.flatten
         super(
@@ -472,29 +523,6 @@ module DiscourseNpnCritiqueEngagement
 
       private
 
-      # First places from every category, then second and third places to fill
-      # the grid. skip_tile marks a photograph the crop would spoil. A few extra
-      # stand in for photographs that can't be shown.
-      def tile_entries(year)
-        EditorsPicksGallery.source_for(year, @galleries[year])["categories"]
-          .flat_map { |category| category["winners"] }
-          .select { |winner| winner["image"] && !winner["skip_tile"] }
-          .sort_by
-          .with_index { |winner, index| [winner["place"], index] }
-          .first(TILES_PER_YEAR + 5)
-      end
-
-      def tile_src(entry)
-        user = photographer(entry)
-        return nil if former_member?(entry, user) || (user && hidden_ids.include?(user.id))
-
-        upload = uploads[entry["image"]]
-        return nil if upload.nil?
-
-        square = EditorsPicksGallery.square_copy(upload.optimized_images)
-        square ? cook(square.url, upload) : image_json(entry)&.dig(:src)
-      end
-
       def enqueue_missing_copies
         return if ::Discourse.readonly_mode?
 
@@ -505,17 +533,35 @@ module DiscourseNpnCritiqueEngagement
             .select do |upload|
               EditorsPicksGallery.missing_sizes(upload, upload.optimized_images).any?
             end
-        square =
-          @tile_entries
-            .values
-            .flatten
-            .filter_map { |entry| uploads[entry["image"]] }
-            .uniq
-            .select do |upload|
-              EditorsPicksGallery.missing_square?(upload, upload.optimized_images)
-            end
+        square = missing_squares(@tile_entries.values.flatten)
 
         enqueue_copies(upload_ids: whole.map(&:id), square_upload_ids: square.map(&:id))
+      end
+    end
+
+    # The banner for a newly published year. Every visitor gets the same one, so
+    # it only holds photographs a signed-out visitor may see.
+    class Announcement < Page
+      def initialize(gallery)
+        @entries = tile_entries(gallery.year, gallery)
+        super(
+          year: "announcement-#{gallery.year}",
+          source: {
+            "categories" => [{ "winners" => @entries }],
+          },
+          gallery: gallery,
+          guardian: ::Guardian.new,
+        )
+      end
+
+      def as_json
+        if !::Discourse.readonly_mode?
+          enqueue_copies(square_upload_ids: missing_squares(@entries).map(&:id))
+        end
+        {
+          year: gallery.year,
+          photos: @entries.lazy.filter_map { |entry| tile_src(entry) }.first(ANNOUNCEMENT_PHOTOS),
+        }
       end
     end
   end

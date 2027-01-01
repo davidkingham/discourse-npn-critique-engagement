@@ -137,6 +137,15 @@ describe "NPN critique engagement | every page opens" do
       find(".dialog-footer .btn-primary").click
       expect(page).to have_no_css(".npn-year-end-gallery-form__publish")
       expect(DiscourseNpnCritiqueEngagement::YearEndGallery.published.pluck(:year)).to eq([2026])
+
+      visit "/latest"
+      find(".npn-picks-announcement__link").click
+      expect(page).to have_css(".npn-editors-picks-gallery__title", text: "2026")
+      expect(page).to have_no_css(".npn-picks-announcement")
+
+      visit "/latest"
+      expect(page).to have_css("#main-outlet .topic-list")
+      expect(page).to have_no_css(".npn-picks-announcement")
     end
 
     it "opens the health tab in the plugin's admin settings" do

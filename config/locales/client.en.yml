@@ -295,6 +295,11 @@ en:
           "1": "First Place"
           "2": "Second Place"
           "3": "Third Place"
+      picks_announcement:
+        greeting: "Happy New Year!"
+        title: "The %{year} Editors' Picks are here"
+        action: "See the winners"
+        close: "Close this announcement"
       editors_picks:
         title: "Editors' pick review"
         description: "This week's images with each poster's give-and-take standing. Staff only."

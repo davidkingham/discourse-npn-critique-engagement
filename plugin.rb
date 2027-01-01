@@ -99,6 +99,17 @@ after_initialize do
                   "discourse-npn-critique-engagement",
                   use_new_show_route: true
 
+  add_to_serializer(
+    :site,
+    :npn_editors_picks_announcement,
+    include_condition: -> do
+      SiteSetting.npn_critique_engagement_enabled && npn_editors_picks_announcement.present?
+    end,
+  ) do
+    @npn_editors_picks_announcement ||=
+      DiscourseNpnCritiqueEngagement::EditorsPicksGallery.announcement
+  end
+
   # Staff surface: tier and score on the user card, anywhere on the forum.
   # Negative signals never leave staff view.
   add_to_serializer(

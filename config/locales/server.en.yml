@@ -32,6 +32,7 @@ en:
     npn_year_end_one_award_exempt: "Year-end award category keys that don't count toward the one-award-per-member rule (for example black-and-white). A member can place in these and in one other category."
     npn_editors_picks_criteria_url: "Where the Editors' Picks page links for how images are chosen. Leave empty for no link."
     npn_editors_picks_archive_url: "Where the Editors' Picks page links for picks from before 2018. Leave empty for no link."
+    npn_editors_picks_banner_days: "How many days a banner on every page announces a new year of Editors' Picks, counted from when the year is published. Set to 0 for no banner."
     npn_editors_picks_replaced_topic_id: "The number of the topic the Editors' Picks page replaces. Anyone opening that topic goes to /editors-picks instead. Set to 0 to open the topic again."
     npn_critique_accumulate_genres: "Genres judged on an accumulate-and-judge cadence instead of weekly: the pick board shows entries since the genre's last pick rather than a weekly open slot. For genres too quiet to fill a slot every week."
     npn_critique_accumulate_min_entries: "How many entries make an accumulate genre's pool worth judging. At this count the pick board flags the genre ready."
