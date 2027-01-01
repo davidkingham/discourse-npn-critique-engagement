@@ -376,6 +376,15 @@ module DiscourseNpnCritiqueEngagement
 
       intro =
         I18n.t("npn_critique_engagement.year_end.winners_intro", year: year, url: gallery_url(year))
+      recognition = YearEndGallery.find_by(year: year)&.recognition
+      if recognition
+        sections << [
+          "## #{recognition["heading"]}: #{recognition["photographer"]}",
+          "@#{recognition["username"]}",
+          *recognition["text"],
+        ].join("\n\n")
+      end
+
       ["<div data-theme-toc=\"true\"> </div>", intro, *sections].join("\n\n---\n\n")
     end
 

@@ -580,6 +580,48 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
         expect(announcement).to eq(nil)
       end
 
+      it "shows the Nature Photographer of the Year on the page and in the winners topic" do
+        sign_in(admin)
+        place(bird, 1)
+        winner = Fabricate(:user, name: "Pat Example")
+
+        put "/moderate/year-end/gallery.json",
+            params: {
+              year: year,
+              recognition_username: "nobody_by_that_name",
+              recognition_text: "x",
+            }
+        expect(response.status).to eq(422)
+
+        put "/moderate/year-end/gallery.json",
+            params: {
+              year: year,
+              recognition_username: "@#{winner.username}",
+              recognition_text: "First paragraph.\n\nSecond paragraph.",
+            }
+        expect(response.status).to eq(200)
+        expect(response.parsed_body["recognition_username"]).to eq(winner.username)
+
+        get "/editors-picks/#{year}.json"
+        expect(response.parsed_body["recognition"]).to include(
+          "heading" => "Nature Photographer of the Year",
+          "photographer" => "Pat Example",
+          "username" => winner.username,
+          "text" => ["First paragraph.", "Second paragraph."],
+        )
+
+        get "/moderate/year-end/winners.json", params: { year: year }
+        expect(response.parsed_body["raw"]).to include(
+          "## Nature Photographer of the Year: Pat Example",
+          "@#{winner.username}",
+          "Second paragraph.",
+        )
+
+        put "/moderate/year-end/gallery.json", params: { year: year, recognition_username: "" }
+        get "/editors-picks/#{year}.json"
+        expect(response.parsed_body["recognition"]).to be_nil
+      end
+
       it "stops announcing a year that is unpublished" do
         sign_in(admin)
         place(bird, 1)
@@ -630,6 +672,8 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
           "published_at" => nil,
           "topic_url" => announcement.url,
           "intro" => "Hello",
+          "recognition_username" => nil,
+          "recognition_text" => nil,
         )
 
         put "/moderate/year-end/gallery.json", params: { year: year, publish: true }

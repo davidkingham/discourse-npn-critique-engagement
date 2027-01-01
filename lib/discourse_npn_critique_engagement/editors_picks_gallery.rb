@@ -112,7 +112,8 @@ module DiscourseNpnCritiqueEngagement
         {
           "topic_id" => gallery&.topic_id,
           "categories" => gallery&.published? ? gallery.categories : categories_from_places(year),
-        }
+          "recognition" => gallery&.recognition,
+        }.compact
     end
 
     # {genre slug => topic} with the newest pick in each genre the viewer can
