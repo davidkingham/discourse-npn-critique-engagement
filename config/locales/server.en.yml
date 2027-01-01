@@ -164,6 +164,8 @@ en:
       one_award: "@%{username} already has an award in %{category}. Members can only win in one category, so clear that one first."
       topic_not_found: "That topic wasn't found. Paste the address of the topic members should comment on."
       no_winners: "No places are set for this year. Set First, Second, and Third first."
+      recognition_heading: "Nature Photographer of the Year"
+      recognition_user_not_found: "No member has that username. Check the Photographer of the Year username."
       winners_title: "%{year} Yearly Editors' Picks"
       winners_intro: |-
         Hey NPN Community,

@@ -22,6 +22,8 @@ export default class NpnYearEndGalleryForm extends Component {
   formData = {
     intro: this.args.gallery.intro ?? "",
     topic_url: this.args.gallery.topic_url ?? "",
+    recognition_username: this.args.gallery.recognition_username ?? "",
+    recognition_text: this.args.gallery.recognition_text ?? "",
   };
 
   #formApi;
@@ -53,6 +55,8 @@ export default class NpnYearEndGalleryForm extends Component {
           year: this.args.year,
           intro: data.intro ?? "",
           topic_url: data.topic_url ?? "",
+          recognition_username: data.recognition_username ?? "",
+          recognition_text: data.recognition_text ?? "",
           publish: this.#publishing,
         },
       });
@@ -140,6 +144,37 @@ export default class NpnYearEndGalleryForm extends Component {
           as |field|
         >
           <field.Control />
+        </form.Field>
+
+        <form.Field
+          @name="recognition_username"
+          @title={{i18n
+            "npn_critique_engagement.year_end.gallery.recognition_username"
+          }}
+          @description={{i18n
+            "npn_critique_engagement.year_end.gallery.recognition_username_description"
+          }}
+          @format="large"
+          @type="input"
+          as |field|
+        >
+          <field.Control />
+        </form.Field>
+
+        <form.Field
+          @name="recognition_text"
+          @title={{i18n
+            "npn_critique_engagement.year_end.gallery.recognition_text"
+          }}
+          @description={{i18n
+            "npn_critique_engagement.year_end.gallery.recognition_text_description"
+          }}
+          @format="full"
+          @type="textarea"
+          @validation="length:0,5000"
+          as |field|
+        >
+          <field.Control @height={{120}} />
         </form.Field>
 
         <form.Actions>

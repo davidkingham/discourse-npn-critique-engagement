@@ -186,7 +186,8 @@ module DiscourseNpnCritiqueEngagement
       render json: { title: YearEnd.winners_title(year), raw: YearEnd.winners_markdown(year) }
     end
 
-    # PUT /moderate/year-end/gallery  year, topic_url, intro, publish=true|false
+    # PUT /moderate/year-end/gallery  year, topic_url, intro, recognition_username,
+    # recognition_text, publish=true|false
     # Saves what goes with the winners on the year's gallery page, and with
     # publish makes the page public.
     def save_gallery
@@ -198,11 +199,26 @@ module DiscourseNpnCritiqueEngagement
         )
       end
 
+      recognition_user = nil
+      if (username = params[:recognition_username].to_s.strip.delete_prefix("@")).present?
+        recognition_user = ::User.find_by_username(username)
+        if recognition_user.nil?
+          return(
+            render_json_error(
+              I18n.t("npn_critique_engagement.year_end.recognition_user_not_found"),
+              status: 422,
+            )
+          )
+        end
+      end
+
       gallery = YearEndGallery.find_or_initialize_by(year: year)
       gallery.assign_attributes(
         user: current_user,
         topic: announcement_topic,
         intro: params[:intro].to_s.strip.presence,
+        recognition_user: recognition_user,
+        recognition_text: params[:recognition_text].to_s.strip.presence,
       )
       gallery.published_at ||= Time.zone.now if params[:publish].to_s == "true"
 
@@ -265,7 +281,13 @@ module DiscourseNpnCritiqueEngagement
     end
 
     def gallery_json(gallery)
-      { published_at: gallery&.published_at, topic_url: gallery&.topic&.url, intro: gallery&.intro }
+      {
+        published_at: gallery&.published_at,
+        topic_url: gallery&.topic&.url,
+        intro: gallery&.intro,
+        recognition_username: gallery&.recognition_user&.username,
+        recognition_text: gallery&.recognition_text,
+      }
     end
 
     def window_json
