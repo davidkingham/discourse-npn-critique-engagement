@@ -35,6 +35,7 @@ module DiscourseNpnCritiqueEngagement
         "photographer" => recognition_user.name.presence || recognition_user.username,
         "username" => recognition_user.username,
         "text" => recognition_text.split(/\n\s*\n/).map(&:strip).compact_blank,
+        "images" => EditorsPicksGallery.recognition_images(year, recognition_user),
       }
     end
 
