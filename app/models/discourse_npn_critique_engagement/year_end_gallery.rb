@@ -17,6 +17,8 @@ module DiscourseNpnCritiqueEngagement
     validates :year, presence: true, uniqueness: true
     validates :intro, length: { maximum: INTRO_MAX_LENGTH }
 
+    after_commit { EditorsPicksGallery.clear_announcement_cache }
+
     def published?
       published_at.present?
     end

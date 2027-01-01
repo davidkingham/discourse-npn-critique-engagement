@@ -219,6 +219,9 @@ first. Each year has its own address (`/editors-picks/2025`).
 - **2026 onwards** comes from the places set on the year-end overview. Only
   admins can open a year until they publish it from that page. Changing a
   place on a published year updates its page.
+- **The banner** announces a year on every page once it is published, for
+  `npn_editors_picks_banner_days` days (14, or 0 for no banner). It goes away
+  for anyone who closes it or opens the year's page.
 - Each winner links to the original critique when the viewer can open it.
   Visitors don't see photographs by members who keep their topics for
   members only.

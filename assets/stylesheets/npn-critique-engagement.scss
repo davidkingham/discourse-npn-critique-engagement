@@ -2417,3 +2417,244 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
     color: var(--primary-high);
   }
 }
+
+// The new year's announcement keeps its night sky in light and dark mode.
+.npn-picks-announcement {
+  --pink: #7fd6b4;
+  --aqua: #8fc7e0;
+  --violet: #b9b2e6;
+  --coral: #7fd6b4;
+  position: relative;
+  overflow: hidden;
+  margin-block-end: 1.5em;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 80% 130%, #2f7d6d 0%, transparent 60%),
+    linear-gradient(115deg, #0d1d2b 0%, #12303b 55%, #1c4a4b 100%);
+  border-radius: var(--d-border-radius-large);
+
+  &__sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  &__burst {
+    position: absolute;
+    translate: -50% -50%;
+    overflow: visible;
+    stroke: var(--pink);
+    stroke-width: 2;
+    stroke-linecap: round;
+
+    line {
+      stroke-dasharray: 34 200;
+      stroke-dashoffset: -52;
+      opacity: 0.8;
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: npn-picks-firework 2.6s ease-out var(--delay) 4 backwards;
+      }
+    }
+
+    &.--burst-1 {
+      --delay: 0.2s;
+      inset: 38% auto auto 47%;
+      inline-size: 9em;
+    }
+
+    &.--burst-2 {
+      --delay: 0.9s;
+      inset: 70% auto auto 56%;
+      inline-size: 5.5em;
+      stroke: var(--aqua);
+    }
+
+    &.--burst-3 {
+      --delay: 1.5s;
+      inset: 16% auto auto 37%;
+      inline-size: 4em;
+      stroke: var(--violet);
+    }
+
+    &.--burst-4 {
+      --delay: 0.6s;
+      inset: 20% auto auto 96%;
+      inline-size: 8em;
+      stroke: var(--aqua);
+    }
+
+    &.--burst-5 {
+      --delay: 1.2s;
+      inset: 96% auto auto 2%;
+      inline-size: 7em;
+      stroke: var(--coral);
+    }
+  }
+
+  &__link,
+  &__link:visited,
+  &__link:hover,
+  &__link:focus-visible {
+    color: inherit;
+  }
+
+  &__link {
+    position: relative;
+    display: flex;
+    gap: 1.5em;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25em 4em 1.25em 1.75em;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  &__greeting {
+    color: #9be0c5;
+    font-weight: bold;
+  }
+
+  &__title {
+    margin-block: 0.1em 0.5em;
+    font-family: var(--heading-font-family);
+    font-size: var(--font-up-4);
+    font-weight: bold;
+    line-height: var(--line-height-medium);
+    text-wrap: balance;
+  }
+
+  &__action {
+    padding: 0.4em 1em;
+    color: #0d1d2b;
+    font-weight: bold;
+    background: #9be0c5;
+    border-radius: 2em;
+
+    .npn-picks-announcement__link:hover & {
+      background: #b9ecd8;
+    }
+  }
+
+  &__prints {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  // Small prints, laid down one after the other.
+  &__print {
+    inline-size: 6.5em;
+    overflow: hidden;
+    border: 3px solid #fff;
+    box-shadow: 0 3px 10px rgb(0 0 0 / 45%);
+    rotate: -5deg;
+
+    & + & {
+      margin-inline-start: -1em;
+    }
+
+    &:nth-child(even) {
+      rotate: 4deg;
+      translate: 0 0.35em;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: npn-picks-print 0.5s ease-out calc(0.15s * var(--print) + 0.2s)
+        backwards;
+    }
+
+    img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      aspect-ratio: 1;
+      object-fit: cover;
+
+      // Hides the borders some members add, as on the yearly grids.
+      transform: scale(1.3);
+    }
+  }
+
+  &__close.btn.btn-transparent {
+    position: absolute;
+    inset-block-start: 0.25em;
+    inset-inline-end: 0.25em;
+
+    .d-icon,
+    &:hover .d-icon {
+      color: #fff;
+      opacity: 1;
+    }
+  }
+
+  @include viewport.until(md) {
+    &__link {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1em;
+      padding: 1em 1.25em 1.25em;
+    }
+
+    &__title {
+      padding-inline-end: 1em;
+      font-size: var(--font-up-3);
+    }
+
+    &__print {
+      inline-size: 4.75em;
+    }
+
+    &__print:nth-child(5) {
+      display: none;
+    }
+
+    &__burst {
+      &.--burst-1 {
+        inset: 42% auto auto 82%;
+      }
+
+      &.--burst-2 {
+        inset: 60% auto auto 58%;
+      }
+
+      &.--burst-3 {
+        inset: 12% auto auto 66%;
+      }
+
+      &.--burst-4 {
+        display: none;
+      }
+    }
+  }
+}
+
+@keyframes npn-picks-firework {
+  0% {
+    stroke-dasharray: 0 200;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  45% {
+    stroke-dasharray: 60 200;
+    stroke-dashoffset: -10;
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dasharray: 34 200;
+    stroke-dashoffset: -52;
+    opacity: 0.8;
+  }
+}
+
+@keyframes npn-picks-print {
+  from {
+    opacity: 0;
+    translate: 0 -2em;
+  }
+}

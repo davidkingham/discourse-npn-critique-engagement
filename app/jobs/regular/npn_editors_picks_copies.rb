@@ -31,6 +31,9 @@ module Jobs
             upload.get_optimized_image(gallery::TILE_SIZE, gallery::TILE_SIZE)
           end
         end
+
+      # The banner may have been cached without these photographs.
+      gallery.clear_announcement_cache
     end
   end
 end

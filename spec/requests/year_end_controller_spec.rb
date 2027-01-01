@@ -549,6 +549,63 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
         end
       end
 
+      def announcement
+        get "/site.json"
+        response.parsed_body["npn_editors_picks_announcement"]
+      end
+
+      it "announces a published year on every page until the days are up" do
+        sign_in(admin)
+        upload = Fabricate(:image_upload, width: 4000, height: 2000)
+        upload.save!
+        bird.update!(image_upload: upload)
+        place(bird, 1)
+        expect(announcement).to eq(nil)
+
+        put "/moderate/year-end/gallery.json", params: { year: year, publish: true }
+        sign_out
+        expect(announcement).to eq("year" => year, "photos" => [])
+
+        Jobs::NpnEditorsPicksCopies.new.execute(square_upload_ids: [upload.id])
+        square = upload.optimized_images.reload.sole
+        expect(announcement["photos"]).to contain_exactly(end_with(square.url))
+
+        SiteSetting.npn_editors_picks_banner_days = 0
+        sign_in(member)
+        expect(announcement).to eq(nil)
+
+        SiteSetting.npn_editors_picks_banner_days = 14
+        freeze_time(15.days.from_now)
+        DiscourseNpnCritiqueEngagement::EditorsPicksGallery.clear_announcement_cache
+        expect(announcement).to eq(nil)
+      end
+
+      it "stops announcing a year that is unpublished" do
+        sign_in(admin)
+        place(bird, 1)
+        put "/moderate/year-end/gallery.json", params: { year: year, publish: true }
+        expect(announcement).to be_present
+
+        delete "/moderate/year-end/gallery.json", params: { year: year }
+        expect(announcement).to eq(nil)
+      end
+
+      it "leaves photographs kept from visitors out of the announcement" do
+        sign_in(admin)
+        bird.update!(image_upload: Fabricate(:image_upload))
+        bird.user.custom_fields["npn_hide_from_visitors"] = true
+        bird.user.save_custom_fields
+        place(bird, 1)
+        put "/moderate/year-end/gallery.json", params: { year: year, publish: true }
+
+        expect(announcement).to eq("year" => year, "photos" => [])
+
+        bird.user.custom_fields.delete("npn_hide_from_visitors")
+        bird.user.save_custom_fields
+        DiscourseNpnCritiqueEngagement::EditorsPicksGallery.clear_announcement_cache
+        expect(announcement["photos"].size).to eq(1)
+      end
+
       it "is admin-only" do
         sign_in(moderator)
         put "/moderate/year-end/gallery.json", params: { year: year, publish: true }

@@ -332,6 +332,10 @@ plugins:
     default: "/t/faq-guidelines/6431#p-38010-editors-picks-18"
   npn_editors_picks_archive_url:
     default: "http://www.naturephotographers.net/imagecritique/"
+  npn_editors_picks_banner_days:
+    default: 14
+    min: 0
+    max: 60
   npn_editors_picks_replaced_topic_id:
     default: 0
     min: 0
