@@ -2420,15 +2420,17 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
 
 // The new year's announcement keeps its night sky in light and dark mode.
 .npn-picks-announcement {
-  --gold: #f2cd79;
-  --gold-soft: #fbe9bd;
+  --pink: #ff5c9a;
+  --aqua: #45e3dc;
+  --violet: #ab8cff;
+  --coral: #ff7d5c;
   position: relative;
   overflow: hidden;
   margin-block-end: 1.5em;
   color: #fff;
   background:
-    radial-gradient(ellipse at 75% 120%, #4a5a3c 0%, transparent 60%),
-    linear-gradient(115deg, #0d1a20 0%, #15282c 55%, #1d3430 100%);
+    radial-gradient(ellipse at 80% 130%, #7a2a78 0%, transparent 60%),
+    linear-gradient(115deg, #0c1338 0%, #1a1a56 55%, #33206b 100%);
   border-radius: var(--d-border-radius-large);
 
   &__sky {
@@ -2441,14 +2443,14 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
     position: absolute;
     translate: -50% -50%;
     overflow: visible;
-    stroke: var(--gold);
-    stroke-width: 1.6;
+    stroke: var(--pink);
+    stroke-width: 2;
     stroke-linecap: round;
 
     line {
       stroke-dasharray: 34 200;
       stroke-dashoffset: -52;
-      opacity: 0.55;
+      opacity: 0.8;
 
       @media (prefers-reduced-motion: no-preference) {
         animation: npn-picks-firework 2.6s ease-out var(--delay) 4 backwards;
@@ -2465,27 +2467,28 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
       --delay: 0.9s;
       inset: 70% auto auto 56%;
       inline-size: 5.5em;
-      stroke: #e8896b;
+      stroke: var(--aqua);
     }
 
     &.--burst-3 {
       --delay: 1.5s;
       inset: 16% auto auto 37%;
       inline-size: 4em;
-      stroke: var(--gold-soft);
+      stroke: var(--violet);
     }
 
     &.--burst-4 {
       --delay: 0.6s;
       inset: 20% auto auto 96%;
       inline-size: 8em;
+      stroke: var(--aqua);
     }
 
     &.--burst-5 {
       --delay: 1.2s;
       inset: 96% auto auto 2%;
       inline-size: 7em;
-      stroke: #e8896b;
+      stroke: var(--coral);
     }
   }
 
@@ -2512,7 +2515,7 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
   }
 
   &__greeting {
-    color: var(--gold);
+    color: var(--aqua);
     font-weight: bold;
   }
 
@@ -2527,13 +2530,13 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
 
   &__action {
     padding: 0.4em 1em;
-    color: #15282c;
+    color: #0c1338;
     font-weight: bold;
-    background: var(--gold);
+    background: var(--pink);
     border-radius: 2em;
 
     .npn-picks-announcement__link:hover & {
-      background: var(--gold-soft);
+      background: #ff85b3;
     }
   }
 
@@ -2645,7 +2648,7 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
   100% {
     stroke-dasharray: 34 200;
     stroke-dashoffset: -52;
-    opacity: 0.55;
+    opacity: 0.8;
   }
 }
 
