@@ -92,6 +92,7 @@ after_initialize do
   require_relative "app/controllers/discourse_npn_critique_engagement/admin/outreach_controller"
   require_relative "app/jobs/regular/npn_editors_picks_copies"
   require_relative "app/jobs/regular/npn_finalize_editors_pick"
+  require_relative "app/jobs/regular/npn_year_end_notify_winners"
   require_relative "app/jobs/scheduled/npn_critique_scores_refresh"
   require_relative "app/jobs/scheduled/npn_discussion_prompt"
 

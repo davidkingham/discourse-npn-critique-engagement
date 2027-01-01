@@ -554,6 +554,26 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
         response.parsed_body["npn_editors_picks_announcement"]
       end
 
+      it "messages each winner once, from the admin who published" do
+        Jobs.run_immediately!
+        sign_in(admin)
+        place(bird, 1)
+
+        expect {
+          put "/moderate/year-end/gallery.json", params: { year: year, publish: true }
+        }.to change { Topic.where(archetype: Archetype.private_message).count }.by(1)
+
+        message = Topic.where(archetype: Archetype.private_message).last
+        expect(message.user).to eq(admin)
+        expect(message.topic_allowed_users.pluck(:user_id)).to include(bird.user_id)
+        expect(message.first_post.raw).to include("First Place", bird.title)
+
+        delete "/moderate/year-end/gallery.json", params: { year: year }
+        expect {
+          put "/moderate/year-end/gallery.json", params: { year: year, publish: true }
+        }.not_to change { Topic.where(archetype: Archetype.private_message).count }
+      end
+
       it "announces a published year on every page until the days are up" do
         sign_in(admin)
         upload = Fabricate(:image_upload, width: 4000, height: 2000)

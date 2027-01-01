@@ -165,6 +165,12 @@ en:
       topic_not_found: "That topic wasn't found. Paste the address of the topic members should comment on."
       no_winners: "No places are set for this year. Set First, Second, and Third first."
       recognition_heading: "Nature Photographer of the Year"
+      winner_message:
+        title: "Congratulations on your %{year} Yearly Editors' Pick!"
+        opening: "Hi %{name}, congratulations! The moderators went back through every Editors' Pick from %{year}, and your work is among this year's winners:"
+        place_line: "- **%{place}, %{category}:** [%{title}](%{url})"
+        recognition_line: "- **Nature Photographer of the Year**"
+        closing: "You can see all the winners here: %{url}\n\nThank you for sharing your photographs with NPN."
       recognition_user_not_found: "No member has that username. Check the Photographer of the Year username."
       winners_title: "%{year} Yearly Editors' Picks"
       winners_intro: |-
