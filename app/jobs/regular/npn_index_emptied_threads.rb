@@ -11,6 +11,12 @@ module Jobs
       Post
         .where(topic_id: args[:topic_ids])
         .find_each { |post| SearchIndexer.index(post, force: true) }
+
+      # Discourse doesn't index deleted threads, and clears them out later.
+      deleted = Topic.only_deleted.where(id: args[:topic_ids]).pluck(:id)
+      posts = Post.with_deleted.where(topic_id: deleted)
+      TopicSearchData.where(topic_id: deleted).delete_all
+      PostSearchData.where(post_id: posts.select(:id)).delete_all
     end
   end
 end

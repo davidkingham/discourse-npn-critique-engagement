@@ -57,6 +57,24 @@ describe DiscourseNpnCritiqueEngagement::AccountClosing::FollowUp do
     expect(closure.reload).to have_attributes(state: "closed", follow_up: {})
   end
 
+  it "takes a thread's old title out of the search, also when the thread was deleted before" do
+    SearchIndexer.enable
+    thread = start_thread(member, "Frost on the marsh grass", "secretword")
+    trashed = start_thread(member, "Marsh in the evening light", "secretword")
+    replies = [thread, trashed].map { |topic| write(critic, topic, "The light is lovely.") }
+    PostDestroyer.new(admin, trashed.first_post, context: "spec").destroy
+    found = -> { PostSearchData.where(post_id: replies).where("search_data::text LIKE '%marsh%'") }
+    expect(found.call.count).to eq(2)
+
+    closure = close_account(member, admin)
+    Jobs::NpnFinishAccountClosure.new.execute(closure_id: closure.id)
+    Jobs::NpnIndexEmptiedThreads.new.execute(topic_ids: [thread.id, trashed.id])
+
+    expect(found.call).to be_empty
+    expect(PostSearchData.exists?(post_id: replies.first.id)).to eq(true)
+    expect(Post.exists?(replies.last.id)).to eq(true)
+  end
+
   it "does nothing for a closure that isn't final" do
     closure = closures.create!(user_id: member.id, acting_user_id: admin.id, state: "stopped")
     photograph = image(member, "red")
