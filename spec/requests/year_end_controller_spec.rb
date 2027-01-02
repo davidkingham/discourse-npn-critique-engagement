@@ -196,6 +196,31 @@ describe DiscourseNpnCritiqueEngagement::YearEndController do
       expect(picks[plain.id]["revised"]).to eq(false)
     end
 
+    it "shows the revision the author put at the top of the post" do
+      topic = pick_topic(photographer, [birds_tag])
+      preferred = Fabricate(:image_upload, user: photographer, color: "red").tap(&:save!)
+      last_uploaded = Fabricate(:image_upload, user: photographer, color: "blue").tap(&:save!)
+      topic.custom_fields[
+        DiscourseNpnCritiqueEngagement::YearEnd::REVISED_UPLOAD_FIELD
+      ] = last_uploaded.id
+      topic.save_custom_fields
+      topic.first_post.update_columns(raw: <<~MD)
+        <!-- revised-critique-image:begin -->
+        ### Revision 2 (latest)
+
+        ![Revision 1|100x200](#{preferred.short_url})
+
+        ### Revision 1
+
+        ![Revision 2|100x200](#{last_uploaded.short_url})
+        <!-- revised-critique-image:end -->
+      MD
+
+      get "/moderate/year-end.json", params: { year: year, category: "avian" }
+      pick = response.parsed_body["category"]["picks"].find { |p| p["topic_id"] == topic.id }
+      expect(pick["image_url"]).to include(preferred.url)
+    end
+
     it "shows the Weekly Challenge theme saved on the entry" do
       entry = pick_topic(photographer, [birds_tag])
       other = pick_topic(other_photographer, [birds_tag])

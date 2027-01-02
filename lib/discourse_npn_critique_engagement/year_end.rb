@@ -540,11 +540,16 @@ module DiscourseNpnCritiqueEngagement
     end
 
     # Set by discourse-npn-revised-critique on topics whose author posted a
-    # revision. Always the latest revision.
+    # revision. Always the last one uploaded.
     REVISED_UPLOAD_FIELD = "revised_image_upload_id"
+    # The revisions in the first post, newest first unless the author moved
+    # them.
+    REVISION_BLOCK =
+      /<!-- revised-critique-image:begin -->(.*?)<!-- revised-critique-image:end -->/m
     THUMBNAIL_MAX_WIDTH = 1200
 
-    # {topic_id => Upload} for topics that have a revised image.
+    # {topic_id => Upload} for topics that have a revised image: the one at the
+    # top of the post, since authors reorder their revisions by hand.
     def revised_uploads(topic_ids)
       return {} if topic_ids.blank?
 
@@ -555,7 +560,26 @@ module DiscourseNpnCritiqueEngagement
           .pluck(:topic_id, :value)
           .to_h { |topic_id, value| [topic_id, value.to_i] }
       uploads = ::Upload.where(id: upload_ids.values.uniq).index_by(&:id)
-      upload_ids.filter_map { |topic_id, id| [topic_id, uploads[id]] if uploads[id] }.to_h
+      shas = top_revision_shas(upload_ids.keys)
+      top_uploads = ::Upload.where(sha1: shas.values.uniq).index_by(&:sha1)
+
+      upload_ids
+        .filter_map do |topic_id, id|
+          upload = top_uploads[shas[topic_id]] || uploads[id]
+          [topic_id, upload] if upload
+        end
+        .to_h
+    end
+
+    def top_revision_shas(topic_ids)
+      ::Post
+        .where(topic_id: topic_ids, post_number: 1)
+        .pluck(:topic_id, :raw)
+        .filter_map do |topic_id, raw|
+          short_url = raw[REVISION_BLOCK, 1]&.[](%r{upload://[a-zA-Z0-9]+})
+          [topic_id, ::Upload.sha1_from_short_url(short_url)] if short_url
+        end
+        .to_h
     end
 
     # {topic_id => url} for the thumbnails on the year-end pages: the latest
