@@ -486,7 +486,7 @@ en:
           by_hand:
             email: "Write down their email address now if you want to tell them when it's done. It's deleted too:"
             videos: "Delete these videos where they are stored:"
-            archive: "Once the account is closed, look at the Editors' Picks page for %{years}. An entry that isn't linked to a thread still shows their name there, and maybe their photograph. It has to be taken out of the plugin's own file, config/editors_picks_archive.json. That file keeps their name for those years even where the page doesn't show it."
+            archive: "Write down these years now: %{years}. Once the account is closed, look at the Editors' Picks page for each. An entry that isn't linked to a thread still shows their name there, and maybe their photograph. It has to be taken out of the plugin's own file, config/editors_picks_archive.json. That file keeps their name even where the page doesn't show it."
             web_hooks:
               one: "%{count} web hook sends deleted posts to another service, with their text. Take the post and topic events out of it first if that service shouldn't get them."
               other: "%{count} web hooks send deleted posts to other services, with their text. Take the post and topic events out of them first if those services shouldn't get them."
