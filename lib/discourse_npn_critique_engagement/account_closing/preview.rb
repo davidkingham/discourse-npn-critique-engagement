@@ -1,0 +1,157 @@
+# frozen_string_literal: true
+
+module DiscourseNpnCritiqueEngagement
+  module AccountClosing
+    # Everything that an administrator sees before anything changes. The digest
+    # ties the button to what was on the page: if anything in it has changed by the
+    # time a run starts, the run stops.
+    class Preview
+      VIMEO = %r{https?://(?:player\.|www\.)?vimeo\.com/[^\s()\[\]"'<>]+}i
+
+      def initialize(user, inventory: Inventory.new(user), others_posts: nil)
+        @user = user
+        @inventory = inventory
+        @others_posts = others_posts || OthersPosts.new(inventory)
+      end
+
+      def digest
+        Digest::SHA256.hexdigest("#{@inventory.digest}#{@others_posts.digest}")
+      end
+
+      def as_json(*)
+        {
+          digest: digest,
+          counts: @inventory.counts,
+          conversations: conversations(@inventory.conversation_ids),
+          doubtful_conversations: conversations(@inventory.doubtful_conversation_ids),
+          others_posts: @others_posts.entries.map { |entry| entry_json(entry) },
+          emails: @user.user_emails.order(primary: :desc).pluck(:email),
+          mentions: mentions,
+          videos: videos,
+          archive_years: archive_years,
+          web_hooks: web_hooks,
+          days_in_bin: SiteSetting.purge_deleted_uploads_grace_period_days,
+        }
+      end
+
+      private
+
+      # With how many messages are from other people, so that somebody can look.
+      def conversations(ids)
+        messages =
+          Post
+            .with_deleted
+            .where(topic_id: ids)
+            .where("posts.user_id IS DISTINCT FROM ?", @user.id)
+            .group(:topic_id)
+            .count
+        Topic
+          .with_deleted
+          .where(id: ids)
+          .order(:created_at)
+          .map do |topic|
+            {
+              id: topic.id,
+              title: topic.title,
+              url: topic.relative_url,
+              created_at: topic.created_at,
+              others_messages: messages[topic.id].to_i,
+            }
+          end
+      end
+
+      def entry_json(entry)
+        post = entry.post
+        {
+          id: post.id,
+          username: authors[post.user_id],
+          url: post.full_url,
+          title: entry.topic&.title,
+          created_at: post.created_at,
+          deleted: post.deleted_at.present? || entry.topic&.deleted_at.present?,
+          private: entry.topic&.private_message?,
+          # It shows the photograph in a way that only a person can take out.
+          by_hand: entry.uses_photograph && entry.places.none? { |p| p.kind == "photograph" },
+          places:
+            entry.places.each_with_index.map do |place, index|
+              {
+                key: entry.key(index),
+                kind: place.kind,
+                text: place.sha1 ? nil : place.text,
+                image: place.sha1 && image(place.sha1),
+              }.compact
+            end,
+        }
+      end
+
+      def authors
+        @authors ||=
+          User
+            .where(id: @others_posts.entries.map { |entry| entry.post.user_id })
+            .pluck(:id, :username)
+            .to_h
+      end
+
+      def image(sha1)
+        upload = uploads[sha1]
+        UrlHelper.cook_url(upload.url, secure: upload.secure?) if upload
+      end
+
+      def uploads
+        @uploads ||=
+          Upload.where(
+            sha1: @others_posts.entries.flat_map { |e| e.places.filter_map(&:sha1) }.uniq,
+          ).index_by(&:sha1)
+      end
+
+      # Other members' posts that name the member without quoting them. Those keep
+      # the name.
+      def mentions
+        names = AccountClosing.usernames(@user)
+        Post
+          .where("posts.user_id IS DISTINCT FROM ?", @user.id)
+          .where.not(topic_id: @inventory.whole_topic_ids)
+          .where(
+            "raw ILIKE ANY (ARRAY[?])",
+            names.map { |name| "%@#{Post.sanitize_sql_like(name)}%" },
+          )
+          .where("raw ~* ?", "@(#{names.map { |name| Regexp.escape(name) }.join("|")})(?![\\w-])")
+          .count
+      end
+
+      # Videos are on Vimeo, out of the forum's reach.
+      def videos
+        Post
+          .with_deleted
+          .where(id: @inventory.post_ids)
+          .where("raw ILIKE '%vimeo.com/%'")
+          .pluck(:raw)
+          .flat_map { |raw| raw.scan(VIMEO) }
+          .uniq
+      end
+
+      # Other services that the forum sends deleted posts to, text and all. One that
+      # hears only about the account isn't among them.
+      def web_hooks
+        %i[post_destroyed topic_destroyed]
+          .flat_map { |event| WebHook.active_web_hooks(event).pluck(:id) }
+          .uniq
+          .size
+      end
+
+      # Years of the Editors' Picks gallery that are in this plugin's own file.
+      def archive_years
+        names = AccountClosing.usernames(@user).map(&:downcase)
+        EditorsPicksGallery
+          .archive
+          .select do |_, year|
+            entries = year["categories"].flat_map { |category| category["winners"] }
+            [*entries, year["recognition"]].compact.any? do |entry|
+              names.include?(entry["username"]&.downcase)
+            end
+          end
+          .keys
+      end
+    end
+  end
+end

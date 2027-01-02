@@ -54,6 +54,13 @@ DiscourseNpnCritiqueEngagement::Engine.routes.draw do
     post "/outreach/exclusion" => "admin/outreach#exclude"
     delete "/outreach/exclusion" => "admin/outreach#unexclude"
   end
+
+  scope "/admin/plugins/critique-engagement", constraints: AdminConstraint.new do
+    get "/close-account/:user_id" => "admin/account_closures#show"
+    get "/close-account/:user_id/status" => "admin/account_closures#status"
+    post "/close-account/:user_id" => "admin/account_closures#create"
+    post "/close-account/:user_id/files" => "admin/account_closures#retry_files"
+  end
 end
 
 # Core serves its own profile and plugin pages by exact address. Without these,
@@ -69,5 +76,10 @@ Discourse::Application.routes.draw do
   scope "/admin/plugins/discourse-npn-critique-engagement", constraints: StaffConstraint.new do
     get "/report" => "admin/plugins#show", :plugin_id => "discourse-npn-critique-engagement"
     get "/health" => "admin/plugins#show", :plugin_id => "discourse-npn-critique-engagement"
+  end
+
+  scope "/admin/plugins/discourse-npn-critique-engagement", constraints: AdminConstraint.new do
+    get "/close-account/:user_id" => "admin/plugins#show",
+        :plugin_id => "discourse-npn-critique-engagement"
   end
 end

@@ -1284,6 +1284,88 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
   }
 }
 
+.npn-close-account {
+  .admin-config-area-card {
+    margin-block-end: 1em;
+  }
+
+  &__conversations {
+    margin-block-start: 0.75em;
+
+    summary {
+      cursor: pointer;
+    }
+  }
+
+  &__list,
+  &__list ul {
+    margin-block: 0;
+  }
+
+  &__list li {
+    margin-block-end: 0.35em;
+  }
+
+  &__tick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em;
+    margin-block-end: 1em;
+  }
+
+  &__posts,
+  &__places {
+    list-style: none;
+    margin: 0;
+  }
+
+  &__post {
+    padding-block: 0.75em;
+    border-block-start: 1px solid var(--primary-low);
+  }
+
+  &__post-title {
+    margin-block: 0 0.35em;
+    font-weight: bold;
+  }
+
+  &__note {
+    color: var(--primary-high);
+    font-size: var(--font-down-1);
+    font-weight: normal;
+  }
+
+  &__place {
+    margin-block-end: 0.5em;
+  }
+
+  &__image {
+    max-block-size: 10em;
+    max-inline-size: 100%;
+  }
+
+  &__text {
+    margin-block: 0.25em 0;
+    max-block-size: 10em;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &__warning {
+    color: var(--danger);
+  }
+
+  &__email {
+    user-select: all;
+  }
+
+  &__progress {
+    inline-size: min(100%, 30em);
+  }
+}
+
 .npn-admin-outreach {
   &__list {
     list-style: none;

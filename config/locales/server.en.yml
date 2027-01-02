@@ -136,6 +136,19 @@ en:
 
         Thank you for diving straight in. Keep sharing your eye — members who critique regularly get more feedback on their own work, too.
   npn_critique_engagement:
+    account_closing:
+      removed: "Removed at the member’s request."
+      removed_title: "Removed at the member’s request (%{id})"
+      photograph_removed: "Photograph removed."
+      quote_removed: "Quote removed."
+      errors:
+        already_closed: "This account was closed already."
+        already_running: "This account is being closed right now."
+        not_admin: "Only administrators can close an account."
+        own_account: "You can't close your own account here."
+        staff_account: "This is a staff account. Take away its admin and moderator rights first, if it really should be closed."
+        system_account: "The forum's own accounts can't be closed."
+        wrong_name: "That isn't this member's username. Nothing was changed."
     filter_tips:
       order_fair: "fairly — work still waiting for a first critique, spread across members"
     discussion_prompt:

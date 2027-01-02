@@ -265,6 +265,43 @@ Each row shows the member's genres, standing, and a shared contact log.
   decision stays visible and reversible rather than becoming a hole nobody
   can audit. The member's full contact log is untouched.
 
+## Closing a member's account
+
+An administrator opens a member's page in the admin area and presses **Close
+account**. It is for members who asked for it: their photographs, posts and the
+personal conversations they started go for good, and what other members wrote
+in public threads stays.
+
+- **The page shows everything first** and changes nothing: what goes, what
+  stays, and every post by somebody else that quotes the member or shows one
+  of their photographs, each with a box to tick. Nothing is ticked at first.
+  The button works once the member's username has been typed.
+- **Threads are emptied, not deleted**, because deleting a first post deletes
+  the critiques under it. They lose their title, text, photograph, earlier
+  versions and the submission form's fields, and belong to the system account.
+- **A conversation goes whole only when it's certain** that the member wrote it
+  as a conversation. One that was a public thread once, or that staff made of
+  moved posts, is treated like a thread.
+- **All or nothing.** A background job does it in one database transaction. It
+  deletes nothing until no thread belongs to the member any more, and at the
+  end it compares other members' posts with how they were. If anything
+  doesn't match, everything is undone and the page says why.
+- **Files come last**, because they can't be undone. A file that another
+  member's post still shows is kept. If the forum restarts in between, a
+  scheduled job goes on with them. Discourse keeps deleted files in its bin for
+  `purge_deleted_uploads_grace_period_days`.
+- **Nobody is notified**, and no thread moves in the lists.
+- **Administrators only.** Staff accounts, the forum's own accounts and the
+  administrator's own account are refused.
+- **The staff log keeps** that an account was closed, when and by whom.
+- **It doesn't need `can_permanently_delete`**, which can stay off.
+- About 20 posts a second, so a few minutes for a member with thousands.
+  Nobody can post in the member's threads until it is done.
+
+The steps are in `lib/discourse_npn_critique_engagement/account_closing/`.
+`Inventory` decides what happens to each post and thread, and `Closer` has the
+order of the steps.
+
 ## Setup
 
 1. Enable `npn critique engagement enabled` and set `npn critique category`.

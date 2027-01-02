@@ -347,8 +347,25 @@ module DiscourseNpnCritiqueEngagement
         topics[entry["topic_id"]]&.user || users_by_username[entry["username"]&.downcase]
       end
 
+      # Threads of members whose account was closed (AccountClosing::Closer) belong
+      # to the system account, deleted ones too.
+      def closed_topic_ids
+        @closed_topic_ids ||=
+          ::Topic
+            .with_deleted
+            .where(id: entries.filter_map { |entry| entry["topic_id"] })
+            .where(user_id: ::Discourse::SYSTEM_USER_ID)
+            .pluck(:id)
+            .to_set
+      end
+
+      def closed?(entry)
+        closed_topic_ids.include?(entry["topic_id"])
+      end
+
       def former_member?(entry, user)
-        entry["photographer"].blank? || (user.present? && anonymized_ids.include?(user.id))
+        entry["photographer"].blank? || closed?(entry) ||
+          (user.present? && anonymized_ids.include?(user.id))
       end
 
       def winner_json(entry)
@@ -358,7 +375,7 @@ module DiscourseNpnCritiqueEngagement
 
         {
           place: entry["place"],
-          title: entry["title"],
+          title: closed?(entry) ? nil : entry["title"],
           photographer: former ? nil : entry["photographer"],
           username: former ? nil : linked_username(user),
           url: members_only ? nil : visible_topic_url(entry["topic_id"]),
@@ -379,6 +396,7 @@ module DiscourseNpnCritiqueEngagement
 
         user = users_by_username[recognition["username"].downcase]
         return nil if user && anonymized_ids.include?(user.id)
+        return nil if recognition["images"]&.any? { |entry| closed?(entry) }
 
         {
           heading: recognition["heading"],

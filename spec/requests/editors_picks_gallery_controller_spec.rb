@@ -365,6 +365,36 @@ describe DiscourseNpnCritiqueEngagement::EditorsPicksGalleryController do
       expect(winner).to include("photographer" => nil, "username" => nil, "image" => nil)
     end
 
+    it "shows nothing of a winner whose account was closed" do
+      publish
+      topic.update!(user: Discourse.system_user, title: "Removed at the member’s request (1)")
+
+      get "/editors-picks/#{year}.json"
+      expect(winner).to include(
+        "place" => 1,
+        "title" => nil,
+        "photographer" => nil,
+        "username" => nil,
+        "image" => nil,
+      )
+
+      get "/editors-picks/#{year}", headers: { "HTTP_USER_AGENT" => "Googlebot" }
+      expect(response.body).to include("a former member")
+      expect(response.body).not_to include("Heron at first light")
+    end
+
+    it "takes down an earlier year's Photographer of the Year whose account was closed" do
+      archived = DiscourseNpnCritiqueEngagement::EditorsPicksGallery.archive[2025]
+      get "/editors-picks/2025.json"
+      expect(response.parsed_body["recognition"]).to be_present
+
+      closed_id = archived["recognition"]["images"].first["topic_id"]
+      Fabricate(:topic, id: closed_id, user: Discourse.system_user)
+
+      get "/editors-picks/2025.json"
+      expect(response.parsed_body["recognition"]).to eq(nil)
+    end
+
     it "asks for resized copies once" do
       publish
 

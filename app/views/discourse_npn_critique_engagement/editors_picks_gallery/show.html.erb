@@ -25,12 +25,17 @@
   <h2><%= category[:label] %></h2>
   <% category[:winners].each do |winner| %>
     <h3><%= I18n.t("npn_critique_engagement.editors_picks_gallery.places.#{winner[:place]}") %></h3>
-    <% caption =
-      I18n.t(
-        "npn_critique_engagement.editors_picks_gallery.caption",
-        title: winner[:title],
-        photographer: winner[:photographer] || I18n.t("npn_critique_engagement.editors_picks_gallery.former_member"),
-      ) %>
+    <% photographer = winner[:photographer] || I18n.t("npn_critique_engagement.editors_picks_gallery.former_member")
+       caption =
+         if winner[:title]
+           I18n.t(
+             "npn_critique_engagement.editors_picks_gallery.caption",
+             title: winner[:title],
+             photographer: photographer,
+           )
+         else
+           photographer
+         end %>
     <% if winner[:image] %>
       <img src="<%= winner[:image][:src] %>" alt="<%= caption %>" width="<%= winner[:image][:width] %>" height="<%= winner[:image][:height] %>" loading="lazy">
     <% end %>

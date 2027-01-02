@@ -408,6 +408,141 @@ en:
           discussions_help: "Topic and reply volume outside the critique category, to see whether discussions are moving."
           awards: "Awards (given / givers)"
           awards_help: "Awards given to critiques that week, and how many different members gave them. Awards from four people are a habit; awards from forty are a culture."
+        close_account:
+          button: "Close account"
+          back: "Back to the member"
+          title: "Close @%{username}'s account"
+          title_closed: "Closed account"
+          description: "For a member who asked for it. Nothing changes until you press the button at the end of this page."
+          going_title: "What goes"
+          going:
+            threads:
+              one: "The photograph, title and text of %{count} thread they started. The thread stays without them and belongs to the forum's system account."
+              other: "The photographs, titles and texts of %{count} threads they started. The threads stay without them and belong to the forum's system account."
+            replies:
+              one: "%{count} critique or reply they wrote."
+              other: "%{count} critiques and replies they wrote."
+            messages:
+              one: "%{count} message they wrote in conversations that somebody else started."
+              other: "%{count} messages they wrote in conversations that somebody else started."
+            conversations:
+              one: "%{count} personal conversation they started."
+              other: "%{count} personal conversations they started."
+            conversation_messages:
+              one: "That includes %{count} message from somebody else."
+              other: "That includes %{count} messages from other people."
+            automatic_messages:
+              one: "%{count} message that the forum itself sent them."
+              other: "%{count} messages that the forum itself sent them."
+            photographs:
+              one: "%{count} file they uploaded."
+              other: "%{count} files they uploaded."
+            likes_given:
+              one: "%{count} like they gave."
+              other: "%{count} likes they gave."
+            account: "Their account, with their profile, drafts and settings."
+          show_conversations: "Show the conversations they started"
+          show_doubtful_conversations: "Show these conversations"
+          messages_by_others:
+            one: "(%{count} message from somebody else)"
+            other: "(%{count} messages from other people)"
+          staying_title: "What stays"
+          staying:
+            critiques:
+              one: "%{count} critique or reply that other members wrote in those threads."
+              other: "%{count} critiques and replies that other members wrote in those threads."
+            doubtful_conversations:
+              one: "Other people's messages in %{count} conversation that was a public thread once, or that staff put together. It's treated like a thread."
+              other: "Other people's messages in %{count} conversations that were public threads once, or that staff put together. They're treated like threads."
+            others: "Everything else that other members wrote, with its dates and likes. Nobody gets a notification or an email."
+            mentions:
+              one: "%{count} post where another member typed this member's @username. The name stays in it as plain text, unless you edit it yourself."
+              other: "%{count} posts where other members typed this member's @username. The name stays in them as plain text, unless you edit them yourself."
+          others_title: "Other members' posts with something of theirs"
+          others_description: "These posts quote the member or show a picture. Tick what should be taken out. The rest of each post stays word for word, but its earlier versions are deleted."
+          others_none: "No post by another member quotes them or shows one of their photographs."
+          tick_all: "Tick all"
+          untick_all: "Untick all"
+          chosen:
+            one: "%{count} ticked"
+            other: "%{count} ticked"
+          post: "@%{username} in “%{title}”"
+          post_somebody: "Somebody in “%{title}”"
+          post_deleted: "deleted"
+          post_private: "personal conversation"
+          post_by_hand: "This post shows the photograph in a way that can't be taken out here. Edit it yourself first, or the photograph stays."
+          places:
+            quote: "Take out this quote"
+            old_version: "Delete this post's earlier versions, which quote them"
+            photograph: "Take out this photograph of theirs"
+            other_picture: "Take out this picture. Somebody else uploaded it, and it may be an edited version of the member's photograph."
+          by_hand_title: "What you do yourself"
+          by_hand:
+            email: "Write down their email address now if you want to tell them when it's done. It's deleted too:"
+            videos: "Delete these videos where they are stored:"
+            archive: "The Editors' Picks page no longer shows this member, but the plugin's own file still has their name for %{years}."
+            web_hooks:
+              one: "%{count} web hook sends deleted posts to another service, with their text. Take the post and topic events out of it first if that service shouldn't get them."
+              other: "%{count} web hooks send deleted posts to other services, with their text. Take the post and topic events out of them first if those services shouldn't get them."
+            elsewhere: "Their membership, newsletter and other accounts outside the forum aren't part of this."
+            later: "Nobody can open the deleted files any more, but Discourse keeps them in its bin for %{days} days. Backups made before today still have everything until they expire."
+          confirm_title: "Close the account"
+          confirm_description: "This is for good. If anything doesn't match along the way, all of it is undone and you see why. Only the photographs' files can't be undone, so they're deleted last."
+          takes_long: "This member has a lot of posts, so it takes a few minutes. Nobody can post in their threads until it's done. Pick a quiet hour."
+          username_label: "Type the member's username"
+          wrong_name: "Type %{username}, exactly as it's written here."
+          submit: "Close this account for good"
+          running: "The account is being closed. You can leave this page, and come back to see how it went."
+          progress_label: "Progress"
+          progress: "%{done} of %{total} posts"
+          nothing_changed: "Nothing was changed."
+          look_again: "Look again"
+          done: "The account is closed."
+          done_by: "Closed by @%{username}"
+          files: "The files they uploaded are being deleted now."
+          files_failed:
+            one: "%{count} file couldn't be deleted. Everything else is done."
+            other: "%{count} files couldn't be deleted. Everything else is done."
+          retry_files: "Try the files again"
+          result:
+            threads:
+              one: "%{count} thread emptied and given to the system account"
+              other: "%{count} threads emptied and given to the system account"
+            replies:
+              one: "%{count} critique or reply deleted"
+              other: "%{count} critiques and replies deleted"
+            messages:
+              one: "%{count} message in somebody else's conversation deleted"
+              other: "%{count} messages in other people's conversations deleted"
+            conversations:
+              one: "%{count} conversation they started deleted"
+              other: "%{count} conversations they started deleted"
+            files_deleted:
+              one: "%{count} file deleted"
+              other: "%{count} files deleted"
+            files_kept:
+              one: "%{count} file kept, because something else on the forum still uses it, like another member's post"
+              other: "%{count} files kept, because something else on the forum still uses them, like other members' posts"
+            compared_posts:
+              one: "%{count} post by another member compared before and after, and it's the same except for what you ticked"
+              other: "%{count} posts by other members compared before and after, and they're the same except for what you ticked"
+            changed_meanwhile:
+              one: "%{count} of them was changed by its author or a moderator while this was running"
+              other: "%{count} of them were changed by their authors or a moderator while this was running"
+            late_posts:
+              one: "%{count} post came in at the very last moment and is still there. Look for it and delete it by hand."
+              other: "%{count} posts came in at the very last moment and are still there. Look for them and delete them by hand."
+          reasons:
+            changed: "Something changed after this page was opened, like a new post. Look again, and then press the button once more."
+            mismatch: "The posts of other members didn't match afterwards, so everything was undone. Don't try again before somebody has looked into the forum's error log."
+            failed: "Something went wrong, so everything was undone. The forum's error log says what."
+            busy: "Somebody was writing in one of the threads, so everything was undone. Try again in a few minutes."
+            never_started: "The forum was too busy to start within ten minutes, so it won't any more. You can start again."
+            interrupted: "The forum was restarted in the middle, so everything was undone. You can start again."
+            not_admin: "Only administrators can close an account."
+            own_account: "You can't close your own account here."
+            staff_account: "This is a staff account. Take away its admin and moderator rights first, if it really should be closed."
+            system_account: "The forum's own accounts can't be closed."
         outreach:
           nav_label: "Outreach"
           nav_description: "Priority-outreach members with a shared contact log."
@@ -497,3 +632,9 @@ en:
               Just circling back on my note from a while ago. No obligation at all, and I hope it didn't come across as a scolding, because it wasn't meant as one. We like having your work here.
 
               The door's open whenever you feel like weighing in on other members' threads. If there's anything keeping you from participating that we could make easier, I'd honestly love to hear it.
+  admin_js:
+    admin:
+      logs:
+        staff_actions:
+          actions:
+            npn_account_closed: "close account at the member's request"
