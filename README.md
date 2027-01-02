@@ -275,10 +275,10 @@ in public threads stays.
 - **The page shows everything first** and changes nothing: what goes, what
   stays, and every post by somebody else that quotes the member or shows one
   of their photographs, each with a box to tick. Nothing is ticked at first.
-  One press ticks everything that is the member's. A picture that somebody else
-  uploaded has to be ticked by itself. The page also lists the member's own
-  posts that other people wrote in, like wikis, because those go whole. The
-  button works once the member's username has been typed.
+  One press ticks everything that is the member's. It leaves out pictures that
+  somebody else uploaded, which an administrator ticks one by one. The page also
+  lists the member's own posts that other people wrote in, like wikis, because
+  those go whole. The button works once the member's username has been typed.
 - **Threads are emptied, not deleted**, because deleting a first post deletes
   the critiques under it. They lose their title, text, photograph, earlier
   versions and the submission form's fields, and belong to the system account.

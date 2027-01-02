@@ -463,7 +463,7 @@ en:
               one: "%{count} post where another member typed this member's @username. The name stays in it as plain text, unless you edit it yourself."
               other: "%{count} posts where other members typed this member's @username. The name stays in them as plain text, unless you edit them yourself."
           others_title: "Other members' posts with something of theirs"
-          others_description: "These posts quote the member or show a picture. Tick what should be taken out. The rest of each post stays word for word, but its earlier versions are deleted. “Tick everything of theirs” leaves out the pictures that somebody else uploaded. Look at each of those, and tick it by itself if it should go."
+          others_description: "These posts quote the member or show a picture. Tick what should be taken out. The rest of each post stays word for word, but its earlier versions are deleted. “Tick everything of theirs” leaves out the pictures that somebody else uploaded. Look at those one by one, and tick only the ones that should go."
           others_none: "No post by another member quotes them or shows one of their photographs."
           tick_all: "Tick everything of theirs"
           untick_all: "Untick all"
