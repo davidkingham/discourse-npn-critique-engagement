@@ -282,6 +282,11 @@ in public threads stays.
   The page also lists the member's own posts that other people wrote in, like
   wikis, because those go whole. The button works once the member's username
   has been typed.
+- **Videos are deleted by hand**, because they are on Vimeo. The page lists the
+  ones that the member uploaded with the button of `discourse-npn-vimeo-upload`.
+  Links that nothing is noted for, like pasted ones, are in a list of their own,
+  to look at first. Videos that somebody else uploaded, and links that the member
+  only quotes, aren't listed.
 - **Threads are emptied, not deleted**, because deleting a first post deletes
   the critiques under it. They lose their title, text, photograph, earlier
   versions and the submission form's fields, and belong to the system account.

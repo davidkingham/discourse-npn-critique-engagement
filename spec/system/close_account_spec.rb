@@ -105,6 +105,43 @@ describe "NPN critique engagement | closing a member's account" do
     expect(page).to have_css(".npn-close-account__tick-actions", text: "3 ticked")
   end
 
+  it "lists the member's videos apart from those that somebody has to look at" do
+    store = "discourse-npn-vimeo-upload"
+    PluginStore.set(store, "video:41", { "user_id" => member.id })
+    PluginStore.set(store, "video:42", { "user_id" => critic.id })
+    sign_in(admin)
+    visit page_address
+    expect(page).to have_css(".npn-close-account__by-hand")
+    expect(page).to have_no_css(".npn-close-account__videos, .npn-close-account__unsure-videos")
+
+    (41..43).each { |number| write(member, thread, "https://vimeo.com/#{number}") }
+    visit page_address
+
+    videos = find(".npn-close-account__videos")
+    expect(videos).to have_text("Delete these videos where they are stored:")
+    expect(videos.all("a").map { |link| link["href"] }).to eq(["https://vimeo.com/41"])
+    unsure = find(".npn-close-account__unsure-videos")
+    expect(unsure).to have_css(".npn-close-account__warning", text: "Look at each of these")
+    expect(unsure.all("a").map { |link| link["href"] }).to eq(["https://vimeo.com/43"])
+  end
+
+  it "has no note about a photograph that goes with its quote" do
+    theirs = image(member, "blue")
+    about = "leaving_member, post:1, topic:#{thread.id}"
+    picture = "![a|1x1](#{theirs.short_url})"
+    thread.first_post.revise(member, { raw: "My photograph\n\n#{picture}" })
+    critique.revise(critic, { raw: "[quote=\"#{about}\"]\n#{picture}\n[/quote]\n\nGood light." })
+    show(theirs, critique)
+    sign_in(admin)
+    visit page_address
+
+    find(".npn-close-account__tick-all").click
+
+    expect(page).to have_css(".npn-close-account__place input:checked", count: 1)
+    expect(page).to have_css(".npn-close-account__image")
+    expect(page).to have_no_css(".npn-close-account__post .npn-close-account__warning")
+  end
+
   it "has nothing to tick in one press when there are only other people's pictures" do
     critique.revise(critic, { raw: "Good light." })
     critique.revisions.destroy_all

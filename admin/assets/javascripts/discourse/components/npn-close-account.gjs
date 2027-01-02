@@ -97,6 +97,20 @@ const Conversations = <template>
   </Links>
 </template>;
 
+const Videos = <template>
+  <ul>
+    {{#each @videos as |video|}}
+      <li>
+        <a
+          href={{video.url}}
+          rel="noopener noreferrer"
+          target="_blank"
+        >{{video.url}}</a>
+      </li>
+    {{/each}}
+  </ul>
+</template>;
+
 // Shows what closing a member's account would do, lets an administrator tick
 // what should go from other members' posts, and starts it once they have typed
 // the member's username. Then it follows the run.
@@ -205,6 +219,15 @@ export default class NpnCloseAccount extends Component {
       this.preview.mentions > 0 &&
         i18n(`${PREFIX}.staying.mentions`, { count: this.preview.mentions }),
     ].filter(Boolean);
+  }
+
+  get videosOfTheirs() {
+    return this.preview.videos.filter((video) => video.certain);
+  }
+
+  // Somebody has to look at these before they delete one.
+  get unsureVideos() {
+    return this.preview.videos.filter((video) => !video.certain);
   }
 
   get byHand() {
@@ -616,22 +639,22 @@ export default class NpnCloseAccount extends Component {
                     <strong class="npn-close-account__email">{{email}}</strong>
                   {{/each}}
                 </li>
-                {{#if this.preview.videos.length}}
-                  <li>
+                {{#if this.videosOfTheirs.length}}
+                  <li class="npn-close-account__videos">
                     {{i18n
                       "npn_critique_engagement.admin.close_account.by_hand.videos"
                     }}
-                    <ul>
-                      {{#each this.preview.videos as |video|}}
-                        <li>
-                          <a
-                            href={{video}}
-                            rel="noopener noreferrer"
-                            target="_blank"
-                          >{{video}}</a>
-                        </li>
-                      {{/each}}
-                    </ul>
+                    <Videos @videos={{this.videosOfTheirs}} />
+                  </li>
+                {{/if}}
+                {{#if this.unsureVideos.length}}
+                  <li class="npn-close-account__unsure-videos">
+                    <span class="npn-close-account__warning">
+                      {{i18n
+                        "npn_critique_engagement.admin.close_account.by_hand.unsure_videos"
+                      }}
+                    </span>
+                    <Videos @videos={{this.unsureVideos}} />
                   </li>
                 {{/if}}
                 {{#each this.byHand as |line|}}

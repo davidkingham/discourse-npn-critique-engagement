@@ -12,7 +12,7 @@ module DiscourseNpnCritiqueEngagement
       # An old version of a post that quotes the member is one more place, after
       # those in the text.
       Entry =
-        Struct.new(:post, :topic, :excerpts, :uses_photograph, :old_version, keyword_init: true) do
+        Struct.new(:post, :topic, :excerpts, :photographs, :old_version, keyword_init: true) do
           def places
             @places ||= excerpts.places + [old_version].compact
           end
@@ -28,6 +28,13 @@ module DiscourseNpnCritiqueEngagement
           # The files behind the ticked pictures.
           def sha1s(keys)
             places.each_with_index.filter_map { |place, i| place.sha1 if keys.include?(key(i)) }
+          end
+
+          # Whether the post shows one of the member's photographs that no place in its
+          # text has, not even a quote.
+          def photograph_out_of_reach?
+            return false if photographs.empty?
+            (photographs - excerpts.places.flat_map { |p| Excerpts.sha1s_in(p.text) }).any?
           end
         end
 
@@ -52,15 +59,14 @@ module DiscourseNpnCritiqueEngagement
                   photographs: photographs,
                   pictures: thread_ids.include?(post.topic_id) ? pictures : [],
                 )
-              uses_photograph = photographs.any?
               old_version = old_versions[post.id] if excerpts.places.none? { |p| p.kind == "quote" }
-              next if excerpts.places.empty? && !uses_photograph && old_version.nil?
+              next if excerpts.places.empty? && photographs.empty? && old_version.nil?
 
               Entry.new(
                 post: post,
                 topic: topics[post.topic_id],
                 excerpts: excerpts,
-                uses_photograph: uses_photograph,
+                photographs: photographs.reject { |sha1| photographs.include?(video_of[sha1]) },
                 old_version: old_version,
               )
             end
@@ -186,6 +192,17 @@ module DiscourseNpnCritiqueEngagement
                 (found[post_id] ||= {})[sha1] = owner_id == @user.id
               end
           end
+      end
+
+      # {sha1 of a picture => sha1 of the video it's from}. Discourse makes one for each
+      # video and names it after the video's file. It comes and goes with the video.
+      def video_of
+        @video_of ||=
+          Upload
+            .where(user_id: @user.id)
+            .where("original_filename ~ '^[0-9a-f]{40}[.]'")
+            .pluck(:sha1, :original_filename)
+            .to_h { |sha1, name| [sha1, name.first(Upload::SHA1_LENGTH)] }
       end
 
       def thread_ids

@@ -23,6 +23,9 @@ module DiscourseNpnCritiqueEngagement
           | #{ADDRESS}
         }ix
 
+      # A whole quote, without another one in it.
+      INNER_QUOTE = %r{\[quote(?=[\]=\s])[^\]]*\](?:(?!\[/?quote[\]=\s]).)*\[/quote\]}im
+
       # [[topic id, post number], name, username] of what stands after "[quote",
       # with zeros or nil for what isn't there.
       def self.source_of_quote(about)
@@ -40,6 +43,16 @@ module DiscourseNpnCritiqueEngagement
 
       def self.sha1s_in(text)
         text.scan(ADDRESS).filter_map { |address| sha1_of(address) }.uniq
+      end
+
+      # The text without what it quotes. A quote that is never closed stays, because
+      # nobody can tell where it ends.
+      def self.without_quotes(text)
+        loop do
+          shorter = text.gsub(INNER_QUOTE, " ")
+          return text if shorter == text
+          text = shorter
+        end
       end
 
       # usernames: the names this member had. post_addresses: [[topic id, post

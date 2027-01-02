@@ -7,6 +7,9 @@ module DiscourseNpnCritiqueEngagement
     # time a run starts, the run stops.
     class Preview
       VIMEO = %r{https?://(?:player\.|www\.)?vimeo\.com/[^\s()\[\]"'<>]+}i
+      VIMEO_NUMBER = %r{\.com/(\d+)(?!\w)|/(?:videos?|review|channels/[^/]+)/(\d+)(?!\w)}i
+      # Where discourse-npn-vimeo-upload notes who uploaded a video.
+      VIMEO_UPLOADS = "discourse-npn-vimeo-upload"
 
       def initialize(user, inventory: Inventory.new(user), others_posts: nil)
         @user = user
@@ -82,7 +85,7 @@ module DiscourseNpnCritiqueEngagement
           deleted: post.deleted_at.present? || entry.topic&.deleted_at.present?,
           private: entry.topic&.private_message?,
           # It shows the photograph in a way that only a person can take out.
-          by_hand: entry.uses_photograph && entry.places.none? { |p| p.kind == "photograph" },
+          by_hand: entry.photograph_out_of_reach?,
           places:
             entry.places.each_with_index.map do |place, index|
               images = images_in(place)
@@ -147,15 +150,39 @@ module DiscourseNpnCritiqueEngagement
           .count
       end
 
-      # Videos are on Vimeo, out of the forum's reach.
+      # Videos are on Vimeo, out of the forum's reach. `certain` are those that the
+      # member uploaded with NPN's own button. Without a note of who did, like for a
+      # pasted link, somebody has to look at the video first. It leaves out what
+      # somebody else uploaded, and what the member only quotes.
       def videos
-        Post
-          .with_deleted
-          .where(id: @inventory.post_ids)
-          .where("raw ILIKE '%vimeo.com/%'")
-          .pluck(:raw)
-          .flat_map { |raw| raw.scan(VIMEO) }
-          .uniq
+        raws =
+          Post
+            .with_deleted
+            .where(id: @inventory.post_ids)
+            .where("raw ILIKE '%vimeo.com/%'")
+            .pluck(:raw)
+        addresses = raws.flat_map { |raw| raw.scan(VIMEO) }.uniq
+        outside_quotes = raws.flat_map { |raw| Excerpts.without_quotes(raw).scan(VIMEO) }.to_set
+        uploaders = uploaders_of(addresses)
+        addresses.filter_map do |address|
+          uploader_id = uploaders[address]
+          next if uploader_id ? uploader_id != @user.id : outside_quotes.exclude?(address)
+          { url: address, certain: uploader_id.present? }
+        end
+      end
+
+      # {address => user id}, without those that nothing is noted for. An account that
+      # is gone can have been merged into this one, so it says nothing either.
+      def uploaders_of(addresses)
+        keys =
+          addresses.index_with do |address|
+            number = address.match(VIMEO_NUMBER)&.captures&.compact&.first
+            "video:#{number}" if number
+          end
+        notes = PluginStore.get_all(VIMEO_UPLOADS, keys.values.compact.uniq)
+        user_ids = notes.transform_values { |note| note["user_id"] }
+        known = User.where(id: user_ids.values).pluck(:id).to_set
+        keys.transform_values { |key| user_ids[key] if known.include?(user_ids[key]) }.compact
       end
 
       # Other services that the forum sends deleted posts to, text and all. One that

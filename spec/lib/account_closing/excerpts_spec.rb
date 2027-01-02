@@ -32,6 +32,16 @@ describe DiscourseNpnCritiqueEngagement::AccountClosing::Excerpts do
     expect(kinds("[quote=\"renamed, post:1, topic:7\"]a[/quote]")).to eq(%w[quote])
   end
 
+  it "gives a text without its quotes, also with one in another" do
+    {
+      "a\n[quote=\"x, post:1, topic:2\"]\nb\n[/quote]\nc" => "a c",
+      "a [QUOTE]b[/QUOTE] c" => "a c",
+      "a [quote=x]b [quote=y]c[/quote] d[/quote] e [quote=z]f[/quote] g" => "a e g",
+      "a [quote=x]b [quote=y]c[/quote] d" => "a [quote=x]b d",
+      "a [/quote] [quoted] b" => "a [/quote] [quoted] b",
+    }.each { |raw, left| expect(described_class.without_quotes(raw).squish).to eq(left) }
+  end
+
   it "leaves quotes of other members alone" do
     expect(kinds("[quote=\"somebody, post:2, topic:7\"]Leaving_Member says[/quote]")).to eq([])
     expect(kinds("[quote=\"Leaving_Member2, post:3, topic:7\"]a[/quote]")).to eq([])
