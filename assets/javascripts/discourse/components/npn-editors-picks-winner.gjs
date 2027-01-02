@@ -56,13 +56,15 @@ export default class NpnEditorsPicksWinner extends Component {
 
       <figcaption class="npn-editors-picks-winner__caption">
         <span class="npn-editors-picks-winner__place">{{this.placeLabel}}</span>
-        <span class="npn-editors-picks-winner__title">
-          {{#if this.winner.url}}
-            <a href={{this.winner.url}}>{{this.winner.title}}</a>
-          {{else}}
-            {{this.winner.title}}
-          {{/if}}
-        </span>
+        {{#if this.winner.title}}
+          <span class="npn-editors-picks-winner__title">
+            {{#if this.winner.url}}
+              <a href={{this.winner.url}}>{{this.winner.title}}</a>
+            {{else}}
+              {{this.winner.title}}
+            {{/if}}
+          </span>
+        {{/if}}
         <span class="npn-editors-picks-winner__photographer">
           {{#if this.winner.username}}
             <a

@@ -298,6 +298,57 @@ Each row shows the member's genres, standing, and a shared contact log.
   decision stays visible and reversible rather than becoming a hole nobody
   can audit. The member's full contact log is untouched.
 
+## Closing a member's account
+
+An administrator opens a member's page in the admin area and presses **Close
+account**. It is for members who asked for it: their photographs, posts and the
+personal conversations they started go for good, and what other members wrote
+in public threads stays.
+
+- **The page shows everything first** and changes nothing: what goes, what
+  stays, and every post by somebody else that quotes the member or shows one
+  of their photographs, each with a box to tick. Nothing is ticked at first.
+  One press ticks the quotes and photographs that are certain to be the
+  member's alone, and earlier versions that quote them. It leaves out pictures
+  that somebody else uploaded, and places that may have somebody else's words
+  or picture in them (`Ownership`). An administrator ticks those one by one.
+  The page also lists the member's own posts that other people wrote in, like
+  wikis, because those go whole. The button works once the member's username
+  has been typed.
+- **Videos are deleted by hand**, because they are on Vimeo. The page lists the
+  ones that the member uploaded with the button of `discourse-npn-vimeo-upload`.
+  Links that nothing is noted for, like pasted ones, are in a list of their own,
+  to look at first. Videos that somebody else uploaded, and links that the member
+  only quotes, aren't listed.
+- **Threads are emptied, not deleted**, because deleting a first post deletes
+  the critiques under it. They lose their title, text, photograph, earlier
+  versions and the submission form's fields, and belong to the system account.
+- **A conversation goes whole only when it's certain** that the member wrote it
+  as a conversation. One that was a public thread once, or that staff made of
+  moved posts or gave to the member, is treated like a thread. What came with a
+  merged account counts as the member's own, except for a conversation that staff
+  had given to that account before the merge.
+- **All or nothing.** A background job does it in one database transaction. It
+  deletes nothing until no thread belongs to the member any more, and at the
+  end it compares other members' posts with how they were. If anything
+  doesn't match, everything is undone and the page says why.
+- **Files come last**, because they can't be undone. A file that another
+  member's post still shows is kept. If the forum restarts in between, a
+  scheduled job goes on with them. Discourse keeps deleted files in its bin for
+  `purge_deleted_uploads_grace_period_days`.
+- **Nobody is notified**, and no thread moves in the lists.
+- **Administrators only.** Staff accounts, the forum's own accounts and the
+  administrator's own account are refused.
+- **The staff log keeps** that an account was closed, when and by whom.
+- **It doesn't need `can_permanently_delete`**, which can stay off.
+- **Pick a quiet hour for 1,000 posts or more.** It takes up to about 8
+  minutes for 3,300 posts on a big forum. Until it is done, nobody can post in
+  the member's threads, and uploads anywhere on the forum can wait or fail.
+
+The steps are in `lib/discourse_npn_critique_engagement/account_closing/`.
+`Inventory` decides what happens to each post and thread, and `Closer` has the
+order of the steps.
+
 ## Setup
 
 1. Enable `npn critique engagement enabled` and set `npn critique category`.
