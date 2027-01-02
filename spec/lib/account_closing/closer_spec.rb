@@ -257,6 +257,45 @@ describe DiscourseNpnCritiqueEngagement::AccountClosing::Closer do
       expect(kept.raw).to eq("The light on the left is lovely.")
     end
 
+    it "keeps others' messages in a conversation that staff gave to the member" do
+      topic = start_conversation(critic, "Hello to you there", "Welcome!", to: other)
+      answer = write(other, topic, "Hello from me")
+      second = write(critic, topic, "Nice to meet you")
+      give(topic.first_post, member)
+      expect(topic.reload.user_id).to eq(member.id)
+      preview = preview_of(member)
+      expect(preview[:conversations]).to be_empty
+      expect(preview[:doubtful_conversations].sole).to include(id: topic.id, others_messages: 2)
+
+      expect(close_account(member, admin).state).to eq("files")
+
+      expect(Post.find(answer.id).raw).to eq("Hello from me")
+      expect(Post.find(second.id).raw).to eq("Nice to meet you")
+      expect(topic.reload.first_post.raw).to eq(removed)
+    end
+
+    it "deletes one that came with a merged account" do
+      topic = start_conversation(critic, "Hello to you there", "Welcome!", to: other)
+      write(other, topic, "Hello from me")
+      UserMerger.new(critic, member, admin).merge!
+      expect(topic.reload.user_id).to eq(member.id)
+
+      expect(close_account(member, admin).state).to eq("files")
+
+      expect(Topic.with_deleted.exists?(topic.id)).to eq(false)
+    end
+
+    it "deletes one that the member started and staff gave back to them" do
+      topic = start_conversation(member, "A question for you", "secretword user_id: 5", to: other)
+      write(other, topic, "An answer to it")
+      give(topic.first_post, critic)
+      give(topic.first_post, member)
+
+      expect(close_account(member, admin).state).to eq("files")
+
+      expect(Topic.with_deleted.exists?(topic.id)).to eq(false)
+    end
+
     it "deletes what the forum itself sent, but not what somebody else can see" do
       alone = SystemMessage.create_from_system_user(member, :welcome_user).topic
       shared =

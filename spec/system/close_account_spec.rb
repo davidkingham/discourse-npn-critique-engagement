@@ -51,6 +51,51 @@ describe "NPN critique engagement | closing a member's account" do
     expect(page).to have_css(".npn-close-account__done", text: admin.username)
   end
 
+  it "ticks what is the member's in one press, and other people's pictures one by one" do
+    own = image(critic, "green")
+    write(critic, thread, "My own frost:\n\n![a|1x1](#{own.short_url})").tap { show(own, _1) }
+    sign_in(admin)
+    visit page_address
+
+    find(".npn-close-account__tick-all").click
+
+    quote, picture = all(".npn-close-account__place input", count: 2).to_a
+    expect(quote).to be_checked
+    expect(picture).not_to be_checked
+
+    picture.click
+    expect(picture).to be_checked
+    expect(page).to have_css(".npn-close-account__tick-actions", text: "2 ticked")
+  end
+
+  it "has nothing to tick in one press when there are only other people's pictures" do
+    critique.revise(critic, { raw: "Good light." })
+    critique.revisions.destroy_all
+    own = image(critic, "green")
+    write(critic, thread, "My own frost:\n\n![a|1x1](#{own.short_url})").tap { show(own, _1) }
+    sign_in(admin)
+    visit page_address
+
+    expect(page).to have_css(".npn-close-account__place", count: 1)
+    expect(page).to have_css(".npn-close-account__tick-all[disabled]")
+  end
+
+  it "shows posts that other people wrote in, and what a big account holds up" do
+    thread.first_post.revise(critic, { raw: "My photograph, and what I know of the place" })
+    counts = DiscourseNpnCritiqueEngagement::AccountClosing::Inventory.new(member).counts
+    DiscourseNpnCritiqueEngagement::AccountClosing::Inventory
+      .any_instance
+      .stubs(:counts)
+      .returns(counts.merge(replies: 999))
+    sign_in(admin)
+    visit page_address
+
+    expect(page).to have_css(".npn-close-account__shared", text: "Other people edited 1")
+    find("summary", text: "Show these posts").click
+    expect(page).to have_link(thread.title, href: thread.first_post.url)
+    expect(page).to have_css(".npn-close-account__confirm", text: "uploads anywhere on the forum")
+  end
+
   it "says why nothing was changed, and offers to look again" do
     sign_in(admin)
     visit page_address

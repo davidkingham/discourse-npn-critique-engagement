@@ -27,6 +27,17 @@ module AccountClosingHelpers
     )
   end
 
+  # What staff do with "Change owner" in a thread.
+  def give(post, user)
+    PostOwnerChanger.new(
+      post_ids: [post.id],
+      topic_id: post.topic_id,
+      new_owner: user,
+      acting_user: admin,
+    ).change_owner!
+    post.reload
+  end
+
   # A file, with its real fingerprint in the database.
   def image(user, color)
     Fabricate(:image_upload, user: user, color: color).tap(&:save!)

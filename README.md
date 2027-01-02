@@ -275,13 +275,17 @@ in public threads stays.
 - **The page shows everything first** and changes nothing: what goes, what
   stays, and every post by somebody else that quotes the member or shows one
   of their photographs, each with a box to tick. Nothing is ticked at first.
-  The button works once the member's username has been typed.
+  One press ticks everything that is the member's. A picture that somebody else
+  uploaded has to be ticked by itself. The page also lists the member's own
+  posts that other people wrote in, like wikis, because those go whole. The
+  button works once the member's username has been typed.
 - **Threads are emptied, not deleted**, because deleting a first post deletes
   the critiques under it. They lose their title, text, photograph, earlier
   versions and the submission form's fields, and belong to the system account.
 - **A conversation goes whole only when it's certain** that the member wrote it
   as a conversation. One that was a public thread once, or that staff made of
-  moved posts, is treated like a thread.
+  moved posts or gave to the member, is treated like a thread. What came with a
+  merged account counts as the member's own.
 - **All or nothing.** A background job does it in one database transaction. It
   deletes nothing until no thread belongs to the member any more, and at the
   end it compares other members' posts with how they were. If anything
@@ -295,8 +299,9 @@ in public threads stays.
   administrator's own account are refused.
 - **The staff log keeps** that an account was closed, when and by whom.
 - **It doesn't need `can_permanently_delete`**, which can stay off.
-- About 20 posts a second, so a few minutes for a member with thousands.
-  Nobody can post in the member's threads until it is done.
+- **Pick a quiet hour for 1,000 posts or more.** It takes up to about 8
+  minutes for 3,300 posts on a big forum. Until it is done, nobody can post in
+  the member's threads, and uploads anywhere on the forum can wait or fail.
 
 The steps are in `lib/discourse_npn_critique_engagement/account_closing/`.
 `Inventory` decides what happens to each post and thread, and `Closer` has the

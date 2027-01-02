@@ -24,6 +24,7 @@ module DiscourseNpnCritiqueEngagement
           counts: @inventory.counts,
           conversations: conversations(@inventory.conversation_ids),
           doubtful_conversations: conversations(@inventory.doubtful_conversation_ids),
+          shared_posts: shared_posts,
           others_posts: @others_posts.entries.map { |entry| entry_json(entry) },
           emails: @user.user_emails.order(primary: :desc).pluck(:email),
           mentions: mentions,
@@ -58,6 +59,16 @@ module DiscourseNpnCritiqueEngagement
               others_messages: messages[topic.id].to_i,
             }
           end
+      end
+
+      # The member's posts that other people wrote in, so that somebody can look.
+      def shared_posts
+        posts = Post.with_deleted.where(id: @inventory.shared_post_ids).order(:created_at, :id).to_a
+        topics = Topic.with_deleted.where(id: posts.map(&:topic_id)).index_by(&:id)
+        posts.map do |post|
+          post.topic = topics[post.topic_id]
+          { id: post.id, title: post.topic&.title, url: post.url }
+        end
       end
 
       def entry_json(entry)

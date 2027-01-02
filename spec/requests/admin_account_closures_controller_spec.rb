@@ -71,6 +71,39 @@ describe DiscourseNpnCritiqueEngagement::Admin::AccountClosuresController do
       expect(closures.count).to eq(0)
     end
 
+    it "lists the member's posts that other people wrote in" do
+      own = start_thread(member, "Frost on the marsh grass", "My photograph")
+      own.first_post.revise(member, { raw: "My photograph, raw: 3" }, force_new_version: true)
+      own.first_post.revise(moderator, { title: "Frost on the grass" }, force_new_version: true)
+      own.first_post.revise(Discourse.system_user, { raw: "My picture" }, force_new_version: true)
+      wiki = start_thread(member, "Good places near the coast", "A list for all of us")
+      wiki.first_post.revise(critic, { raw: "A longer list for all of us" })
+      reply = write(member, own, "I used a long exposure")
+      reply.revise(moderator, { raw: "I used a longer exposure" })
+      given = write(critic, own, "Something by somebody else")
+      give(given, member)
+      deleted = start_thread(member, "A thread that staff deleted", "Some words")
+      deleted.first_post.revise(critic, { raw: "Some more words" })
+      PostDestroyer.new(moderator, deleted.first_post.reload, context: "old").destroy
+      category = Fabricate(:category_with_definition, user: member)
+      category.topic.first_post.revise(moderator, { raw: "What this category is for" })
+
+      get "#{path}.json"
+
+      shared = response.parsed_body["preview"]["shared_posts"]
+      expect(shared.map { |post| post["id"] }).to contain_exactly(
+        wiki.first_post.id,
+        reply.id,
+        given.id,
+        Post.with_deleted.find_by(topic_id: deleted.id, post_number: 1).id,
+      )
+      expect(shared.find { |post| post["id"] == reply.id }).to include(
+        "title" => own.reload.title,
+        "url" => reply.url,
+      )
+      expect(shared.map { |post| post["url"] }).to all(start_with("/t/"))
+    end
+
     it "starts one run when the name was typed" do
       press(chosen: "1-0,2-1")
 

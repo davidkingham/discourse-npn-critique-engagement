@@ -113,6 +113,13 @@ module DiscourseNpnCritiqueEngagement
             .transform_values { |rows| rows.map(&:last) }
       end
 
+      # The member's posts with something in them that other people wrote, like a
+      # wiki, a correction by staff, or a post that staff gave to the member. All of
+      # it goes with the post, so somebody has to be able to look first.
+      def shared_post_ids
+        @shared_post_ids ||= (given_post_ids + edited_by_others_ids - official_post_ids).uniq.sort
+      end
+
       # Every post that will be deleted for good.
       def deleted_post_ids
         reply_ids + whole_topic_post_ids.values.flatten
@@ -201,7 +208,7 @@ module DiscourseNpnCritiqueEngagement
           .pluck(:id)
       end
 
-      # Topics that haven't always been the conversation they are now.
+      # Topics that haven't always been the member's conversation, as they are now.
       def mixed_topics
         converted = Post.with_deleted.where(action_code: CONVERTED).select(:topic_id)
         # Staff can do it without a note. Then the first post's history has it.
@@ -211,9 +218,39 @@ module DiscourseNpnCritiqueEngagement
           )
         silent = Post.with_deleted.where(id: edits.select(:post_id)).select(:topic_id)
         moved = MovedPost.where("old_topic_id <> new_topic_id").select(:new_topic_id)
-        [converted, silent, moved].map { |ids| Topic.with_deleted.where(id: ids) }
+        given = first_posts_scope.where(id: given_post_ids).select(:topic_id)
+        [converted, silent, moved, given].map { |ids| Topic.with_deleted.where(id: ids) }
           .reduce(:or)
           .select(:id)
+      end
+
+      # Posts that somebody else wrote, and that staff gave to this member. The
+      # first change of owner says whose a post was. Merging two accounts notes no
+      # change, so what came from there counts as the member's own.
+      def given_post_ids
+        @given_post_ids ||=
+          revisions_with("user_id")
+            .order(:post_id, :number)
+            .pluck(:post_id, :modifications)
+            .select { |_, modifications| modifications.key?("user_id") }
+            .uniq(&:first)
+            .reject { |_, modifications| modifications["user_id"].first == user.id }
+            .map(&:first)
+      end
+
+      # Bots have negative numbers. They only tidy up, like copying a linked picture.
+      def edited_by_others_ids
+        revisions_with("raw")
+          .where("user_id > 0")
+          .where.not(user_id: user.id)
+          .pluck(:post_id, :modifications)
+          .filter_map { |post_id, modifications| post_id if modifications.key?("raw") }
+      end
+
+      # The database can only search for the name of a field as text, which a post
+      # can contain too. So whoever asks has to look into `modifications` as well.
+      def revisions_with(field)
+        PostRevision.where(post_id: posts.select(:id)).where("modifications LIKE ?", "%#{field}:%")
       end
 
       def others_posts(with_deleted: false)

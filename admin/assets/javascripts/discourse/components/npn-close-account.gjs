@@ -11,6 +11,7 @@ import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import getURL from "discourse/lib/get-url";
 import discourseLater from "discourse/lib/later";
+import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DPageSubheader from "discourse/ui-kit/d-page-subheader";
 import dFormatDate from "discourse/ui-kit/helpers/d-format-date";
@@ -60,25 +61,31 @@ const Places = <template>
   </ul>
 </template>;
 
-const Conversations = <template>
+const Links = <template>
   <details class="npn-close-account__conversations">
     <summary>{{i18n (concat PREFIX "." @label)}}</summary>
     <ul>
-      {{#each @conversations as |conversation|}}
+      {{#each @items as |item|}}
         <li>
           <a
-            href={{conversation.url}}
+            href={{item.url}}
             rel="noopener noreferrer"
             target="_blank"
-          >{{conversation.title}}</a>
-          {{i18n
-            "npn_critique_engagement.admin.close_account.messages_by_others"
-            count=conversation.others_messages
-          }}
+          >{{item.title}}</a>
+          {{yield item}}
         </li>
       {{/each}}
     </ul>
   </details>
+</template>;
+
+const Conversations = <template>
+  <Links @items={{@conversations}} @label={{@label}} as |conversation|>
+    {{i18n
+      "npn_critique_engagement.admin.close_account.messages_by_others"
+      count=conversation.others_messages
+    }}
+  </Links>
 </template>;
 
 // Shows what closing a member's account would do, lets an administrator tick
@@ -211,9 +218,13 @@ export default class NpnCloseAccount extends Component {
     return threads + replies + messages >= MANY_POSTS;
   }
 
-  get allKeys() {
+  // Without the pictures that somebody else uploaded. Only a person can tell
+  // whether one shows the member's photograph, so each needs a look and a tick.
+  get keysOfTheirs() {
     return this.preview.others_posts.flatMap((post) =>
-      post.places.map((place) => place.key)
+      post.places
+        .filter((place) => place.kind !== "other_picture")
+        .map((place) => place.key)
     );
   }
 
@@ -244,8 +255,8 @@ export default class NpnCloseAccount extends Component {
   }
 
   @action
-  tickAll() {
-    this.allKeys.forEach((key) => this.chosen.add(key));
+  tickTheirs() {
+    this.keysOfTheirs.forEach((key) => this.chosen.add(key));
   }
 
   @action
@@ -462,6 +473,18 @@ export default class NpnCloseAccount extends Component {
                   @label="show_conversations"
                 />
               {{/if}}
+              {{#if this.preview.shared_posts.length}}
+                <p class="npn-close-account__shared">
+                  {{i18n
+                    "npn_critique_engagement.admin.close_account.shared_posts"
+                    count=this.preview.shared_posts.length
+                  }}
+                </p>
+                <Links
+                  @items={{this.preview.shared_posts}}
+                  @label="show_shared_posts"
+                />
+              {{/if}}
             </:content>
           </AdminConfigAreaCard>
 
@@ -496,7 +519,8 @@ export default class NpnCloseAccount extends Component {
                 <div class="npn-close-account__tick-actions">
                   <DButton
                     class="btn-default btn-small npn-close-account__tick-all"
-                    @action={{this.tickAll}}
+                    @action={{this.tickTheirs}}
+                    @disabled={{eq this.keysOfTheirs.length 0}}
                     @label="npn_critique_engagement.admin.close_account.tick_all"
                   />
                   <DButton
