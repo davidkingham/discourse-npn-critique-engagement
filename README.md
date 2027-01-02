@@ -228,6 +228,39 @@ first. Each year has its own address (`/editors-picks/2025`).
 - The year's announcement topic, set on the overview, gets a link to its page
   above the first post.
 
+### Year-end picks (`/moderate/year-end`)
+
+Each year the moderators rank their favorite weekly Editors' Picks, and an
+admin sets First, Second, and Third in each category. The steps and the rules
+for choosing are written out in the "How year-end picks work" box at the top
+of the overview, so that box is the place to start each December.
+
+- **The year** runs Dec 15 to Dec 14 (`npn_year_end_window_start`). Only
+  members in `npn_year_end_eligible_groups` (the active members) can win.
+- **Categories** come from `npn_year_end_categories` as
+  `key:Label:tags:Group`. A category's list is every pick carrying its tags,
+  so fix tags on the year's picks before the lists open. `;` separates
+  alternative tag sets, and `-tag` leaves a tag out.
+- **Moderators** rank a top 5 (`npn_year_end_top_count`) in each category
+  their group covers, and click "Mark my list done". The overview shows who
+  is done.
+- **Picks by other categories' moderators** are kept off a list only when
+  they also fit the picker's own category (`npn_year_end_filter_by_picker`).
+  `npn_year_end_former_moderators` maps moderators who have stepped down to
+  the category they picked for.
+- **The overview** (`/moderate/year-end/overview`, admins) combines the
+  votes, and is where places are set. One award per member is enforced,
+  except in the categories in `npn_year_end_one_award_exempt` (Black and
+  White).
+- **Public gallery page panel** holds the intro, the Nature Photographer of
+  the Year (username and paragraph; up to six of their picks from the year
+  are shown with it, most-voted first), and the congratulations topic.
+  "Draft a winners topic" is optional, since the year's page already lists
+  every winner.
+- **Publish** opens the year's page to everyone, starts the banner, and sends
+  each winner one message from the admin who published, listing their places
+  and linking to the page. A year is only messaged once.
+
 ### Outreach (`/moderate/outreach`)
 
 Two queues with opposite valences: priority-outreach members (posting far
