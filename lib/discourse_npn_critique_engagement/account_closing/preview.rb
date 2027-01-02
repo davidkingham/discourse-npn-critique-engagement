@@ -167,18 +167,23 @@ module DiscourseNpnCritiqueEngagement
           .size
       end
 
-      # Years of the Editors' Picks gallery that are in this plugin's own file.
+      # Years of the Editors' Picks gallery that are in this plugin's own file. A few
+      # of its entries have no username, only the photographer's name.
       def archive_years
-        names = AccountClosing.usernames(@user).map(&:downcase)
+        names = names_in_archive(*AccountClosing.usernames(@user), @user.name)
         EditorsPicksGallery
           .archive
           .select do |_, year|
             entries = year["categories"].flat_map { |category| category["winners"] }
             [*entries, year["recognition"]].compact.any? do |entry|
-              names.include?(entry["username"]&.downcase)
+              names.intersect?(names_in_archive(entry["username"], entry["photographer"]))
             end
           end
           .keys
+      end
+
+      def names_in_archive(*names)
+        names.filter_map { |name| name.presence&.downcase&.tr("_", " ") }
       end
     end
   end

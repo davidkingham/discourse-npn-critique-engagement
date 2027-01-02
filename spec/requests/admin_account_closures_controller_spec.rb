@@ -71,6 +71,19 @@ describe DiscourseNpnCritiqueEngagement::Admin::AccountClosuresController do
       expect(closures.count).to eq(0)
     end
 
+    it "names the years of the Editors' Picks file that have the member's name" do
+      years = ->(user) do
+        get "/admin/plugins/critique-engagement/close-account/#{user.id}.json"
+        response.parsed_body.dig("preview", "archive_years")
+      end
+      # A winner, a Photographer of the Year, and two winners without a username.
+      expect(years.(Fabricate(:user, username: "Dan_Kearl", name: nil))).to include(2022)
+      expect(years.(Fabricate(:user, username: "Ed_McGuirk", name: nil))).to include(2021)
+      expect(years.(Fabricate(:user, username: "Jim_DeWitt", name: nil))).to include(2018)
+      expect(years.(Fabricate(:user, username: "owlet", name: "Jim Hansen"))).to include(2018)
+      expect(years.(Fabricate(:user, username: "nobody_there", name: ""))).to eq([])
+    end
+
     it "lists the member's posts that other people wrote in" do
       own = start_thread(member, "Frost on the marsh grass", "My photograph")
       own.first_post.revise(member, { raw: "My photograph, raw: 3" }, force_new_version: true)

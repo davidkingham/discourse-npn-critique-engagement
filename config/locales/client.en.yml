@@ -464,7 +464,7 @@ en:
               other: "%{count} posts where other members typed this member's @username. The name stays in them as plain text, unless you edit them yourself."
           others_title: "Other members' posts with something of theirs"
           others_description: "These posts quote the member or show a picture. Tick what should be taken out. The rest of each post stays word for word, but its earlier versions are deleted. “Tick everything of theirs” ticks the quotes and photographs that are certain to be the member's alone, and earlier versions that quote them. It leaves out pictures that somebody else uploaded, and everything that may have somebody else's words or picture in it, because people sometimes write their critique inside the quote. Look at those one by one, and tick only the ones that should go. An edited version of the member's photograph in somebody else's thread isn't listed here."
-          others_none: "No post by another member quotes them or shows one of their photographs."
+          others_none: "No post by another member was found that quotes them or shows one of their photographs."
           tick_all: "Tick everything of theirs"
           untick_all: "Untick all"
           chosen:
@@ -486,7 +486,7 @@ en:
           by_hand:
             email: "Write down their email address now if you want to tell them when it's done. It's deleted too:"
             videos: "Delete these videos where they are stored:"
-            archive: "The Editors' Picks page no longer shows this member, but the plugin's own file still has their name for %{years}."
+            archive: "Once the account is closed, look at the Editors' Picks page for %{years}. An entry that isn't linked to a thread still shows their name there, and maybe their photograph. It has to be taken out of the plugin's own file, config/editors_picks_archive.json. That file keeps their name for those years even where the page doesn't show it."
             web_hooks:
               one: "%{count} web hook sends deleted posts to another service, with their text. Take the post and topic events out of it first if that service shouldn't get them."
               other: "%{count} web hooks send deleted posts to other services, with their text. Take the post and topic events out of them first if those services shouldn't get them."

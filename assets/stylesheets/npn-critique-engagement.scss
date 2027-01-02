@@ -1357,6 +1357,12 @@ html:not(.mobile-view):has(#reply-control.open .npn-award-prompt) {
     color: var(--danger);
   }
 
+  // Somebody else's words can be anywhere in it, so nothing may need scrolling.
+  &__warning ~ &__text {
+    max-block-size: none;
+    margin-block-end: 0.35em;
+  }
+
   &__email {
     user-select: all;
   }
