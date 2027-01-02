@@ -85,11 +85,16 @@ module DiscourseNpnCritiqueEngagement
           by_hand: entry.uses_photograph && entry.places.none? { |p| p.kind == "photograph" },
           places:
             entry.places.each_with_index.map do |place, index|
+              images = images_in(place)
+              # The page doesn't tick it with the others, and says why.
+              mixed = place.kind != "other_picture" && !ownership.only_theirs?(place)
               {
                 key: entry.key(index),
                 kind: place.kind,
-                text: place.sha1 ? nil : place.text,
-                image: place.sha1 && image(place.sha1),
+                # A picture says enough, unless there's more to the place.
+                text: (place.text if place.sha1.nil? || mixed || images.empty?),
+                images: images,
+                mixed: mixed || nil,
               }.compact
             end,
         }
@@ -103,16 +108,28 @@ module DiscourseNpnCritiqueEngagement
             .to_h
       end
 
-      def image(sha1)
-        upload = uploads[sha1]
-        UrlHelper.cook_url(upload.url, secure: upload.secure?) if upload
+      def ownership
+        @ownership ||= Ownership.new(@inventory, places)
+      end
+
+      # Every picture that goes with the place.
+      def images_in(place)
+        uploads
+          .values_at(*Excerpts.sha1s_in(place.text))
+          .compact
+          .select { |upload| FileHelper.is_supported_image?(upload.url) }
+          .map { |upload| UrlHelper.cook_url(upload.url, secure: upload.secure?) }
       end
 
       def uploads
         @uploads ||=
           Upload.where(
-            sha1: @others_posts.entries.flat_map { |e| e.places.filter_map(&:sha1) }.uniq,
+            sha1: places.flat_map { |place| Excerpts.sha1s_in(place.text) }.uniq,
           ).index_by(&:sha1)
+      end
+
+      def places
+        @places ||= @others_posts.entries.flat_map(&:places)
       end
 
       # Other members' posts that name the member without quoting them. Those keep

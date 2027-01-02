@@ -46,16 +46,25 @@ const Places = <template>
           />
           <span>{{i18n (concat PREFIX ".places." place.kind)}}</span>
         </label>
-        {{#if place.image}}
+        {{#if place.mixed}}
+          <p class="npn-close-account__warning">
+            {{i18n "npn_critique_engagement.admin.close_account.mixed"}}
+            <a href={{@url}} rel="noopener noreferrer" target="_blank">{{i18n
+                "npn_critique_engagement.admin.close_account.open_post"
+              }}</a>
+          </p>
+        {{/if}}
+        {{#if place.text}}
+          <pre class="npn-close-account__text">{{place.text}}</pre>
+        {{/if}}
+        {{#each place.images as |image|}}
           <img
             class="npn-close-account__image"
             alt=""
             loading="lazy"
-            src={{place.image}}
+            src={{image}}
           />
-        {{else if place.text}}
-          <pre class="npn-close-account__text">{{place.text}}</pre>
-        {{/if}}
+        {{/each}}
       </li>
     {{/each}}
   </ul>
@@ -218,12 +227,13 @@ export default class NpnCloseAccount extends Component {
     return threads + replies + messages >= MANY_POSTS;
   }
 
-  // Without the pictures that somebody else uploaded. Only a person can tell
-  // whether one shows the member's photograph, so each needs a look and a tick.
+  // Without the pictures that somebody else uploaded, and without the places that
+  // may have something of somebody else's in them. Only a person can tell, so each
+  // needs a look and a tick.
   get keysOfTheirs() {
     return this.preview.others_posts.flatMap((post) =>
       post.places
-        .filter((place) => place.kind !== "other_picture")
+        .filter((place) => place.kind !== "other_picture" && !place.mixed)
         .map((place) => place.key)
     );
   }
@@ -578,6 +588,7 @@ export default class NpnCloseAccount extends Component {
                         @chosen={{this.chosen}}
                         @onToggle={{this.toggle}}
                         @places={{post.places}}
+                        @url={{post.url}}
                       />
                     </li>
                   {{/each}}

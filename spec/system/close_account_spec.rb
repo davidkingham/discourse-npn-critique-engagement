@@ -68,6 +68,43 @@ describe "NPN critique engagement | closing a member's account" do
     expect(page).to have_css(".npn-close-account__tick-actions", text: "2 ticked")
   end
 
+  it "leaves out places that may have something of somebody else's in them" do
+    theirs = image(member, "blue")
+    own = image(critic, "green")
+    show(theirs, thread.first_post)
+    about = "leaving_member, post:1, topic:#{thread.id}"
+    words = write(critic, thread, "[quote=\"#{about}\"]\nMy photograph\n\nGood light.\n[/quote]")
+    picture =
+      write(
+        critic,
+        thread,
+        "[quote=\"#{about}\"]\nMy photograph\n\n![a|1x1](#{own.short_url})\n[/quote]",
+      )
+    linked = write(critic, thread, "[![a|1x1](#{own.short_url})](#{theirs.short_url})")
+    plain = write(critic, thread, "Again:\n\n![a|1x1](#{theirs.short_url})")
+    show(own, picture)
+    show([own, theirs], linked)
+    show(theirs, plain)
+    sign_in(admin)
+    visit page_address
+
+    find(".npn-close-account__tick-all").click
+
+    expect(page).to have_css(".npn-close-account__tick-actions", text: "2 ticked")
+    shown = all(".npn-close-account__post", count: 5).to_a
+    expect(shown.map { |post| post.find("input").checked? }).to eq(
+      [true, false, false, false, true],
+    )
+    expect(shown.map { |post| post.has_css?(".npn-close-account__warning", wait: 0) }).to eq(
+      [false, true, true, true, false],
+    )
+    expect(shown.map { |post| post.all("img", wait: 0).size }).to eq([0, 0, 1, 2, 1])
+    expect(shown[1]).to have_link("Open the post", href: words.full_url)
+
+    shown[1].find("input").click
+    expect(page).to have_css(".npn-close-account__tick-actions", text: "3 ticked")
+  end
+
   it "has nothing to tick in one press when there are only other people's pictures" do
     critique.revise(critic, { raw: "Good light." })
     critique.revisions.destroy_all

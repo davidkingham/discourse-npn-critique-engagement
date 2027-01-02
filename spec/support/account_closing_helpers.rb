@@ -43,8 +43,8 @@ module AccountClosingHelpers
     Fabricate(:image_upload, user: user, color: color).tap(&:save!)
   end
 
-  def show(upload, post)
-    UploadReference.ensure_exist!(upload_ids: [upload.id], target: post)
+  def show(uploads, post)
+    UploadReference.ensure_exist!(upload_ids: Array(uploads).map(&:id), target: post)
   end
 
   # Presses the button: what the page sends after an administrator has looked.

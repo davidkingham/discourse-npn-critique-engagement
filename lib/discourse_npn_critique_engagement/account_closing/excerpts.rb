@@ -23,6 +23,25 @@ module DiscourseNpnCritiqueEngagement
           | #{ADDRESS}
         }ix
 
+      # [[topic id, post number], name, username] of what stands after "[quote",
+      # with zeros or nil for what isn't there.
+      def self.source_of_quote(about)
+        about = about.to_s.delete_prefix("=").strip.gsub(/\A#{QUOTE_MARKS}|#{QUOTE_MARKS}\z/, "")
+        parts = about.split(",").map { |part| part.strip.unicode_normalize.downcase }
+        params = parts.drop(1).filter_map { |part| part.split(":", 2) if part.include?(":") }.to_h
+        [[params["topic"].to_i, params["post"].to_i], parts.first, params["username"]&.strip]
+      end
+
+      # The file behind an address, if it's one of the forum's.
+      def self.sha1_of(address)
+        Upload.sha1_from_long_url(address) || Upload.sha1_from_short_path(address) ||
+          (Upload.sha1_from_short_url(address) if address.start_with?("upload://"))
+      end
+
+      def self.sha1s_in(text)
+        text.scan(ADDRESS).filter_map { |address| sha1_of(address) }.uniq
+      end
+
       # usernames: the names this member had. post_addresses: [[topic id, post
       # number]] of their posts. photographs and pictures: the sha1 of
       # each file.
@@ -109,14 +128,10 @@ module DiscourseNpnCritiqueEngagement
       def quotes_member?(about)
         return false if about.blank?
 
-        about = about.delete_prefix("=").strip.gsub(/\A#{QUOTE_MARKS}|#{QUOTE_MARKS}\z/, "")
-        parts = about.split(",").map { |part| part.strip.unicode_normalize.downcase }
-        params = parts.drop(1).filter_map { |part| part.split(":", 2) if part.include?(":") }.to_h
-
-        address = [params["topic"].to_i, params["post"].to_i]
+        address, name, username = self.class.source_of_quote(about)
         return true if @post_addresses.include?(address)
         # With a display name in front, the username is a parameter of its own.
-        @usernames.include?(params["username"]&.strip || parts.first)
+        @usernames.include?(username || name)
       end
 
       def picture_places
@@ -139,15 +154,7 @@ module DiscourseNpnCritiqueEngagement
       end
 
       def file_in(text)
-        files =
-          text
-            .scan(ADDRESS)
-            .filter_map do |address|
-              sha1 =
-                Upload.sha1_from_long_url(address) || Upload.sha1_from_short_path(address) ||
-                  (Upload.sha1_from_short_url(address) if address.start_with?("upload://"))
-              sha1 if @files.key?(sha1)
-            end
+        files = self.class.sha1s_in(text).select { |sha1| @files.key?(sha1) }
         # One that shows both is there because of the member's own photograph.
         files.find { |sha1| @files[sha1] == "photograph" } || files.first
       end

@@ -275,17 +275,21 @@ in public threads stays.
 - **The page shows everything first** and changes nothing: what goes, what
   stays, and every post by somebody else that quotes the member or shows one
   of their photographs, each with a box to tick. Nothing is ticked at first.
-  One press ticks everything that is the member's. It leaves out pictures that
-  somebody else uploaded, which an administrator ticks one by one. The page also
-  lists the member's own posts that other people wrote in, like wikis, because
-  those go whole. The button works once the member's username has been typed.
+  One press ticks the quotes and photographs that are certain to be the
+  member's alone, and earlier versions that quote them. It leaves out pictures
+  that somebody else uploaded, and places that may have somebody else's words
+  or picture in them (`Ownership`). An administrator ticks those one by one.
+  The page also lists the member's own posts that other people wrote in, like
+  wikis, because those go whole. The button works once the member's username
+  has been typed.
 - **Threads are emptied, not deleted**, because deleting a first post deletes
   the critiques under it. They lose their title, text, photograph, earlier
   versions and the submission form's fields, and belong to the system account.
 - **A conversation goes whole only when it's certain** that the member wrote it
   as a conversation. One that was a public thread once, or that staff made of
   moved posts or gave to the member, is treated like a thread. What came with a
-  merged account counts as the member's own.
+  merged account counts as the member's own, except for a conversation that staff
+  had given to that account before the merge.
 - **All or nothing.** A background job does it in one database transaction. It
   deletes nothing until no thread belongs to the member any more, and at the
   end it compares other members' posts with how they were. If anything

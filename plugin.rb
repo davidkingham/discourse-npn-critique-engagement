@@ -72,6 +72,7 @@ after_initialize do
   require_relative "lib/discourse_npn_critique_engagement/account_closing/inventory"
   require_relative "lib/discourse_npn_critique_engagement/account_closing/excerpts"
   require_relative "lib/discourse_npn_critique_engagement/account_closing/others_posts"
+  require_relative "lib/discourse_npn_critique_engagement/account_closing/ownership"
   require_relative "lib/discourse_npn_critique_engagement/account_closing/preview"
   require_relative "lib/discourse_npn_critique_engagement/account_closing/comparison"
   require_relative "lib/discourse_npn_critique_engagement/account_closing/traces"
